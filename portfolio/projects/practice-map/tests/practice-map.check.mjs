@@ -275,6 +275,19 @@ try {
   // to mount before measuring content (otherwise this gate races the import)
   check(await appears(".practice-reader-nav button"), "lazy lesson chunk resolves (nav mounts)");
 
+  // Fresh lesson: read as code is the default, with no stored record yet.
+  check(await appears(".reading-modes button"), "reading mode pills render for the fresh lesson");
+  check(await appears(".practice-reader-section.is-code"), "read as code is on by default for a fresh lesson");
+  const freshDefaults = await page.evaluate(() => ({
+    reading: document.querySelector(".practice-lesson-scroll")?.dataset.reading,
+    pressed: [...document.querySelectorAll(".reading-modes button")].map((b) => b.getAttribute("aria-pressed")),
+    stored: localStorage.getItem("practice-map:reading:v2:linux-cli-terminal"),
+  }));
+  check(
+    freshDefaults.reading === "code" && freshDefaults.pressed.join(",") === "false,true" && freshDefaults.stored === null,
+    `fresh lesson defaults to code without writing a record (reading=${freshDefaults.reading}, pills=${freshDefaults.pressed.join("/")}, record=${freshDefaults.stored})`,
+  );
+
   const chipCount = await page.$$eval(".practice-reader-nav button", (b) => b.length);
   check(chipCount >= 10, `section nav lists all sections (${chipCount})`);
 
@@ -540,13 +553,13 @@ try {
   // code-touching change (including free flips inside code); per-lesson
   // persistence; v1/fossil migrations.
   // State premise: the free-reading leg above left lesson 01 (linux-cli-
-  // terminal) in prose mode through the new v2 record.
+  // terminal) in the default code mode through the new v2 record.
   const premise = await page.evaluate(() => {
     const rec = localStorage.getItem("practice-map:reading:v2:linux-cli-terminal");
     return rec ? JSON.parse(rec) : null;
   });
   check(
-    premise?.v === 2 && premise?.presentation === "prose" && premise?.free === false,
+    premise?.v === 2 && premise?.presentation === "code" && premise?.free === false,
     `the free-reading toggles persisted as v2 records (${JSON.stringify(premise)})`,
   );
 
@@ -572,7 +585,19 @@ try {
 
   await page.click(".pg-card .pg-pill");
   check(await appears(".practice-reader-nav button"), "reader reopens for the read-as-code leg");
-  check((await page.$(".practice-reader-section.is-code")) === null, "prose baseline renders no is-code section");
+  // The default can be turned off with the second pill: prose renders no
+  // is-code section, and the off state is persisted as a v2 record.
+  await page.click(".reading-modes button:nth-child(2)");
+  await wait(300);
+  check((await page.$(".practice-reader-section.is-code")) === null, "turning read as code off gives the prose baseline");
+  const offRecord = await page.evaluate(() => {
+    const rec = localStorage.getItem("practice-map:reading:v2:linux-cli-terminal");
+    return rec ? JSON.parse(rec) : null;
+  });
+  check(
+    offRecord?.v === 2 && offRecord?.presentation === "prose" && offRecord?.free === false,
+    `turning read as code off persists the prose choice (${JSON.stringify(offRecord)})`,
+  );
 
   // F077 default side: h3 slot + the shared text edge voice
   const f077Default = await page.evaluate(() => {

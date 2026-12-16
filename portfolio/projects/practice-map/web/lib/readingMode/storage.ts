@@ -3,6 +3,9 @@ import { useRef, useState, useSyncExternalStore } from "react";
 /** How the lesson is presented — the "read as code" pill's two readings. */
 export type ReadingPresentation = "prose" | "code";
 
+/** Fresh lessons open as code; the reader can turn the pill off per lesson. */
+const DEFAULT_PRESENTATION: ReadingPresentation = "code";
+
 /** The reading state: the presentation flag plus the free-reading flag. */
 export type ReadingState = {
   presentation: ReadingPresentation;
@@ -277,7 +280,7 @@ export function useReadingMode(
   );
   const hydrated = useSyncExternalStore(stableSubscribe, () => true, () => false);
   return {
-    presentation: record?.presentation ?? "prose",
+    presentation: record?.presentation ?? DEFAULT_PRESENTATION,
     free: record?.free ?? false,
     hydrated,
   };
