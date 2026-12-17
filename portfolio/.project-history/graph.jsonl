@@ -604,3 +604,5 @@
 {"type":"edge.added","id":"e290","ts":"2026-10-16T09:51:53.332Z","from":"n319","to":"n320","rel":"continues"}
 {"type":"node.added","id":"n321","ts":"2026-10-23T13:42:53.392Z","kind":"iteration","actor":"opencode","title":"bytecheck: promoted verification skill shipped","summary":"SKILL.md+bytecheck.py vendored from vasyapym/bytecheck v0.1.0 digest-pinned; openai.yaml, plugin.json, engineering README, docs page, ask-matt router wired; link-skills rerun.","artifacts":[{"kind":"file","ref":"skills/engineering/bytecheck/SKILL.md"}]}
 {"type":"edge.added","id":"e291","ts":"2026-10-23T13:42:53.395Z","from":"n312","to":"n321","rel":"continues"}
+{"type":"node.added","id":"n322","ts":"2026-12-17T13:58:34.035Z","kind":"iteration","actor":"opencode","title":"CV: education added to EN/RU headers, PDFs regenerated, language cross-links fixed","summary":"NEFU education line (2014–2024) in EN/RU headers; RU spacing matched to EN to hold 2 pages; PDF language links point to hosted PDFs","status":"merged","artifacts":[{"kind":"git-range","ref":"07ffe39..f6141fb"}]}
+{"type":"edge.added","id":"e292","ts":"2026-12-17T13:58:34.046Z","from":"n321","to":"n322","rel":"continues"}
