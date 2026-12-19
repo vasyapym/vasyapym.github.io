@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU Price Ledger — статус</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7fb; --card:#fff; --ink:#12151c; --muted:#5c6472; --line:#e3e6ee; --bad:#b42318; --badbg:#fef3f2; --ok:#067647; --okbg:#ecfdf3; --warn:#b54708; --warnbg:#fffaeb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e1116; --card:#161b22; --ink:#e6edf3; --muted:#9aa4b2; --line:#2a313c; --bad:#ffb4ab; --badbg:#3a1515; --ok:#7ee2b8; --okbg:#123227; --warn:#f5c26b; --warnbg:#3a2a12; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 28px 20px 48px; }
+  a { color: inherit; }
+  header { margin-bottom: 22px; }
+  h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 14px 0; }
+  h2 { margin: 0 0 10px; font-size: 18px; }
+  .row { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  .pill { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .bad { color: var(--bad); background: var(--badbg); }
+  .ok { color: var(--ok); background: var(--okbg); }
+  .warn { color: var(--warn); background: var(--warnbg); }
+  .muted { color: var(--muted); }
+  .note { font-size: 14px; color: var(--muted); }
+  .price { font-variant-numeric: tabular-nums; font-weight: 600; }
+  ul { margin: 6px 0 0; padding-left: 20px; }
+  footer { margin-top: 22px; color: var(--muted); font-size: 14px; }
+  code { font: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>GPU Price Ledger</h1>
+    <p class="sub">Живой снимок состояния · 19 декабря 2026, 23:05 МСК · источник: Neon (production)</p>
+  </header>
+
+  <section class="card">
+    <h2>Что происходит сейчас</h2>
+    <p style="margin:0 0 12px">Первый день недели наблюдений — <strong>19 декабря 2026</strong>. Первый сбор запущен, но оба магазина не отдали данные. Записываем это честно: цен и предложений за сегодня пока нет.</p>
+    <div class="row">
+      <div>
+        <div class="muted" style="font-size:14px">Статус первого сбора</div>
+        <div class="price">0 предложений</div>
+      </div>
+      <div>
+        <div class="muted" style="font-size:14px">Окно наблюдений</div>
+        <div class="price">19 — 25 декабря</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Магазины · 19 декабря</h2>
+    <table>
+      <thead>
+        <tr><th>Магазин</th><th>Результат</th><th>Что это значит</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Citilink</strong><br><span class="muted">citilink.ru</span></td>
+          <td><span class="pill bad">HTTP 429</span></td>
+          <td>Магазин сам ограничил частоту запросов с этой сети. Повторные запросы сегодня не отправляем; следующая попытка — в следующее окно.</td>
+        </tr>
+        <tr>
+          <td><strong>Regard</strong><br><span class="muted">regard.ru</span></td>
+          <td><span class="pill bad">Таймаут</span></td>
+          <td>Страница не успела загрузиться за отведённое время (2 попытки). Дневной лимит запросов к магазину исчерпан; новое окно — завтра после 09:00 МСК.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Сравнение · три модели watchlist</h2>
+    <table>
+      <thead>
+        <tr><th>Видеокарта</th><th>Citilink</th><th>Regard</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>NVIDIA RTX 3060 12 GB</td><td class="muted">нет данных за сегодня</td><td class="muted">нет данных за сегодня</td></tr>
+        <tr><td>NVIDIA RTX 5060 Ti 16 GB</td><td class="muted">нет данных за сегодня</td><td class="muted">нет данных за сегодня</td></tr>
+        <tr><td>NVIDIA RTX 5070 Ti 16 GB</td><td class="muted">нет данных за сегодня</td><td class="muted">нет данных за сегодня</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin:10px 0 0">Цены появятся здесь только после того, как программа получит страницы магазинов и оператор подтвердит их вручную.</p>
+  </section>
+
+  <section class="card">
+    <h2>Что дальше</h2>
+    <ul>
+      <li>Следующее окно сбора — <strong>20 декабря 2026 с 09:00 МСК</strong>.</li>
+      <li>Сначала проверяем, что страницы магазинов открываются без ограничений (Citilink не отдаёт 429, Regard успевает загрузиться).</li>
+      <li>После успешного сбора — вручную проверяем три карточки Citilink и подтверждаем первую публикацию.</li>
+      <li>Regard публикует цены только после отдельной проверки региона/ценовых правил.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Это простая статическая страница-снимок; она не делает запросов к базе. <a href="/">← на главную портфолио</a></p>
+  </footer>
+</main>
+</body>
+</html>
