@@ -142,7 +142,7 @@ try {
   // Family-switch route: the head opens the index — one row per family with
   // its own ordinal (01–03) — and picking a family folds its folder open with
   // the family's first tier auto-activated. Folder-face coverage runs on the
-  // first catch-all tier (astra-6.3-medium is flat; astra-6-max folds).
+  // first catch-all tier (astra-6.3-medium and astra-6-max both fold).
   await page.click(".pg-family-head");
   await wait(300);
   check((await page.$eval(".pg-tier-list", (el) => el.dataset.view)) === "index", "the head row opens the index");
@@ -158,7 +158,7 @@ try {
   check(otherState === "folder/other", `picking a family folds its folder (${otherState})`);
   const astraActive = await page.$eval('.pg-tier-row[data-tier-id="astra-6.3-medium"]', (el) => el.getAttribute("aria-pressed"));
   check(astraActive === "true", "the family's first tier is auto-activated");
-  check(await appears(".pg-card"), "the first catch-all tier is flat — cards render directly");
+  check(await appears(".pg-face-head"), "the first catch-all tier folds into folder faces");
   await page.click('.pg-tier-row[data-tier-id="astra-6-max"]');
   await wait(400);
   check(await appears(".pg-face-head"), "astra-6-max folds into folder faces");
@@ -1505,7 +1505,7 @@ try {
   // (networkidle0 used to buy this implicitly).
   check(await appears(".pg-family-title"), "map renders at 390px (the index, no family chosen)");
   // Folder faces are covered on astra-6-max: the family pick folds its folder
-  // open with the first catch-all tier auto-activated (astra-6.3-medium is flat).
+  // open with the first catch-all tier auto-activated (astra-6.3-medium folds too).
   await page.tap('.pg-tier-row[data-family-id="other"]');
   await wait(400);
   await page.tap('.pg-tier-row[data-tier-id="astra-6-max"]');
