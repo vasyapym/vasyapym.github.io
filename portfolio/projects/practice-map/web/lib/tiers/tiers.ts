@@ -156,6 +156,7 @@ export type Family = {
 export const FAMILIES: readonly Family[] = [
   { id: "fable", label: "claude fable models", prefix: "fable-" },
   { id: "opus", label: "claude opus models", prefix: "opus-" },
+  { id: "astra", label: "gpt astra models", prefix: "astra-" },
   { id: "other", label: "other models", catchAll: true },
 ];
 

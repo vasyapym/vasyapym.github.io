@@ -116,9 +116,9 @@ try {
   const landingView = await page.$eval(".pg-tier-list", (el) => el.dataset.view);
   check(landingView === "index", `the list opens on the index (${landingView})`);
   const landingRows = await page.$$eval(".pg-tier-row", (rows) => rows.map((r) => r.querySelector(".pg-tier-index").textContent));
-  check(landingRows.join(",") === "01,02,03", `the index ordinals its families (${landingRows.join(" ")})`);
+  check(landingRows.join(",") === "01,02,03,04", `the index ordinals its families (${landingRows.join(" ")})`);
   const landingCounts = await page.$$eval(".pg-tier-row .pg-tier-count", (els) => els.map((el) => el.textContent.trim()));
-  check(landingCounts.join(",") === "93 lessons,84 lessons,70 lessons", `each family row counts its lessons (${landingCounts.join(" | ")})`);
+  check(landingCounts.join(",") === "93 lessons,84 lessons,56 lessons,14 lessons", `each family row counts its lessons (${landingCounts.join(" | ")})`);
   const landingTitle = await page.$eval(".pg-family-title span", (el) => el.textContent.trim());
   check(landingTitle === "247 lessons", `the index title counts all lessons (${landingTitle})`);
   const markedLanding = await page.$$eval(".pg-tier-row.is-active", (rows) => rows.length);
@@ -134,31 +134,31 @@ try {
   const headLabel = await page.$eval(".pg-family-label", (el) => el.textContent.trim());
   check(headLabel === "claude fable models", `the head names the active family (${headLabel})`);
   const headCue = await page.$eval(".pg-family-cue", (el) => el.textContent.trim());
-  check(headCue === "family 1 of 3", `the head cue counts the families (${headCue})`);
+  check(headCue === "family 1 of 4", `the head cue counts the families (${headCue})`);
   const folderRows = await page.$$eval(".pg-tier-row", (rows) => rows.map((r) => r.querySelector(".pg-tier-index").textContent));
   check(folderRows.join(",") === "01,02,03,04,05", `the fable folder holds the first five global ordinals (${folderRows.join(" ")})`);
   check((await page.$(".pg-tier-pager")) === null, "no pager while every view fits one page (dormant dial)");
   check(await appears(".pg-card"), "the first tier is flat — cards render directly");
   // Family-switch route: the head opens the index — one row per family with
-  // its own ordinal (01–03) — and picking a family folds its folder open with
+  // its own ordinal (01–04) — and picking a family folds its folder open with
   // the family's first tier auto-activated. Folder-face coverage runs on the
-  // first catch-all tier (astra-6.3-medium and astra-6-max both fold).
+  // astra family (astra-6.3-medium and astra-6-max both fold).
   await page.click(".pg-family-head");
   await wait(300);
   check((await page.$eval(".pg-tier-list", (el) => el.dataset.view)) === "index", "the head row opens the index");
   const indexRows = await page.$$eval(".pg-tier-row", (rows) => rows.map((r) => r.querySelector(".pg-tier-index").textContent));
-  check(indexRows.join(",") === "01,02,03", `the index ordinals its families (${indexRows.join(" ")})`);
+  check(indexRows.join(",") === "01,02,03,04", `the index ordinals its families (${indexRows.join(" ")})`);
   const indexCounts = await page.$$eval(".pg-tier-row .pg-tier-count", (els) => els.map((el) => el.textContent.trim()));
-  check(indexCounts.join(",") === "93 lessons,84 lessons,70 lessons", `each family row counts its lessons (${indexCounts.join(" | ")})`);
+  check(indexCounts.join(",") === "93 lessons,84 lessons,56 lessons,14 lessons", `each family row counts its lessons (${indexCounts.join(" | ")})`);
   const fableRowActive = await page.$eval('.pg-tier-row[data-family-id="fable"]', (el) => el.getAttribute("aria-pressed"));
   check(fableRowActive === "true", "the family holding the active tier is marked in the index");
-  await page.click('.pg-tier-row[data-family-id="other"]');
+  await page.click('.pg-tier-row[data-family-id="astra"]');
   await wait(400);
-  const otherState = await page.$eval(".pg-tier-list", (el) => `${el.dataset.view}/${el.dataset.familyId}`);
-  check(otherState === "folder/other", `picking a family folds its folder (${otherState})`);
+  const astraState = await page.$eval(".pg-tier-list", (el) => `${el.dataset.view}/${el.dataset.familyId}`);
+  check(astraState === "folder/astra", `picking a family folds its folder (${astraState})`);
   const astraActive = await page.$eval('.pg-tier-row[data-tier-id="astra-6.3-medium"]', (el) => el.getAttribute("aria-pressed"));
   check(astraActive === "true", "the family's first tier is auto-activated");
-  check(await appears(".pg-face-head"), "the first catch-all tier folds into folder faces");
+  check(await appears(".pg-face-head"), "the astra-6.3-medium tier folds into folder faces");
   await page.click('.pg-tier-row[data-tier-id="astra-6-max"]');
   await wait(400);
   check(await appears(".pg-face-head"), "astra-6-max folds into folder faces");
@@ -174,7 +174,7 @@ try {
   await page.keyboard.press("Escape");
   await wait(300);
   const escapedState = await page.$eval(".pg-tier-list", (el) => `${el.dataset.view}/${el.dataset.familyId}`);
-  check(escapedState === "folder/other", `escape folds the index back to the folder (${escapedState})`);
+  check(escapedState === "folder/astra", `escape folds the index back to the folder (${escapedState})`);
   // the focused family row unmounts with the index — the head row takes
   // focus back, so keyboard nav continues from the folder.
   const escapeFocus = await page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? "");
@@ -1505,8 +1505,8 @@ try {
   // (networkidle0 used to buy this implicitly).
   check(await appears(".pg-family-title"), "map renders at 390px (the index, no family chosen)");
   // Folder faces are covered on astra-6-max: the family pick folds its folder
-  // open with the first catch-all tier auto-activated (astra-6.3-medium folds too).
-  await page.tap('.pg-tier-row[data-family-id="other"]');
+  // open with the astra family auto-activated (astra-6.3-medium folds too).
+  await page.tap('.pg-tier-row[data-family-id="astra"]');
   await wait(400);
   await page.tap('.pg-tier-row[data-tier-id="astra-6-max"]');
   await wait(400);
@@ -1645,7 +1645,7 @@ try {
 
   check(await appears(".pg-family-title"), "map renders at 320px (the index, no family chosen)");
   // astra-6-max: family pick straight off the index, then the tier row.
-  await page.tap('.pg-tier-row[data-family-id="other"]');
+  await page.tap('.pg-tier-row[data-family-id="astra"]');
   await wait(400);
   await page.tap('.pg-tier-row[data-tier-id="astra-6-max"]');
   await wait(400);
