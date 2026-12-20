@@ -8241,6 +8241,38 @@ whenNot: "This compares conventional PostgreSQL heap tables with ClickHouse Merg
     },
   },
 ];
+
+const sqliteDuckdbTopics: readonly TopicCard[] = [
+  {
+    id: "sqlite-duckdb-full",
+    title: "A database in a file: SQLite and DuckDB for local-first apps",
+    summary: "A café till has two jobs. At eight in the morning it needs to sell you a croissant, even if the internet is down. At closing time the owner wants to know how many croissants go unsold on rainy Tuesdays. Both jobs can run on the till itself, with a database in a file. Which database you’d pick depends on what it has to do between hearing the question and giving you an answer.",
+    concepts: [],
+    practicePrompt: "Sketch the café with two tills and a reporting laptop. Mark where each sale commits, how fresh the Tuesday report is, and what happens when the tills lose contact with one croissant left. Then choose a backup method and explain how you would test it.",
+    checkPrompt: "Explain without looking how a SQLite WAL reader can see a steady snapshot while a sale commits, and why copying the main file can miss that sale. Distinguish the work DuckDB saves through column storage from the work it saves through vectorized execution, then name a requirement that would make you introduce a server.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "A database in a file sounds like a smaller database server. That picture obscures which requests get cheaper, which kinds of work suit each engine and who can enforce a decision across devices.",
+model: "Embedding puts the engine inside the app; it does not determine how the engine stores or processes data. SQLite suits short transactions and targeted lookups, while DuckDB suits analysis across many rows. A shared authority becomes valuable when independent clients must agree before acting.",
+mechanics: "SQLite can use a barcode index to locate a row without scanning the table. In WAL mode a writer appends revised pages and a commit marker while each reader holds a boundary on the committed log. Checkpoints copy pages back as active snapshots permit. DuckDB can read just the columns a query needs. Its operators process batches of values to spread execution overhead across many rows. A shared service can serialize competing stock claims before confirming a sale.",
+pitfalls: [
+  "Assuming WAL allows multiple simultaneous SQLite writers",
+  "Holding a write transaction open while waiting for user input",
+  "Leaving a read transaction open long enough to impede checkpoint progress",
+  "Copying only the main file while committed changes remain in the WAL",
+  "Treating app-crash recovery as a guarantee against power-loss data loss",
+  "Confusing column storage with vectorized execution",
+  "Assuming independent processes can freely write the same DuckDB file",
+  "Expecting disconnected tills to enforce a shared stock limit without an allocation or reconciliation policy"
+],
+whenNot: "This is a workload and coordination model, not a benchmark, a complete sync design or a guarantee about a particular storage device. Version-sensitive guidance is based on behavior documented by June 2024; December 2026 releases were not verified. Check DuckDB’s Concurrency guide and SQLite’s Write-Ahead Logging page and release notes for the versions you deploy."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -9921,5 +9953,13 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: postgresClickhouseTopics,
+  },
+  {
+    id: "sqlite-duckdb",
+    title: "A database in a file: SQLite and DuckDB for local-first apps",
+    description: "A café till has two jobs. At eight in the morning it needs to sell you a croissant, even if the internet is down. At closing time the owner wants to know how many croissants go unsold on rainy Tuesdays. Both jobs can run on the till itself, with a database in a file. Which database you’d pick depends on what it has to do between hearing the question and giving you an answer.",
+    tier: 1,
+    dependencies: [],
+    topics: sqliteDuckdbTopics,
   },
 ];
