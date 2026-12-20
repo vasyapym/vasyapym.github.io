@@ -8305,6 +8305,39 @@ whenNot: "This is a selection model, not a throughput ranking, a durability conf
     },
   },
 ];
+
+const authSessionsTopics: readonly TopicCard[] = [
+  {
+    id: "auth-sessions-full",
+    title: "Who are you? Sessions, OAuth 2.0, OIDC and the ticking JWT",
+    summary: "On Monday you resign as secretary of the choir. On Tuesday the rehearsal app greets you by name, refuses to let you book the hall, and still has permission to put rehearsals on your personal calendar. All three decisions may be correct. The interesting question is who made each one, and when they last checked.",
+    concepts: [],
+    practicePrompt: "Draw three columns for the rehearsal app, the identity and calendar provider, and the calendar API. Trace sign-in and a calendar update, marking who receives the code, verifier, ID token, access token and session cookie. Then cross out your name on the officers list and explain which actions should stop working.",
+    checkPrompt: "Without looking, explain why an ID token cannot substitute for a calendar access token, what PKCE adds to the code exchange, and how refresh rotation can reveal a copied credential. Give one reason an action might still succeed after logout or withdrawal of permission.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "A single sign-in button can hide several independent decisions about identity and permission. Treating them as one leads to stale privileges, misplaced trust in tokens and misleading logout promises.",
+model: "Authentication establishes which account is present; authorization decides whether a particular action is allowed. A session carries continuity across requests, OAuth 2.0 handles delegated access, and OIDC supplies identity information for the client. JWT is a format, not a permission. Each decision is only as current as the facts its decision-maker checks.",
+mechanics: "A browser returns a session cookie so the app can look up the visit. The app binds the sign-in to the browser and uses PKCE to bind code redemption to a fresh verifier. The client validates the ID token and identifies the account by issuer and subject. The calendar API checks the access token and enforces permissions for the requested action. Expiry limits reliance on an old statement, while refresh rotation makes reuse of a superseded credential detectable. Logout ends the local session; disconnecting a service requires separate action.",
+pitfalls: [
+  "Treating successful authentication as authorization to act on any resource",
+  "Caching a role in a session without a plan for removing it",
+  "Accepting a loosely matched redirect address or failing to bind the return to the initiating browser",
+  "Assuming PKCE replaces confidential-client authentication",
+  "Sending an ID token to an API as proof of delegated access",
+  "Reading a JWT without validating it or assuming a signature hides its contents",
+  "Using an email address alone as a permanent account identifier",
+  "Letting concurrent refreshes trigger reuse detection",
+  "Promising that local logout instantly cancels every grant and issued token"
+],
+whenNot: "This is a mental model for a server-side web client, not a deployment recipe for browser-only apps, native apps or machine identities. Security guidance is anchored to RFC 9700 as of January 2025; later changes and provider-specific behavior through December 2026 were not verified. Consult current standards and provider documentation for redirect, rotation, revocation and logout behavior."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -10001,5 +10034,13 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: messageBrokersTopics,
+  },
+  {
+    id: "auth-sessions",
+    title: "Who are you? Sessions, OAuth 2.0, OIDC and the ticking JWT",
+    description: "On Monday you resign as secretary of the choir. On Tuesday the rehearsal app greets you by name, refuses to let you book the hall, and still has permission to put rehearsals on your personal calendar. All three decisions may be correct. The interesting question is who made each one, and when they last checked.",
+    tier: 1,
+    dependencies: [],
+    topics: authSessionsTopics,
   },
 ];
