@@ -8145,6 +8145,38 @@ whenNot: "These rules do not establish that two names identify the same person, 
     },
   },
 ];
+
+const dataFormatsTopics: readonly TopicCard[] = [
+  {
+    id: "data-formats-full",
+    title: "JSON, YAML, TOML and Protobuf walk into a schema",
+    summary: "A parcel bound for Norway has acquired a new destination: `false`. The configuration file looks fine. The software that read it followed a published set of rules. Somewhere between those two modest achievements lies much of what you need to know about choosing a data format.",
+    concepts: [],
+    practicePrompt: "Write the Oslo settings in JSON, YAML and TOML. Then sketch what an old printer and a new printer will each do with an ordinary request and a preview request, and choose a rollout plan that keeps previews off paper.",
+    checkPrompt: "Explain how Norway can become a boolean, what an application schema can catch and what it cannot recover. Explain why Protobuf field numbers matter, when an absent value differs from zero and how a readable message can still break a contract.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "A file can be valid, load successfully and still tell a program to do the wrong thing. Choosing a format means understanding which decisions it makes and which ones the people exchanging data still owe each other.",
+model: "Syntax governs how data is written. A reader turns that writing into typed values, and an application schema describes which values and structures are acceptable. The wider contract includes what missing values mean and what actions a message should cause. Compatibility depends on which versions meet and what each does next.",
+mechanics: "YAML loaders resolve unquoted values according to a set of type rules. JSON and TOML require quoted string values, but TOML also recognizes dates. Application validation checks the loaded data against requirements such as a country list and a copy limit. Binary Protobuf identifies fields by number, and proto3 optional fields let readers check presence. Testing old and new readers in both directions exposes changes in behavior that successful decoding can hide.",
+pitfalls: [
+  "Assuming all YAML loaders interpret NO alike",
+  "Converting a value to a string before checking its original type",
+  "Expecting a format to enforce business limits",
+  "Treating an omitted field and an explicit zero as interchangeable",
+  "Reusing a retired Protobuf field number",
+  "Assuming binary Protobuf and its JSON representation handle unknown fields alike",
+  "Letting an old reader ignore a new instruction that must be obeyed",
+  "Testing only whether a message decodes"
+],
+whenNot: "These are starting points for configuration and data exchange, not benchmarks or a storage-format ranking. The Protobuf examples use proto3. Individual YAML library defaults were not verified for December 2026; check the installed loader and its selected schema."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -9801,5 +9833,13 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: unicodeTopics,
+  },
+  {
+    id: "data-formats",
+    title: "JSON, YAML, TOML and Protobuf walk into a schema",
+    description: "A parcel bound for Norway has acquired a new destination: `false`. The configuration file looks fine. The software that read it followed a published set of rules. Somewhere between those two modest achievements lies much of what you need to know about choosing a data format.",
+    tier: 1,
+    dependencies: [],
+    topics: dataFormatsTopics,
   },
 ];
