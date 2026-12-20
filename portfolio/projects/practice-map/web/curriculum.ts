@@ -8177,6 +8177,38 @@ whenNot: "These are starting points for configuration and data exchange, not ben
     },
   },
 ];
+
+const sqlNosqlTopics: readonly TopicCard[] = [
+  {
+    id: "sql-nosql-full",
+    title: "SQL and NoSQL: PostgreSQL, MongoDB and Redis walk into a query",
+    summary: "A restaurant needs to know what’s in order 417, which order the kitchen should cook next, and how much it earned from soup last month. All three questions concern the same food. They make surprisingly different demands on a database.",
+    concepts: [],
+    practicePrompt: "Sketch order 417 with two soups and a sandwich. Show how you’d find the oldest waiting order in each database, then mark what must change when a cook claims it and what you’d do if the tablet died immediately afterwards.",
+    checkPrompt: "Without looking, explain who keeps a compound index and a Redis sorted set in agreement with order status in the designs above. Give an example of a schema change that’s cheap and one that could make an old receipt impossible to interpret.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "SQL versus NoSQL sounds like a choice between rigid tables and flexible records. That distinction hides how differently databases organise the work of answering a question and keeping the answer correct.",
+model: "A schema is a set of promises about what stored facts mean and which values are allowed. An access pattern describes what the application repeatedly needs to find or change. A design assigns responsibility for keeping those promises and doing the work that makes common answers easy to retrieve.",
+mechanics: "PostgreSQL can enforce relationships with foreign keys and combine rows with joins. MongoDB can embed an order’s items and apply an atomic update within the document. A compound index on status and time can locate the earliest waiting order, and the database maintains it on writes. A Redis sorted set can rank waiting order numbers by arrival time and remove the lowest-scoring entry atomically. The application must coordinate that set with any separately stored order status and provide recovery for abandoned work.",
+pitfalls: [
+  "Assuming NoSQL databases share a data model.",
+  "Embedding a list that can grow for the lifetime of a customer.",
+  "Treating a successful lookup as a reservation.",
+  "Mistaking atomic removal from a queue for reliable completion of a job.",
+  "Maintaining a second copy of an answer without a repair plan.",
+  "Using today’s menu price to calculate historical sales.",
+  "Allowing one field to acquire two meanings without recording which applies.",
+  "Assuming that a database’s name tells you which writes will survive a failure."
+],
+whenNot: "This is a design exercise, not a performance ranking or a guarantee about any deployment. The examples don’t establish that a restaurant needs multiple databases or that Redis must be a cache. December 2026 release details and hosted-service defaults haven’t been verified; check the documentation and configuration of the deployed version before relying on validation, persistence or replication behaviour."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -9841,5 +9873,13 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: dataFormatsTopics,
+  },
+  {
+    id: "sql-nosql",
+    title: "SQL and NoSQL: PostgreSQL, MongoDB and Redis walk into a query",
+    description: "A restaurant needs to know what’s in order 417, which order the kitchen should cook next, and how much it earned from soup last month. All three questions concern the same food. They make surprisingly different demands on a database.",
+    tier: 1,
+    dependencies: [],
+    topics: sqlNosqlTopics,
   },
 ];
