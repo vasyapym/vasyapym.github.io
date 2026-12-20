@@ -8273,6 +8273,38 @@ whenNot: "This is a workload and coordination model, not a benchmark, a complete
     },
   },
 ];
+
+const messageBrokersTopics: readonly TopicCard[] = [
+  {
+    id: "message-brokers-full",
+    title: "Queues, logs and buses: RabbitMQ, Kafka and NATS",
+    summary: "A warehouse buys postage for a parcel. The carrier takes the money, the warehouse computer crashes, and a minute later another computer gets the same job. Should it buy postage? To choose between RabbitMQ, Kafka and NATS, it helps to know why even a perfectly functioning messaging system might put you in this position.",
+    concepts: [],
+    practicePrompt: "Sketch a route for each warehouse message: a postage job, a shipment event and a live temperature reading. Mark where each message waits, who shares work, and what happens if a worker crashes just after buying postage or a reader arrives a month late.",
+    checkPrompt: "Without looking, explain how to give two departments independent copies while sharing each department’s work among workers in RabbitMQ, Kafka and Core NATS. Explain why an acknowledgement can’t guarantee a single postage charge, and name the boundaries of ordering and replay.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Queue, log and bus describe different aspects of messaging, yet product names often stand in for all three. That hides the conditions under which work can disappear, repeat or finish out of order.",
+model: "Ask who should get a copy, who should share work, and what must survive an absent reader. A queue tracks pending work; a retained log lets independent readers track their own progress; live publish/subscribe reaches current listeners. A delivery guarantee covers particular handoffs, not automatically the business effect.",
+mechanics: "RabbitMQ exchanges route messages to bound queues whose workers compete for deliveries. Conventional Kafka groups divide partitions among members and commit offsets independently of other groups. Core NATS routes by subject and selects one member per matching queue group; JetStream adds storage and consumer state. Acknowledging after an effect leaves a retry window that a stable idempotency key can help close. Partitioning and serial processing can preserve order for a chosen entity. Retention and compaction determine which records remain available for replay.",
+pitfalls: [
+  "Treating a publisher confirmation as proof of routing or completed work",
+  "Putting independent departments in one competing consumer group",
+  "Expecting a Core NATS queue group to store missed messages",
+  "Assuming more Kafka consumers than partitions will increase group parallelism",
+  "Mistaking delivery order for completion order",
+  "Assuming a saved offset protects records from deletion or compaction",
+  "Retrying an external purchase with a fresh idempotency key",
+  "Replaying historical events through a worker that performs live side effects"
+],
+whenNot: "This is a selection model, not a throughput ranking, a durability configuration or a claim that every background job needs a broker. The technical baseline is June 2024; December 2026 defaults and release changes were not verified. Check the official documentation for the deployed version and test the actual failure behaviour."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -9961,5 +9993,13 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: sqliteDuckdbTopics,
+  },
+  {
+    id: "message-brokers",
+    title: "Queues, logs and buses: RabbitMQ, Kafka and NATS",
+    description: "A warehouse buys postage for a parcel. The carrier takes the money, the warehouse computer crashes, and a minute later another computer gets the same job. Should it buy postage? To choose between RabbitMQ, Kafka and NATS, it helps to know why even a perfectly functioning messaging system might put you in this position.",
+    tier: 1,
+    dependencies: [],
+    topics: messageBrokersTopics,
   },
 ];
