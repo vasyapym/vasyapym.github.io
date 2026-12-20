@@ -1,47 +1,53 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Цены на три модели видеокарт в Москве по данным на момент проверки. Сравниваются одинаковые версии карт.">
+<meta name="description" content="Check US and Moscow graphics card prices by manufacturer part number, with direct store links and the local time each price was verified.">
 <meta name="referrer" content="no-referrer">
-<title>Цены на видеокарты в Москве — GPU Price Ledger</title>
+<meta name="theme-color" content="#0b1317">
+<title>Graphics card prices — United States &amp; Moscow | GPU Price Ledger</title>
 <style>
 :root {
   color-scheme: dark;
   --ink: #0b1317;
   --paper: #eeeae0;
-  --secondary: #afbec2;
-  --quiet: #98abb1;
+  --secondary: #b4c2c5;
+  --quiet: #99adb3;
   --rule: #35464c;
-  --strong-rule: #687b80;
+  --fine: #26383e;
+  --strong: #687d83;
   --ochre: #d39b61;
-  --focus: #e8b57c;
-  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --focus: #f1bb80;
   --axis: 1.5rem;
-  --columns: minmax(0, 46fr) minmax(0, 27fr) minmax(0, 27fr);
+  --measure: 68rem;
+  --gutter: clamp(1.75rem, 4vw, 3.5rem);
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
   background: var(--ink);
   color: var(--paper);
-  font-variant-numeric: tabular-nums;
 }
 * { box-sizing: border-box; }
-body, h1, h2, h3, h4, p, dl, dd, ol { margin: 0; }
+body, h1, h2, h3, h4, p, ol, ul { margin: 0; }
 body { line-height: 1.5; overflow-wrap: anywhere; -webkit-text-size-adjust: 100%; }
 h1, h2, h3, h4 { font-weight: 500; }
-a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .22em; }
 a:hover { color: var(--focus); }
 a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
-a:focus-visible .out { color: var(--focus); }
+ol, ul { list-style: none; padding: 0; }
+bdi { unicode-bidi: isolate; }
 .sr {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
 }
-.sheet { width: min(69rem, 90%); margin-inline: auto; padding-bottom: 3.75rem; }
-.sheet > *, .plate > *, .line > *, .method > * { min-width: 0; }
+.sheet { width: min(var(--measure), 90%); margin-inline: auto; padding-bottom: 3.5rem; }
+.folio, .plate, .edition-line, .board, .quote-line, .gap, .model-line, .details { min-width: 0; }
+.folio > *, .plate > *, .edition-line > *, .board > *, .quote-line > *,
+.gap > *, .model-line > *, .details > * { min-width: 0; }
 .folio {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: .25rem 1rem; min-height: 3.75rem; padding-block: .5rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .25rem 1rem; min-height: 3.5rem; padding-block: .375rem;
   border-bottom: 1px solid var(--rule); color: var(--secondary);
   font: .8125rem/1.45 var(--mono);
 }
@@ -50,197 +56,200 @@ a:focus-visible .out { color: var(--focus); }
 .back:hover { text-decoration: underline; }
 .signature { letter-spacing: .025em; }
 .plate {
-  display: grid; grid-template-columns: minmax(0, 1fr) 35%; align-items: center;
-  column-gap: 1rem; padding-block: 1rem 1.125rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 29%);
+  align-items: center; gap: 1.5rem; padding-block: 1.125rem 1.375rem;
 }
 .heading { padding-block: .625rem; }
 h1 {
-  font-size: clamp(2.625rem, 4.55vw, 3.75rem); line-height: 1.09;
-  letter-spacing: -.041em; font-weight: 400; text-wrap: balance;
+  font-size: clamp(2.5rem, 4.4vw, 3.625rem); line-height: 1.09;
+  font-weight: 400; letter-spacing: -.045em; text-wrap: balance;
 }
-.dateline {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.25rem;
-  margin-top: 1rem; color: var(--secondary); font-size: 1rem; line-height: 1.5;
-}
-.city { color: var(--paper); font-weight: 500; font-size: 1.1875rem; }
-.clock { display: inline-block; max-width: 100%; }
-.statement { margin-top: .75rem; font-size: 1.125rem; line-height: 1.45; }
 .engraving { display: block; width: 100%; height: auto; }
-.comparison { position: relative; border-block: 1px solid var(--strong-rule); }
-.comparison::before {
-  content: ""; position: absolute; top: -2px; left: 0; width: 2.625rem;
-  height: 3px; background: var(--ochre);
+.index {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 1rem;
+  margin-top: .625rem; font-size: 1.0625rem; line-height: 1.4;
 }
-.column-head, .line { display: grid; grid-template-columns: var(--columns); }
-.column-head {
-  padding-block: .875rem; color: var(--secondary); font-size: 1rem; line-height: 1.4;
-  font-weight: 500; border-bottom: 1px solid var(--strong-rule);
+.index a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration-color: var(--strong); }
+.index a:hover, .index a:focus-visible { text-decoration-color: currentColor; }
+.index > span { color: var(--ochre); font: .875rem/1 var(--mono); }
+.edition { scroll-margin-block-start: 1.5rem; }
+.edition:focus { outline: none; }
+.edition:focus-visible .edition-line h2 { text-decoration: underline; text-underline-offset: .18em; text-decoration-color: var(--focus); text-decoration-thickness: 2px; }
+.edition + .edition { margin-top: clamp(3rem, 6vw, 5rem); }
+.edition-head { position: relative; border-top: 1px solid var(--strong); padding-block: 1.125rem 1.1875rem; }
+.edition-head::before {
+  content: ""; position: absolute; left: 0; top: -2px; width: 2.75rem; height: 3px; background: var(--ochre);
 }
-.column-head span:not(:first-child) { text-align: right; padding-right: var(--axis); }
-.column-head span:first-child { color: var(--quiet); }
-.column-head span:not(:first-child) { color: var(--paper); }
+.edition-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1.25rem; }
+h2 { font-size: clamp(1.875rem, 3vw, 2.375rem); line-height: 1.2; letter-spacing: -.035em; font-weight: 500; }
+.dateline { color: var(--secondary); font-size: 1rem; line-height: 1.5; }
+.clock { display: inline-block; max-width: 100%; }
+.qualifier, .statement { margin-top: .375rem; font-size: 1rem; line-height: 1.5; color: var(--secondary); }
+.statement { color: var(--paper); }
+.ledger { border-block: 1px solid var(--strong); }
+.board {
+  display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+  align-items: start; column-gap: var(--gutter); padding-block: 1.5rem 1.625rem;
+}
 .board + .board { border-top: 1px solid var(--rule); }
-.line { align-items: start; padding-block: 1.1875rem; }
-.identity { padding-right: 1rem; font-weight: 400; }
-.line:not(.only-gaps) > .board-heading { padding-top: .375rem; }
-.model-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
-.model { font-size: 1.5rem; font-weight: 500; line-height: 1.3; letter-spacing: -.021em; }
-.model-tail { display: inline-block; max-width: 100%; }
-.memory { color: var(--secondary); font-size: .9375rem; line-height: 1.5; letter-spacing: .005em; }
-.version { display: block; color: var(--secondary); margin-top: .25rem; font-size: 1rem; line-height: 1.4; font-weight: 400; }
-.lane-label { color: var(--quiet); font-size: .9375rem; font-weight: 400; line-height: 1.5; }
-.identity + .lane-label { margin-top: .625rem; padding-right: 1.25rem; }
-.multiple > .identity { padding-block: 1.25rem .875rem; }
-.multiple .line { border-top: 1px solid var(--rule); padding-block: 1rem 1.25rem; }
-.multiple .lane-label { padding: .5rem 1.5rem 0 0; color: var(--secondary); font-size: 1rem; }
-.lane-terms { display: block; margin-top: .1875rem; color: var(--quiet); font-size: .9375rem; }
-.position { min-width: 0; padding-left: 1.25rem; text-align: right; }
-.position dt {
-  position: absolute; width: 1px; height: 1px; margin: -1px;
-  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+.identity h3 { font-size: 1rem; font-weight: 400; }
+.model-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem .875rem; }
+.model { font-size: clamp(1.375rem, 2.1vw, 1.625rem); line-height: 1.27; font-weight: 500; letter-spacing: -.023em; text-wrap: pretty; }
+.memory { color: var(--secondary); font-size: .9375rem; line-height: 1.5; white-space: normal; text-wrap: balance; }
+.variant { display: block; margin-top: .375rem; color: var(--paper); font-size: 1.0625rem; line-height: 1.4; }
+.part {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline;
+  column-gap: .625rem; margin-top: .5625rem; color: var(--secondary); font: .875rem/1.55 var(--mono);
 }
-.position dd { min-width: 0; }
-.empty { align-self: start; }
-.empty dd {
-  color: var(--secondary); font-size: 1.625rem; font-weight: 400;
-  line-height: 2.75rem; padding-right: var(--axis);
+.part bdi { min-width: 0; overflow-wrap: anywhere; }
+.part-key { color: var(--quiet); font-size: .75rem; letter-spacing: .055em; }
+.lane-label {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem 1.25rem;
+  color: var(--quiet); font-size: .9375rem; line-height: 1.5; font-weight: 400;
 }
-.line.only-gaps { align-items: center; }
-.only-gaps .empty { align-self: center; }
-.quotes { list-style: none; padding: 0; min-width: 0; }
-.quote { min-width: 0; }
-.quote + .quote { margin-top: .875rem; padding-top: .875rem; border-top: 1px dotted var(--strong-rule); }
+.lane-label > * { min-width: 0; }
+.shared-shipping { color: var(--quiet); }
+.currency { color: var(--secondary); font: .875rem/1.5 var(--mono); }
+.separator { color: var(--ochre); margin-inline: .25rem; }
+.lane + .lane { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--strong); }
+.quotes { margin-top: .25rem; }
+.quote + .quote { border-top: 1px solid var(--fine); margin-top: .75rem; padding-top: .625rem; }
+.quote-line, .gap {
+  display: grid; grid-template-columns: minmax(0, 1fr) fit-content(60%);
+  align-items: baseline; gap: .25rem 1rem;
+}
+.merchant { font-size: 1.125rem; line-height: 1.4; font-weight: 500; text-wrap: pretty; }
+.seller { font-weight: 400; font-size: .9375rem; color: var(--secondary); margin-top: .1875rem; }
 .price {
   display: inline-grid; grid-template-columns: minmax(0, auto) var(--axis);
-  align-items: center; min-height: 2.75rem; max-width: 100%; vertical-align: middle;
-  font-size: clamp(1.5rem, 2.25vw, 1.8125rem); line-height: 1.2;
-  letter-spacing: -.022em; font-weight: 500; text-decoration: none;
+  align-items: center; justify-self: end; min-height: 2.75rem; max-width: 100%;
+  font-size: clamp(1.625rem, 2.5vw, 1.9375rem); line-height: 1.25; font-weight: 500;
+  letter-spacing: -.025em; text-decoration: none; text-align: right;
 }
-.amount { min-width: 0; }
-.amount, .money-end { text-decoration: underline; text-decoration-color: #9f886b; text-underline-offset: .18em; text-decoration-thickness: 1px; }
-.money-end { display: inline-block; max-width: 100%; }
-.price:hover .amount, .price:focus-visible .amount,
-.price:hover .money-end, .price:focus-visible .money-end { text-decoration-color: currentColor; }
-.out { width: .875rem; height: .875rem; justify-self: end; color: var(--ochre); transform: translateY(-.15rem); }
+.amount { min-width: 0; white-space: normal; overflow-wrap: anywhere; font-variant-numeric: lining-nums tabular-nums; }
+.amount.extended { white-space: normal; overflow-wrap: anywhere; }
+.amount, .amount-end { text-decoration: underline; text-decoration-color: #aa8b67; text-decoration-thickness: 1px; text-underline-offset: .17em; }
+.amount-end { display: inline-block; max-width: 100%; }
+.price:hover .amount, .price:hover .amount-end, .price:focus-visible .amount, .price:focus-visible .amount-end { text-decoration-color: currentColor; }
+.out { width: .875rem; height: .875rem; color: var(--ochre); justify-self: end; transform: translateY(-.125rem); }
+.price:hover .out, .price:focus-visible .out { color: var(--focus); }
 .details {
-  margin-top: .25rem; padding-right: var(--axis); color: var(--secondary);
-  font-size: .9375rem; line-height: 1.45;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem 1.25rem;
+  margin-top: .0625rem; color: var(--secondary); font-size: .9375rem; line-height: 1.5;
 }
-.details p + p { margin-top: .1875rem; }
-.details time { font-variant-numeric: tabular-nums; }
-.seller { color: var(--paper); }
-.seller bdi { unicode-bidi: isolate; }
-.gap-note { margin-top: 1rem; color: var(--secondary); font-size: 1rem; max-width: 52rem; }
-.method {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
-  gap: .625rem 4rem; margin-top: 1.875rem;
+.shipping { color: var(--quiet); }
+.lane + .gaps { margin-top: .875rem; border-top: 1px solid var(--fine); padding-top: .5rem; }
+.gap { color: var(--secondary); font-size: 1rem; line-height: 1.5; padding-block: .25rem; }
+.gap + .gap { border-top: 1px solid var(--fine); }
+.dash { font-size: 1.5rem; line-height: 1.3; padding-right: var(--axis); justify-self: end; color: var(--quiet); }
+.unpriced .identity { align-self: center; }
+.unpriced .listings { align-self: center; }
+.imprint { color: var(--quiet); font-size: .875rem; line-height: 1.5; margin-top: 1.25rem; }
+@media (max-width: 64rem) {
+  .sheet { width: 92%; }
+  .board { grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); column-gap: 1.75rem; }
+  .plate { grid-template-columns: minmax(0, 1fr) 28%; }
+  .model-line { column-gap: .75rem; }
+  .merchant { font-size: 1.0625rem; }
+  .details, .lane-label { column-gap: 1rem; }
 }
-.method h2 { grid-column: 1 / -1; font-size: 1.3125rem; letter-spacing: -.02em; line-height: 1.35; }
-.method p { color: var(--secondary); font-size: 1rem; line-height: 1.55; max-width: 63ch; text-wrap: pretty; }
-.imprint { border-top: 1px solid var(--rule); margin-top: 1.75rem; padding-top: 1rem; color: var(--quiet); font-size: .9375rem; }
-@media (max-width: 66rem) {
-  :root { --columns: minmax(0, 42fr) minmax(0, 29fr) minmax(0, 29fr); }
-  .plate { grid-template-columns: minmax(0, 1fr) 32%; }
-  .model-line { gap: .1875rem .875rem; }
-  .model { font-size: 1.375rem; }
-  .method { column-gap: 2.5rem; }
-  .position { padding-left: .875rem; }
-}
-@media (max-width: 52rem) {
-  .sheet { width: min(92%, 42rem); }
+@media (max-width: 50rem) {
+  .sheet { width: min(90%, 42rem); }
   .folio { min-height: 3.25rem; padding-block: .25rem; }
-  .plate { grid-template-columns: minmax(0, 1fr) 28%; padding-block: 1.25rem; }
+  .plate { grid-template-columns: minmax(0, 1fr) 26%; padding-block: 1.25rem; gap: .75rem; }
   .heading { padding: 0; }
   h1 { font-size: clamp(2.125rem, 5.4vw, 2.75rem); }
-  .dateline { margin-top: .875rem; }
-  .statement { font-size: 1.0625rem; margin-top: .625rem; }
-  .column-head { display: none; }
-  .line { display: block; padding-block: 1.125rem .875rem; }
-  .identity { padding-right: 0; }
-  .identity + .lane-label { margin-top: .5rem; padding-right: 0; }
-  .line > .board-heading, .line > .identity { margin-bottom: .625rem; }
-  .line:not(.only-gaps) > .board-heading { padding-top: 0; }
-  .multiple > .identity { padding-block: 1.125rem .875rem; }
-  .multiple .line { padding-block: .75rem .875rem; }
-  .multiple .lane-label { padding: 0; margin-bottom: .5rem; }
-  .position {
-    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
-    gap: .125rem .5rem; padding: 0;
-  }
-  .position + .position { border-top: 1px solid #25373d; }
-  .position dt {
-    position: static; width: auto; height: auto; overflow: visible; clip-path: none;
-    margin: 0; white-space: normal; text-align: left; color: var(--secondary);
-    line-height: 1.4; font-size: 1rem; padding-block: .675rem;
-  }
-  .position dd { flex: 1 1 11.25rem; max-width: 100%; margin-left: auto; }
-  .position:not(.empty) { padding-block: .25rem .75rem; }
-  .empty dd { flex-basis: 3rem; font-size: 1.5rem; line-height: 2.25rem; }
-  .empty dt { padding-block: .425rem; }
-  .price { font-size: 1.5rem; }
-  .details { margin-top: .1875rem; }
-  .lane-terms { margin-top: .125rem; }
-  .method { display: block; margin-top: 1.75rem; }
-  .method p { margin-top: .625rem; }
+  .edition-head { padding-block: 1rem; }
+  .board { display: block; padding-block: 1.25rem 1.375rem; }
+  .identity { margin-bottom: .875rem; }
+  .model { font-size: 1.5rem; }
+  .variant { margin-top: .25rem; }
+  .part { margin-top: .375rem; }
+  .price { font-size: 1.6875rem; }
+  .merchant { font-size: 1.125rem; }
+  .unpriced .identity { margin-bottom: .625rem; }
 }
 @media (max-width: 38rem) {
-  .sheet { width: 90%; padding-bottom: 2.5rem; }
+  :root { --axis: 1.25rem; }
+  .sheet { padding-bottom: 2.5rem; }
   .folio { font-size: .75rem; column-gap: .625rem; }
+  .signature { letter-spacing: 0; }
   .back { gap: .375em; }
   .back svg { width: 1rem; height: 1rem; }
-  .signature { letter-spacing: 0; }
-  .plate { display: block; padding-block: 1.375rem 1.25rem; }
+  .plate { display: block; padding-block: 1.125rem .75rem; }
   .engraving { display: none; }
-  h1 { font-size: clamp(2rem, 8.5vw, 2.5rem); line-height: 1.1; }
-  .dateline { display: block; margin-top: .875rem; }
-  .city { display: block; margin-bottom: .125rem; font-size: 1.125rem; }
-  .statement { margin-top: .75rem; }
-  .identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem 1rem; line-height: 1.5; }
-  .model-line { display: contents; }
-  .model { flex-basis: 100%; font-size: 1.375rem; }
-  .memory, .version { display: block; margin: 0; font-size: .9375rem; line-height: 1.5; }
-  .version { color: var(--paper); }
+  h1 { font-size: clamp(1.875rem, 8.15vw, 2.625rem); line-height: 1.12; }
+  .index { margin-top: .3125rem; font-size: 1rem; column-gap: .875rem; }
+  .edition-line { display: block; }
+  .edition-head { padding-block: .875rem; }
+  h2 { font-size: 1.75rem; }
+  .dateline { margin-top: .25rem; font-size: .9375rem; }
+  .qualifier, .statement { margin-top: .375rem; font-size: .9375rem; }
+  .board { padding-block: 1.125rem 1.25rem; }
+  .model { font-size: 1.375rem; }
+  .model-line { column-gap: .75rem; row-gap: .0625rem; }
+  .variant { font-size: 1rem; }
+  .part { font-size: .84375rem; column-gap: .5rem; }
+  .identity { margin-bottom: .75rem; }
+  .price { font-size: 1.5rem; }
+  .merchant { font-size: 1.0625rem; }
+  .quote-line, .gap { column-gap: .625rem; }
+  .details { font-size: .875rem; gap: .0625rem .875rem; }
+  .seller { font-size: .875rem; }
+  .lane-label { font-size: .875rem; gap: .0625rem .875rem; }
+  .currency { font-size: .8125rem; }
+  .quotes { margin-top: .1875rem; }
+  .quote + .quote { margin-top: .75rem; padding-top: .5rem; }
+  .edition + .edition { margin-top: 2.75rem; }
+}
+@media (max-width: 26rem) {
+  .quote-line { grid-template-columns: minmax(0, 1fr) fit-content(64%); }
 }
 @media (max-width: 23rem) {
   :root { --axis: 1.125rem; }
-  .folio { font-size: .6875rem; }
   .price { font-size: 1.375rem; }
+  .merchant { font-size: 1rem; }
   .model { font-size: 1.3125rem; }
-  .identity { column-gap: .75rem; }
-  .position dd { flex-basis: 10.75rem; }
-  .position.empty dd { flex-basis: 3rem; }
   .out { width: .75rem; height: .75rem; }
+  .quote-line { column-gap: .5rem; }
 }
 @media (max-width: 19rem) {
   .folio { align-items: flex-start; flex-direction: column; gap: 0; padding-bottom: .75rem; }
-  .position:not(.empty) { display: block; }
-  .position:not(.empty) dt { padding-block: .375rem 0; }
-  .position:not(.empty) dd { margin-left: 0; }
-  .position:not(.empty) .details { padding-right: 0; }
-  .memory, .version { flex-basis: 100%; }
-  .model-tail { display: inline; }
+  .quote-line { display: flex; flex-direction: column; align-items: stretch; gap: .125rem; }
+  .price { align-self: flex-end; }
+  .memory { flex-basis: 100%; }
 }
 @media (forced-colors: active) {
-  .amount, .money-end { text-decoration-color: currentColor; }
-  .comparison::before { display: none; }
+  .amount, .amount-end { text-decoration-color: currentColor; }
+  .edition-head::before { display: none; }
   .engraving { forced-color-adjust: none; }
   a:focus-visible { outline-color: Highlight; }
+}
+@media print {
+  :root { color-scheme: light; --ink: white; --paper: #142126; --secondary: #33444a; --quiet: #41545b; --ochre: #754414; --rule: #a3acae; --fine: #c8ced0; --strong: #657379; }
+  .sheet { width: 100%; padding-bottom: 0; }
+  .folio { min-height: 0; padding-block: .5rem; justify-content: flex-end; }
+  .back, .index, .out, .engraving { display: none; }
+  .plate { display: block; padding-block: 1rem; }
+  h1 { font-size: 2rem; }
+  .edition + .edition { margin-top: 2rem; }
+  .board, .quote { break-inside: avoid; }
+  .edition-head, .identity, .lane-label { break-after: avoid; }
+  .price { display: inline-block; min-height: 0; }
+  .amount { white-space: normal; }
+  .amount, .amount-end { text-decoration: none; }
 }
 </style>
 </head>
 <body>
 <div class="sheet">
   <header class="folio">
-    <a class="back" href="/"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10H3M9 4L3 10L9 16"/></svg>В портфолио</a>
+    <a class="back" href="/"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10H3M9 4L3 10L9 16"/></svg>Portfolio</a>
     <span class="signature" lang="en">GPU Price Ledger</span>
   </header>
   <main>
     <header class="plate">
-      <div class="heading">
-        <h1>Цены на видеокарты</h1>
-        <p class="dateline"><span class="city">Москва</span><span>Данные на <time datetime="2026-12-20T13:42:27.817Z">20 декабря 2026, <span class="clock">16:42 МСК</span></time></span></p>
-
-      </div>
+      <div class="heading"><h1>Graphics card prices</h1><nav class="index" aria-label="Markets"><a href="#us-online">United States</a><span aria-hidden="true">/</span><a href="#ru-moscow" hreflang="ru">Moscow</a></nav></div>
       <svg class="engraving" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 584 318" width="584" height="318" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <defs>
     <pattern id="gp-fins" width="6" height="27" patternUnits="userSpaceOnUse">
@@ -338,36 +347,100 @@ h1 {
   </g>
 </svg>
     </header>
-    <section class="comparison" aria-labelledby="compare">
-      <h2 class="sr" id="compare">Сравнение по магазинам</h2>
-      <div class="column-head" aria-hidden="true"><span>Видеокарта</span><span>Ситилинк</span><span>Регард</span></div>
-      <section class="board" aria-labelledby="board-1"><div class="line"><div class="board-heading"><h3 class="identity" id="board-1"><span class="model-line"><span class="model">GeForce <span class="model-tail">RTX 3060</span></span> <span class="memory">12 ГБ · GDDR6</span></span> <span class="version">Palit Infinity 2 OC</span></h3><p class="lane-label">RUB · Неизвестно, включён ли налог</p></div><dl class="position empty"><dt>Ситилинк</dt><dd><span aria-hidden="true">—</span><span class="sr">Нет цены для сравнения</span></dd></dl><dl class="position"><dt>Регард</dt><dd><ol class="quotes" role="list"><li class="quote">
-  <a class="price" href="https://www.regard.ru/product/795365/videokarta-nvidia-geforce-rtx-3060-palit-infinity-2-oc-12gb-ne63060u19k9-pg190l" rel="nofollow noreferrer" aria-label="51 990 ₽ — GeForce RTX 3060, 12 ГБ · GDDR6, Palit Infinity 2 OC, Регард. RUB. Неизвестно, включён ли налог. Открыть страницу товара"><span class="amount">51 <span class="money-end">990 ₽</span></span><svg class="out" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
-  <div class="details">
-
-    <p class="verified">Проверено <time datetime="2026-12-20T13:25:20.793Z">20 декабря 2026, <span class="clock">16:25 МСК</span></time></p>
-    <p>Стоимость доставки неизвестна</p>
+    <section class="edition" id="us-online" lang="en" aria-labelledby="us-online-title" tabindex="-1">
+  <header class="edition-head">
+    <div class="edition-line"><h2 id="us-online-title">United States</h2>
+      <p class="dateline">As of <time datetime="2026-12-20T19:06:22.374Z">December 20, 2026, <span class="clock">2:06 PM EST</span></time></p></div>
+    <p class="qualifier">Advertised prices per card, not checkout totals.</p>
+  </header>
+  <div class="ledger"><section class="board" aria-labelledby="us-online-board-1">
+  <header class="identity">
+  <h3 id="us-online-board-1"><span class="model-line"><span class="model">GeForce RTX 5060 Ti</span> <span class="memory">16 GB · GDDR7</span></span> <span class="variant">MSI VENTUS 2X OC BLACK PLUS</span></h3>
+  <p class="part"><span class="part-key" lang="en">MPN</span> <bdi>G506T-16V2CBP</bdi></p>
+</header>
+  <div class="listings"><div class="lane">
+  <h4 id="us-online-board-1-lane-1" class="lane-label"><span class="lane-terms"><span class="currency">USD</span> <span class="separator" aria-hidden="true">·</span> Tax excluded</span></h4>
+  <ol class="quotes" role="list" aria-labelledby="us-online-board-1-lane-1"><li class="quote">
+  <div class="quote-line">
+    <div class="merchant"><bdi>Beach Audio</bdi></div>
+    <a class="price" href="https://www.beachaudio.com/msi-rtx5060ti16gventus2xocblackplus-vga-msi-rtx-5060-ti-16g-ventus-2x-oc-black-plus-r/" rel="nofollow noreferrer" aria-label="$962.02 — Beach Audio. GeForce RTX 5060 Ti, 16 GB · GDDR7, MSI VENTUS 2X OC BLACK PLUS, G506T-16V2CBP. USD · Tax excluded. View product"><span class="amount">$962.02</span><svg class="out" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
   </div>
-</li></ol></dd></dl></div></section>
-      <section class="board" aria-labelledby="board-2"><div class="line"><div class="board-heading"><h3 class="identity" id="board-2"><span class="model-line"><span class="model">GeForce <span class="model-tail">RTX 5060 Ti</span></span> <span class="memory">16 ГБ · GDDR7</span></span> <span class="version">ASUS Dual OC</span></h3><p class="lane-label">RUB · Неизвестно, включён ли налог</p></div><dl class="position empty"><dt>Ситилинк</dt><dd><span aria-hidden="true">—</span><span class="sr">Нет цены для сравнения</span></dd></dl><dl class="position"><dt>Регард</dt><dd><ol class="quotes" role="list"><li class="quote">
-  <a class="price" href="https://www.regard.ru/product/493607/videokarta-nvidia-geforce-rtx-5060-ti-asus-oc-16gb-dual-rtx5060ti-o16g" rel="nofollow noreferrer" aria-label="119 990 ₽ — GeForce RTX 5060 Ti, 16 ГБ · GDDR7, ASUS Dual OC, Регард. RUB. Неизвестно, включён ли налог. Открыть страницу товара"><span class="amount">119 <span class="money-end">990 ₽</span></span><svg class="out" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
-  <div class="details">
+  <p class="details"><span class="checked">Checked <time datetime="2026-12-20T18:42:07.766Z"><span class="sr">December 20, 2026, </span><span class="clock">1:42 PM EST</span></time></span><span class="shipping">Shipping unknown</span></p>
+</li></ol>
+</div><ul class="gaps" role="list"><li class="gap"><bdi>HSSL Technologies</bdi><span class="dash" aria-hidden="true">—</span><span class="sr">No price</span></li></ul></div>
+</section>
+<section class="board unpriced" aria-labelledby="us-online-board-2">
+  <header class="identity">
+  <h3 id="us-online-board-2"><span class="model-line"><span class="model">GeForce RTX 5060</span> <span class="memory">8 GB · GDDR7</span></span> <span class="variant">PNY OC Dual Fan</span></h3>
+  <p class="part"><span class="part-key" lang="en">MPN</span> <bdi>VCG50608DFXPB1-O</bdi></p>
+</header>
+  <div class="listings"><ul class="gaps" role="list"><li class="gap"><bdi>Staples</bdi><span class="dash" aria-hidden="true">—</span><span class="sr">No price</span></li></ul></div>
+</section>
+<section class="board unpriced" aria-labelledby="us-online-board-3">
+  <header class="identity">
+  <h3 id="us-online-board-3"><span class="model-line"><span class="model">GeForce RTX 5060</span> <span class="memory">8 GB · GDDR7</span></span> <span class="variant">ASUS PRIME OC Edition</span></h3>
+  <p class="part"><span class="part-key" lang="en">MPN</span> <bdi>PRIME-RTX5060-O8G</bdi></p>
+</header>
+  <div class="listings"><ul class="gaps" role="list"><li class="gap"><bdi>ASUS eShop USA</bdi><span class="dash" aria-hidden="true">—</span><span class="sr">No price</span></li></ul></div>
+</section></div>
+</section>
+<section class="edition" id="ru-moscow" lang="ru" aria-labelledby="ru-moscow-title" tabindex="-1">
+  <header class="edition-head">
+    <div class="edition-line"><h2 id="ru-moscow-title">Москва</h2>
+      <p class="dateline">Данные на <time datetime="2026-12-20T13:42:27.817Z">20 декабря 2026, <span class="clock">16:42 МСК</span></time></p></div>
 
-    <p class="verified">Проверено <time datetime="2026-12-20T13:25:30.169Z">20 декабря 2026, <span class="clock">16:25 МСК</span></time></p>
-    <p>Стоимость доставки неизвестна</p>
+  </header>
+  <div class="ledger"><section class="board" aria-labelledby="ru-moscow-board-1">
+  <header class="identity">
+  <h3 id="ru-moscow-board-1"><span class="model-line"><span class="model">GeForce RTX 3060</span> <span class="memory">12 ГБ · GDDR6</span></span> <span class="variant">Palit Infinity 2 OC</span></h3>
+  <p class="part"><span class="part-key" lang="en">MPN</span> <bdi>NE63060U19K9-PG190L</bdi></p>
+</header>
+  <div class="listings"><div class="lane">
+  <h4 id="ru-moscow-board-1-lane-1" class="lane-label"><span class="lane-terms"><span class="currency">RUB</span> <span class="separator" aria-hidden="true">·</span> Неизвестно, включён ли налог</span></h4>
+  <ol class="quotes" role="list" aria-labelledby="ru-moscow-board-1-lane-1"><li class="quote">
+  <div class="quote-line">
+    <div class="merchant"><bdi>Регард</bdi></div>
+    <a class="price" href="https://www.regard.ru/product/795365/videokarta-nvidia-geforce-rtx-3060-palit-infinity-2-oc-12gb-ne63060u19k9-pg190l" rel="nofollow noreferrer" aria-label="51 990 ₽ — Регард. GeForce RTX 3060, 12 ГБ · GDDR6, Palit Infinity 2 OC, NE63060U19K9-PG190L. RUB · Неизвестно, включён ли налог. Открыть страницу товара"><span class="amount">51&#160;990&#160;₽</span><svg class="out" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
   </div>
-</li></ol></dd></dl></div></section>
-      <section class="board" aria-labelledby="board-3"><div class="line"><div class="board-heading"><h3 class="identity" id="board-3"><span class="model-line"><span class="model">GeForce <span class="model-tail">RTX 5070 Ti</span></span> <span class="memory">16 ГБ · GDDR7</span></span> <span class="version">Gigabyte Gaming OC</span></h3><p class="lane-label">RUB · Неизвестно, включён ли налог</p></div><dl class="position empty"><dt>Ситилинк</dt><dd><span aria-hidden="true">—</span><span class="sr">Нет цены для сравнения</span></dd></dl><dl class="position"><dt>Регард</dt><dd><ol class="quotes" role="list"><li class="quote">
-  <a class="price" href="https://www.regard.ru/product/730436/videokarta-nvidia-geforce-rtx-5070-ti-gigabyte-gaming-oc-16gb-gv-n507tgaming-oc-16gd" rel="nofollow noreferrer" aria-label="219 990 ₽ — GeForce RTX 5070 Ti, 16 ГБ · GDDR7, Gigabyte Gaming OC, Регард. RUB. Неизвестно, включён ли налог. Открыть страницу товара"><span class="amount">219 <span class="money-end">990 ₽</span></span><svg class="out" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
-  <div class="details">
-
-    <p class="verified">Проверено <time datetime="2026-12-20T13:25:38.086Z">20 декабря 2026, <span class="clock">16:25 МСК</span></time></p>
-    <p>Стоимость доставки неизвестна</p>
+  <p class="details"><span class="checked">Проверено <time datetime="2026-12-20T13:25:20.793Z"><span class="sr">20 декабря 2026, </span><span class="clock">16:25 МСК</span></time></span><span class="shipping">Стоимость доставки неизвестна</span></p>
+</li></ol>
+</div><ul class="gaps" role="list"><li class="gap"><bdi>Ситилинк</bdi><span class="dash" aria-hidden="true">—</span><span class="sr">Нет цены</span></li></ul></div>
+</section>
+<section class="board" aria-labelledby="ru-moscow-board-2">
+  <header class="identity">
+  <h3 id="ru-moscow-board-2"><span class="model-line"><span class="model">GeForce RTX 5060 Ti</span> <span class="memory">16 ГБ · GDDR7</span></span> <span class="variant">ASUS Dual OC</span></h3>
+  <p class="part"><span class="part-key" lang="en">MPN</span> <bdi>DUAL-RTX5060TI-O16G</bdi></p>
+</header>
+  <div class="listings"><div class="lane">
+  <h4 id="ru-moscow-board-2-lane-1" class="lane-label"><span class="lane-terms"><span class="currency">RUB</span> <span class="separator" aria-hidden="true">·</span> Неизвестно, включён ли налог</span></h4>
+  <ol class="quotes" role="list" aria-labelledby="ru-moscow-board-2-lane-1"><li class="quote">
+  <div class="quote-line">
+    <div class="merchant"><bdi>Регард</bdi></div>
+    <a class="price" href="https://www.regard.ru/product/493607/videokarta-nvidia-geforce-rtx-5060-ti-asus-oc-16gb-dual-rtx5060ti-o16g" rel="nofollow noreferrer" aria-label="119 990 ₽ — Регард. GeForce RTX 5060 Ti, 16 ГБ · GDDR7, ASUS Dual OC, DUAL-RTX5060TI-O16G. RUB · Неизвестно, включён ли налог. Открыть страницу товара"><span class="amount">119&#160;990&#160;₽</span><svg class="out" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
   </div>
-</li></ol></dd></dl></div></section>
-    </section>
+  <p class="details"><span class="checked">Проверено <time datetime="2026-12-20T13:25:30.169Z"><span class="sr">20 декабря 2026, </span><span class="clock">16:25 МСК</span></time></span><span class="shipping">Стоимость доставки неизвестна</span></p>
+</li></ol>
+</div><ul class="gaps" role="list"><li class="gap"><bdi>Ситилинк</bdi><span class="dash" aria-hidden="true">—</span><span class="sr">Нет цены</span></li></ul></div>
+</section>
+<section class="board" aria-labelledby="ru-moscow-board-3">
+  <header class="identity">
+  <h3 id="ru-moscow-board-3"><span class="model-line"><span class="model">GeForce RTX 5070 Ti</span> <span class="memory">16 ГБ · GDDR7</span></span> <span class="variant">Gigabyte Gaming OC</span></h3>
+  <p class="part"><span class="part-key" lang="en">MPN</span> <bdi>GV-N507TGAMING OC-16GD</bdi></p>
+</header>
+  <div class="listings"><div class="lane">
+  <h4 id="ru-moscow-board-3-lane-1" class="lane-label"><span class="lane-terms"><span class="currency">RUB</span> <span class="separator" aria-hidden="true">·</span> Неизвестно, включён ли налог</span></h4>
+  <ol class="quotes" role="list" aria-labelledby="ru-moscow-board-3-lane-1"><li class="quote">
+  <div class="quote-line">
+    <div class="merchant"><bdi>Регард</bdi></div>
+    <a class="price" href="https://www.regard.ru/product/730436/videokarta-nvidia-geforce-rtx-5070-ti-gigabyte-gaming-oc-16gb-gv-n507tgaming-oc-16gd" rel="nofollow noreferrer" aria-label="219 990 ₽ — Регард. GeForce RTX 5070 Ti, 16 ГБ · GDDR7, Gigabyte Gaming OC, GV-N507TGAMING OC-16GD. RUB · Неизвестно, включён ли налог. Открыть страницу товара"><span class="amount">219&#160;990&#160;₽</span><svg class="out" viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
+  </div>
+  <p class="details"><span class="checked">Проверено <time datetime="2026-12-20T13:25:38.086Z"><span class="sr">20 декабря 2026, </span><span class="clock">16:25 МСК</span></time></span><span class="shipping">Стоимость доставки неизвестна</span></p>
+</li></ol>
+</div><ul class="gaps" role="list"><li class="gap"><bdi>Ситилинк</bdi><span class="dash" aria-hidden="true">—</span><span class="sr">Нет цены</span></li></ul></div>
+</section></div>
+</section>
   </main>
-  <footer class="imprint">Страница сформирована <time datetime="2026-12-20T14:01:56.976Z">20 декабря 2026, <span class="clock">17:01 МСК</span></time></footer>
+  <footer class="imprint">Page generated <time datetime="2026-12-20T19:06:33.181Z">December 20, 2026, <span class="clock">7:06 PM UTC</span></time></footer>
 </div>
 </body>
 </html>
