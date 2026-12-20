@@ -8436,6 +8436,230 @@ whenNot: "These are selection heuristics rather than performance rankings or pro
     },
   },
 ];
+
+const containersIsolationTopics: readonly TopicCard[] = [
+  {
+    id: "containers-isolation-full",
+    title: "How a container lies to a process: namespaces, cgroups, Docker and Podman",
+    summary: "A program wakes up on a computer. It looks around and finds a handful of files, a network interface and almost no other programs running. It appears to be the first process the computer ever started. Meanwhile, on the actual computer, somebody is listening to music. Welcome to a container: an extraordinarily useful arrangement in which several things can be true depending on who's asking.",
+    concepts: [],
+    practicePrompt: "Draw two web servers running from the same image on one Linux host. Give each a private port 80, a memory limit and a directory that survives replacement; label which mechanism provides each property and what the servers still share.",
+    checkPrompt: "Explain why a process can have two different PIDs, why an image is not a kernel and why a container with a private filesystem can still endanger its host. Distinguish Docker and Podman from the OCI specifications.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Containers resemble small computers from the inside, which encourages people to assume they have all the isolation, persistence and resource guarantees of separate machines.",
+model: "A Linux container is a process or group of processes running with a deliberately constructed environment. Visibility, resource control, authority and persistent storage are separate design decisions. An image supplies filesystem contents and configuration rather than an independent running operating system.",
+mechanics: "Namespaces give processes different views of kernel-managed resources. Cgroups account for and control resource consumption. Image layers describe filesystem changes. Container engines assemble environments and invoke runtimes. Capabilities, user namespaces and syscall restrictions constrain authority. Volumes or suitable mounts keep selected data outside the disposable writable layer.",
+pitfalls: [
+  "Assuming every container has its own kernel",
+  "Confusing a private namespace with a resource limit",
+  "Treating root inside a container as either always harmless or always equivalent to host root",
+  "Keeping important data only in a disposable writable layer",
+  "Granting access to a management socket without considering its authority",
+  "Expecting an image to eliminate CPU and kernel compatibility requirements",
+  "Assuming an engine's defaults provide the desired security policy"
+],
+whenNot: "This model describes ordinary Linux containers, not every sandbox, virtual machine or Windows isolation mode. Version-sensitive claims use a June 2024 baseline; check installed engine and host documentation for current security defaults."
+    },
+  },
+];
+
+const commitToDeployTopics: readonly TopicCard[] = [
+  {
+    id: "commit-to-deploy-full",
+    title: "From commit to deploy: Git, GitHub Actions and Make",
+    summary: "A colleague asks which version of the application is running in production. You say, “The latest one.” Your colleague looks at the three commits made during lunch, the deployment that failed yesterday and the laptop from which somebody once fixed an emergency. It becomes apparent that “latest” is a surprisingly ambitious theory of time.",
+    concepts: [],
+    practicePrompt: "Sketch a delivery path for a small application, from a feature branch to a running deployment. Give the local check procedure a Make target, identify the CI inputs and mark where the source commit and built artifact acquire separate identities.",
+    checkPrompt: "Explain Git's snapshot model, the difference between merge and rebase and what a successful CI run establishes. Describe why rebuilding a tested commit during deployment can still introduce uncertainty.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Teams often treat a branch name, a green CI result and a deployed application as interchangeable descriptions of a software version.",
+model: "Delivery is a chain of identities and recorded transformations. Git identifies recorded source history, Make expresses project procedures, CI performs selected checks and deployment connects a particular artifact to an environment. Each link has inputs the previous link may not capture.",
+mechanics: "Git stores content-addressed blobs, trees and commits. Branch references move as history develops. Merge joins histories while rebase creates replacement commits. Make expresses prerequisite relationships and command recipes. GitHub Actions runs event-driven jobs on runners. Deployment records can associate artifact digests with revisions and environments.",
+pitfalls: [
+  "Treating Git history as nothing but stored line edits",
+  "Rebasing shared work without coordinating",
+  "Assuming a branch name permanently identifies a revision",
+  "Forgetting phony declarations for command-like Make targets",
+  "Duplicating maintenance procedures separately in CI",
+  "Mistaking a green check for proof of correctness",
+  "Running untrusted contributions with unnecessary credentials",
+  "Rebuilding for production without tracking the resulting artifact"
+],
+whenNot: "This is a delivery model rather than a complete release, supply-chain security or rollback policy. GitHub Actions details use a June 2024 baseline; verify current event behaviour, runner environments, permissions and repository protection settings."
+    },
+  },
+];
+
+const testingAltitudesTopics: readonly TopicCard[] = [
+  {
+    id: "testing-altitudes-full",
+    title: "The same bug at three altitudes: unit, integration and end-to-end tests",
+    summary: "A shop offers free delivery on orders of £50 or more. A customer puts exactly £50 worth of goods in the basket and gets charged for delivery. Somewhere in the software, a very small distinction between “more than” and “at least” has become a financial arrangement. How many tests should have caught it?",
+    concepts: [],
+    practicePrompt: "Design three tests for free delivery at £50: one for the pricing rule, one for retrieving basket items and one for the checkout screen. For each, invent a defect it would catch and a defect that could survive it.",
+    checkPrompt: "Explain the difference between unit, integration and end-to-end evidence. Describe what a test double assumes and how to replace a fixed browser delay with a meaningful condition.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "A passing test suite can give misleading confidence when the important behaviour lies outside the boundaries actually exercised.",
+model: "A test is an experiment with controlled inputs, observed outcomes and a defined boundary. Changing its altitude changes both what it can establish and how easily a failure can be diagnosed. Test doubles deliberately move parts of the system outside that boundary.",
+mechanics: "Unit tests exercise focused behaviour and boundary values. Integration tests exercise agreements between components or external dependencies. Stubs supply answers, fakes implement simplified behaviour and mocks can verify interactions. Browser-driven tests follow selected user journeys. Condition-based waiting and isolated test data reduce timing and interference problems.",
+pitfalls: [
+  "Choosing examples far from the decision boundary",
+  "Assuming unit tests verify the data supplied by callers",
+  "Replacing a database with an incompatible substitute",
+  "Teaching a mock the same misunderstanding as the application",
+  "Calling a partial browser journey an entire purchase test",
+  "Using fixed sleeps to manage asynchronous behaviour",
+  "Treating intermittent failures as harmless by default",
+  "Following a prescribed test-layer ratio regardless of the application"
+],
+whenNot: "These layers are overlapping conventions, not universal definitions or a substitute for security, performance, accessibility and exploratory testing. Framework examples reflect behaviour established by June 2024; check current pytest, Jest and Playwright documentation for exact APIs and defaults."
+    },
+  },
+];
+
+const regexParsersTopics: readonly TopicCard[] = [
+  {
+    id: "regex-parsers-full",
+    title: "Regex and parsers: pattern matching’s two lives",
+    summary: "A colleague asks you to find every price in a document. A regular expression does the job before the coffee is ready. The following week, the document has comments, quoted strings, nested calculations and a small language for applying discounts. Your regular expression is now six lines long and has developed opinions about parentheses.",
+    concepts: [],
+    practicePrompt: "Sketch the states needed to recognise a two-letter, four-digit product code. Then draw a stack trace for the brackets in a nested calculation and a syntax tree for 2 + 3 * 4; explain what extra information each representation retains.",
+    checkPrompt: "Distinguish classical regular expressions from modern regex features and matching algorithms. Explain why ambiguous repetition can cause excessive backtracking and when a grammar becomes the clearer design.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Pattern notation, pattern-matching algorithms and language grammars are often conflated, leading to fragile recognisers and mistaken assumptions about performance.",
+model: "Classical regular languages require only a finite set of recognition states. Practical regex libraries may add more expressive features and use very different matching strategies. Grammars and parsers become useful when the input has structure that must be remembered, interpreted or explained.",
+mechanics: "A finite-state machine updates its state for each character. Backreferences compare later text with captured input. Backtracking revisits earlier choices when a match fails. Automaton-style matching can combine equivalent possibilities instead of repeatedly exploring them. A stack tracks unfinished nested structures. A parser applies grammar rules to produce a structured representation.",
+pitfalls: [
+  "Assuming every practical regex feature is mathematically regular",
+  "Confusing substring search with whole-input validation",
+  "Assuming a regular language guarantees a fast implementation",
+  "Introducing redundant ambiguous repetition",
+  "Ignoring the matching engine's documented resource guarantees",
+  "Counting bracket types without checking closing order",
+  "Using a single pattern to encode growing precedence and nesting rules",
+  "Assuming a successful parse establishes semantic correctness"
+],
+whenNot: "This is a conceptual guide to recognition and parsing, not a proof of runtime bounds for an arbitrary engine or grammar. Engine examples use a June 2024 baseline; verify current syntax, limits, optimisations and guarantees in the chosen library."
+    },
+  },
+];
+
+const pythonRubyPhpTopics: readonly TopicCard[] = [
+  {
+    id: "python-ruby-php-full",
+    title: "Python, Ruby and PHP: three scripting languages that grew a web framework",
+    summary: "Ask a Python developer, a Ruby developer and a PHP developer how to display a customer's recent orders. You may receive three rather different-looking pieces of code. Follow them down to the database and there's a good chance you'll find three remarkably similar requests for information, possibly including ninety-nine that nobody meant to make.",
+    concepts: [],
+    practicePrompt: "Design a customer page that lists recent orders and describe how Django, Rails or Laravel might obtain the data. Sketch the queries produced by loading each relationship separately, then propose a batched alternative and list the measurements needed to compare them.",
+    checkPrompt: "Explain dynamic dispatch without confusing it with dynamic typing. Describe how a framework can create apparently unwritten behaviour, how an ORM can produce N+1 queries and how you would investigate a claim that a language is slow.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Concise framework code often hides both useful runtime machinery and expensive operations, making developers attribute behaviour or poor performance to the wrong layer.",
+model: "Python, Ruby and PHP allow frameworks to turn declarations and runtime conventions into application behaviour. ORMs translate object-oriented requests into relational operations. Application performance depends on where the actual work takes place, not merely on the syntax used to request it.",
+mechanics: "Dynamic dispatch selects behaviour using the receiving object. Framework metaprogramming installs or derives behaviour from declarations. Model metadata maps application concepts to database structures. Relationship access can trigger additional queries. Eager or batched loading changes the query pattern. Profiling separates language execution from database, network and native-library costs.",
+pitfalls: [
+  "Equating dynamic typing with an absence of types",
+  "Treating dynamic dispatch as exclusive to scripting languages",
+  "Assuming a method must appear literally in the application source",
+  "Confusing a concise ORM expression with a cheap database operation",
+  "Loading relationships separately inside a large loop",
+  "Assuming one large join is always optimal",
+  "Comparing runtime speed without controlling workload and configuration",
+  "Rewriting an application before identifying its bottleneck"
+],
+whenNot: "This model does not rank current runtimes or cover every Python, Ruby or PHP framework and deployment style. Framework and runtime descriptions use a June 2024 baseline; check current releases, ORM documentation and representative benchmarks before choosing a stack."
+    },
+  },
+];
+
+const goRustTopics: readonly TopicCard[] = [
+  {
+    id: "go-rust-full",
+    title: "Go and Rust: two ways to own memory (and your weekends)",
+    summary: "A web server receives a photograph, starts a background task to resize it and returns a response. The task still needs the photograph after the request handler has finished. Who keeps the memory alive? Go and Rust have rather different answers, and those answers explain a surprising amount about what it feels like to build software in each language.",
+    concepts: [],
+    practicePrompt: "Design a background photograph-resizing service in both Go and Rust. Explain who keeps the bytes alive, what happens if two workers need them, how a failed write is reported and where cleanup occurs.",
+    checkPrompt: "Contrast tracing garbage collection with ownership and borrowing, including one problem neither approach solves. Explain Go's goroutines and channels, Rust's thread-safety constraints and the difference between their ordinary error-handling styles.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Memory safety, resource cleanup, error handling and concurrency are often discussed separately even though language design connects them through the lifetime and sharing of values.",
+model: "Go relies on a runtime to discover reachable heap memory and provides integrated concurrency machinery. Rust makes ownership and borrowing relationships explicit enough for many safety properties to be checked before execution. Both still require deliberate policies for resource cleanup, failure recovery and coordination.",
+mechanics: "Go's collector traces reachable heap objects. Deferred calls arrange cleanup on function return. Rust moves transfer ownership and borrows provide constrained access. Reference-counted pointers support explicit shared ownership. Go returns error values while Rust commonly uses Result and propagation with the question-mark operator. Goroutines, channels, threads and asynchronous executors organise concurrent work under different sharing rules.",
+pitfalls: [
+  "Assuming garbage collection prevents unbounded retention",
+  "Relying on memory reclamation to close external resources promptly",
+  "Thinking a Rust move necessarily copies a large allocation",
+  "Treating shared ownership as permission for unsynchronised mutation",
+  "Assuming a Go channel copies all indirectly referenced data",
+  "Equating Rust's data-race prevention with freedom from deadlock",
+  "Using panic-style shortcuts for expected operational failures",
+  "Choosing a language from a benchmark unrelated to the workload"
+],
+whenNot: "This is not a complete account of unsafe Rust, foreign-function interfaces, compiler optimisations or real-time guarantees. Runtime and ecosystem details use a June 2024 baseline; verify current collector behaviour, library APIs and executor choices for a production design."
+    },
+  },
+];
+
+const cCppZigTopics: readonly TopicCard[] = [
+  {
+    id: "c-cpp-zig-full",
+    title: "C, C++ and Zig: manual memory without the folklore",
+    summary: "A program asks for a hundred bytes of memory. The computer supplies them. This sounds like a completed transaction until you ask who must return them, what happens if somebody keeps their address and whether the hundred bytes contain anything worth reading. C, C++ and Zig tell three different stories about how much of that conversation belongs in the language.",
+    concepts: [],
+    practicePrompt: "Trace the lifetime of a dynamically allocated buffer through creation, use, an early error and successful return. Describe how you would assign cleanup responsibility in C, express it with an owning C++ type and select an allocator and cleanup scope in Zig.",
+    checkPrompt: "Explain why copying a pointer does not copy ownership or storage, what undefined behaviour means and how RAII differs from explicit scope-based cleanup. Give a workload where an arena allocator is appropriate and one where its lifetime would be a problem.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Low-level programming is often reduced to remembering when to free memory, obscuring the separate questions of valid access, ownership, object lifetime, allocation policy and error handling.",
+model: "A pointer provides a means of access under language-specific rules, not an automatic guarantee of ownership or validity. C commonly leaves resource discipline to explicit conventions, C++ can tie cleanup to object lifetime and Zig emphasises visible allocation policy and scope-based cleanup. All three require designs that respect the lifetimes of outstanding references.",
+mechanics: "Allocation provides storage that must be used within its bounds and lifetime. Undefined behaviour removes language-level guarantees for affected executions. C++ constructors and destructors pair resource acquisition with release. Smart pointers encode selected ownership policies. Allocators provide different storage and reclamation strategies. Zig defer and errdefer arrange cleanup on relevant scope exits.",
+pitfalls: [
+  "Treating a pointer as proof that an object still exists",
+  "Reading uninitialised storage",
+  "Assuming a freed allocation remains safe until overwritten",
+  "Expecting undefined behaviour to produce a reliable crash",
+  "Confusing unsigned wraparound with correct size calculation",
+  "Assuming RAII protects every non-owning reference",
+  "Creating cycles of owning reference-counted pointers",
+  "Returning data backed by an arena that is about to be destroyed",
+  "Assuming scope-based cleanup proves memory safety"
+],
+whenNot: "This lesson is not a complete language-lawyer account of pointer provenance, object representation, exceptions or platform-specific allocation. Zig details use a June 2024 baseline and require verification against the chosen compiler version; C and C++ code should likewise be reviewed against its selected standard and implementation."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -10164,5 +10388,61 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: reverseProxiesTopics,
+  },
+  {
+    id: "containers-isolation",
+    title: "How a container lies to a process: namespaces, cgroups, Docker and Podman",
+    description: "A program wakes up on a computer. It looks around and finds a handful of files, a network interface and almost no other programs running. It appears to be the first process the computer ever started. Meanwhile, on the actual computer, somebody is listening to music. Welcome to a container: an extraordinarily useful arrangement in which several things can be true depending on who's asking.",
+    tier: 1,
+    dependencies: [],
+    topics: containersIsolationTopics,
+  },
+  {
+    id: "commit-to-deploy",
+    title: "From commit to deploy: Git, GitHub Actions and Make",
+    description: "A colleague asks which version of the application is running in production. You say, “The latest one.” Your colleague looks at the three commits made during lunch, the deployment that failed yesterday and the laptop from which somebody once fixed an emergency. It becomes apparent that “latest” is a surprisingly ambitious theory of time.",
+    tier: 1,
+    dependencies: [],
+    topics: commitToDeployTopics,
+  },
+  {
+    id: "testing-altitudes",
+    title: "The same bug at three altitudes: unit, integration and end-to-end tests",
+    description: "A shop offers free delivery on orders of £50 or more. A customer puts exactly £50 worth of goods in the basket and gets charged for delivery. Somewhere in the software, a very small distinction between “more than” and “at least” has become a financial arrangement. How many tests should have caught it?",
+    tier: 1,
+    dependencies: [],
+    topics: testingAltitudesTopics,
+  },
+  {
+    id: "regex-parsers",
+    title: "Regex and parsers: pattern matching’s two lives",
+    description: "A colleague asks you to find every price in a document. A regular expression does the job before the coffee is ready. The following week, the document has comments, quoted strings, nested calculations and a small language for applying discounts. Your regular expression is now six lines long and has developed opinions about parentheses.",
+    tier: 1,
+    dependencies: [],
+    topics: regexParsersTopics,
+  },
+  {
+    id: "python-ruby-php",
+    title: "Python, Ruby and PHP: three scripting languages that grew a web framework",
+    description: "Ask a Python developer, a Ruby developer and a PHP developer how to display a customer's recent orders. You may receive three rather different-looking pieces of code. Follow them down to the database and there's a good chance you'll find three remarkably similar requests for information, possibly including ninety-nine that nobody meant to make.",
+    tier: 1,
+    dependencies: [],
+    topics: pythonRubyPhpTopics,
+  },
+  {
+    id: "go-rust",
+    title: "Go and Rust: two ways to own memory (and your weekends)",
+    description: "A web server receives a photograph, starts a background task to resize it and returns a response. The task still needs the photograph after the request handler has finished. Who keeps the memory alive? Go and Rust have rather different answers, and those answers explain a surprising amount about what it feels like to build software in each language.",
+    tier: 1,
+    dependencies: [],
+    topics: goRustTopics,
+  },
+  {
+    id: "c-cpp-zig",
+    title: "C, C++ and Zig: manual memory without the folklore",
+    description: "A program asks for a hundred bytes of memory. The computer supplies them. This sounds like a completed transaction until you ask who must return them, what happens if somebody keeps their address and whether the hundred bytes contain anything worth reading. C, C++ and Zig tell three different stories about how much of that conversation belongs in the language.",
+    tier: 1,
+    dependencies: [],
+    topics: cCppZigTopics,
   },
 ];
