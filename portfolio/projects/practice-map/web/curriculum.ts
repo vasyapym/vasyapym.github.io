@@ -8338,6 +8338,104 @@ whenNot: "This is a mental model for a server-side web client, not a deployment 
     },
   },
 ];
+
+const restGraphqlGrpcTopics: readonly TopicCard[] = [
+  {
+    id: "rest-graphql-grpc-full",
+    title: "Three ways to ask a server: REST, GraphQL and gRPC",
+    summary: "A bookshop wants to show you a book, its author and three other books by the same author. The information is sitting quite comfortably in a database. Getting it onto your screen raises a surprisingly political question: who gets to decide what constitutes a reasonably sized answer?",
+    concepts: [],
+    practicePrompt: "Design a book-detail screen and a stock-reservation operation using each of the three approaches. For each design, explain where extra work might accumulate and what a caller should do if the reservation reply disappears.",
+    checkPrompt: "Without looking, explain the difference between a resource, a selected graph of fields and a remote procedure. Give each approach a good use, a liability and a realistic caching or streaming consideration.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "APIs can deliver the same information while assigning very different responsibilities to clients, servers and intermediaries. Comparing them only by request count or message size hides those responsibilities.",
+model: "Resource-oriented HTTP gives things identities and uses shared operation semantics. GraphQL lets clients select a shape within a server-defined graph. gRPC makes typed remote procedures and their message patterns the center of the agreement.",
+mechanics: "HTTP cache controls and validators govern response reuse. GraphQL schemas validate selections and resolvers supply field values. Batching can consolidate repeated backend lookups. Protocol Buffers service definitions commonly generate gRPC calling code. gRPC supports unary, client-streaming, server-streaming and bidirectional calls. Operation identifiers can make retries safe when the server records and recognizes them.",
+pitfalls: [
+  "Treating every JSON API with noun-shaped URLs as fully RESTful",
+  "Assuming REST APIs cannot have schemas",
+  "Equating one GraphQL request with one database query",
+  "Allowing unbounded query work or overlooking alternate paths to sensitive fields",
+  "Assuming arbitrary GraphQL requests get ordinary shared HTTP caching for free",
+  "Mistaking a remote procedure for a failure-free local call",
+  "Retrying a stock reservation without duplicate protection",
+  "Promising native gRPC capabilities to browser clients without checking transport support"
+],
+whenNot: "This is a design comparison, not a performance ranking or a requirement to use a single style throughout a system. Product knowledge baseline: June 2024; consult current gRPC-Web, GraphQL implementation and intermediary documentation for transport and caching capabilities."
+    },
+  },
+];
+
+const realtimeWebTopics: readonly TopicCard[] = [
+  {
+    id: "realtime-web-full",
+    title: "Real-time without tears: WebSockets, SSE and long polling",
+    summary: "The departure board says your train is on platform six. Your phone says platform nine. Both are displaying information they received from the railway, and both have a perfectly good internet connection. Welcome to real-time software, where the difficult word is usually *time*.",
+    concepts: [],
+    practicePrompt: "Draw a departure board receiving a snapshot and a live platform change. Arrange for the older snapshot to arrive last, then disconnect the board long enough to exhaust the server's event history. Design recovery for both failures and choose a transport.",
+    checkPrompt: "Explain long polling, SSE and WebSockets without using the word faster. Describe what ordering each conversation can provide, what reconnection does not guarantee and how a stale display can repair itself.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "A prompt stream of messages can still produce a wrong or stale screen. Transport delivery, application order and recovery are separate concerns.",
+model: "Treat the screen as a local copy of information owned elsewhere. A transport carries evidence about changes, while application rules decide which evidence is newer and what to do when some is missing. A useful real-time design includes a way to regain a trustworthy current state.",
+mechanics: "Long polling holds an HTTP request until an update or timeout and then renews it. SSE sends text events in a continuing HTTP response and EventSource can reconnect with a last event ID. WebSockets carry independent messages in both directions. A revisioned snapshot and replay cursor can connect initial state to later changes. Heartbeats and timeouts help detect failed connections. Backoff and randomized delays reduce synchronized reconnect pressure.",
+pitfalls: [
+  "Assuming receipt proves successful application processing",
+  "Losing changes between successive long polls",
+  "Expecting SSE reconnection to manufacture missing history",
+  "Assuming browser WebSockets automatically reconnect and resume",
+  "Treating order on one connection as a global order",
+  "Letting an old snapshot overwrite a newer update",
+  "Allowing unbounded queues for slow recipients",
+  "Failing to distinguish a quiet feed from a dead one",
+  "Reconnecting every client at once after an outage"
+],
+whenNot: "This is not a prescription for hard real-time deadlines, a globally ordered distributed log or exactly-once business operations. Simple polling may be sufficient. Product knowledge baseline: June 2024; verify current browser APIs, intermediary buffering, connection limits and hosting timeouts."
+    },
+  },
+];
+
+const reverseProxiesTopics: readonly TopicCard[] = [
+  {
+    id: "reverse-proxies-full",
+    title: "A proxy by any other name: Nginx, Caddy and Envoy",
+    summary: "You visit a website, establish an encrypted connection, ask for a page and get one back. The computer that accepted your connection may never have seen the page before. The computer that wrote the page may never have accepted a connection from you. Between them sits one of the most influential middle managers on the internet.",
+    concepts: [],
+    practicePrompt: "Sketch a shop with a public reverse proxy, three order servers and an internal payment service. Mark where TLS ends, who chooses a backend, which identity claims can be trusted and what happens if the order response disappears. Decide whether a mesh would solve a problem you actually have.",
+    checkPrompt: "Explain forward versus reverse proxying, the two legs of a terminated TLS connection and why equal request counts may not balance work. Reconstruct the distinction between a mesh data plane and control plane, and give a reason to consider each of Nginx, Caddy and Envoy.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Reverse proxies look interchangeable when their job is described as forwarding requests. Their more consequential role is deciding where trust ends, where work goes and how failures propagate.",
+model: "A reverse proxy represents servers to their clients and can make independent decisions about incoming and upstream connections. TLS termination exposes application traffic to the proxy and creates a separate security decision for the next leg. Distributed proxies under shared configuration extend this model toward a service mesh.",
+mechanics: "TLS termination lets a proxy inspect HTTP requests and route by host or path. The upstream connection can separately authenticate and encrypt traffic. Load-balancing policies choose among available destinations. Failure observations and health probes inform availability decisions. Retry policies control whether failed attempts are repeated. A mesh control plane distributes configuration to traffic-handling data-plane components.",
+pitfalls: [
+  "Assuming browser HTTPS protects every internal hop",
+  "Treating TLS passthrough as if it allowed full HTTP inspection",
+  "Balancing request counts without considering request cost",
+  "Using a health check that succeeds when the service cannot do its job",
+  "Retrying an ambiguous non-idempotent order",
+  "Multiplying retries across several service layers",
+  "Trusting client-supplied forwarding headers indiscriminately",
+  "Assuming all Nginx editions provide identical features",
+  "Adopting a service mesh without ownership of its operational complexity"
+],
+whenNot: "These are selection heuristics rather than performance rankings or production configuration instructions. A single application may need no separate proxy, and several services may need no mesh. Product knowledge baseline: June 2024; check current Nginx edition documentation, Caddy HTTPS requirements and Envoy or mesh release documentation."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -10042,5 +10140,29 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: authSessionsTopics,
+  },
+  {
+    id: "rest-graphql-grpc",
+    title: "Three ways to ask a server: REST, GraphQL and gRPC",
+    description: "A bookshop wants to show you a book, its author and three other books by the same author. The information is sitting quite comfortably in a database. Getting it onto your screen raises a surprisingly political question: who gets to decide what constitutes a reasonably sized answer?",
+    tier: 1,
+    dependencies: [],
+    topics: restGraphqlGrpcTopics,
+  },
+  {
+    id: "realtime-web",
+    title: "Real-time without tears: WebSockets, SSE and long polling",
+    description: "The departure board says your train is on platform six. Your phone says platform nine. Both are displaying information they received from the railway, and both have a perfectly good internet connection. Welcome to real-time software, where the difficult word is usually *time*.",
+    tier: 1,
+    dependencies: [],
+    topics: realtimeWebTopics,
+  },
+  {
+    id: "reverse-proxies",
+    title: "A proxy by any other name: Nginx, Caddy and Envoy",
+    description: "You visit a website, establish an encrypted connection, ask for a page and get one back. The computer that accepted your connection may never have seen the page before. The computer that wrote the page may never have accepted a connection from you. Between them sits one of the most influential middle managers on the internet.",
+    tier: 1,
+    dependencies: [],
+    topics: reverseProxiesTopics,
   },
 ];
