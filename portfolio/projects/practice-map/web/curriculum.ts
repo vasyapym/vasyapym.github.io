@@ -7857,6 +7857,38 @@ whenNot: "Legal framework used from memory: June 2024. November 19, 2026 is the 
     },
   },
 ];
+
+const hiringLanguageModelTopics: readonly TopicCard[] = [
+  {
+    id: "hiring-language-model-full",
+    title: "What Are You Actually Hiring a Language Model to Do?",
+    summary: "“I ordered the blue kettle on Tuesday. Is it still coming today? I need to know whether to stay home.” A shop assistant who has never seen the order can compose a remarkably convincing reply. Before hiring one that can do this all afternoon, it’s worth deciding which part of the job you want done.",
+    concepts: [],
+    practicePrompt: "Write a prompt template for the kettle enquiry with spaces for the message and the order record. Try it with no record, a label-creation event and a dispatch scan; for each case, write the strongest delivery claim you would accept and the evidence field you would check.",
+    checkPrompt: "Without looking, explain why the same message can produce a persuasive answer on two very different afternoons. Say what you would change for a new delivery event, a new greeting and a persistent learned mistake, then explain who pays for idle computing capacity when the shop runs inference itself.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "A fluent reply can make it look as though the assistant checked a company record. That impression obscures which work belongs to the model, the application and the people operating the service.",
+model: "A language model generates tokens using learned weights and the context available to it. Prompting changes that context, training changes learned behaviour, and a fresh lookup supplies evidence about a changing world. The application assembles the task and can check the result; someone must also run inference.",
+mechanics: "Put a standing rule, worked examples and clearly labelled inputs into a prompt that fits the context window. Request structured fields and compare the cited event with the actual record. Test prompt changes on held-out cases before considering further training. Distinguish the teaching signal in SFT or reinforcement learning from weight-efficient adaptation with LoRA or QLoRA. Compare hosted token charges and response times with the memory, capacity and operating costs of running inference yourself.",
+pitfalls: [
+  "Mistaking a plausible continuation for a completed lookup",
+  "Treating a larger context window as access to company data",
+  "Accepting a correctly shaped response as a factually correct one",
+  "Valuing an elaborate explanation over evidence that can be checked",
+  "Trying to fine-tune a model to keep up with live orders",
+  "Treating SFT and LoRA as competing choices",
+  "Assuming a model family name identifies a downloadable release with suitable terms",
+  "Assuming local inference keeps every copy of customer data local"
+],
+whenNot: "This is a way to specify a small language task, not a product ranking, capacity plan or privacy assessment. The vacancy sample is dated 20 December 2026; current release availability, prices and licence terms were not independently verified for that date. Consult the provider’s current documentation and the exact release’s model card and licence before choosing a deployment."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -9441,5 +9473,13 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: emigrationUsaBasisTopics,
+  },
+  {
+    id: "hiring-language-model",
+    title: "What Are You Actually Hiring a Language Model to Do?",
+    description: "“I ordered the blue kettle on Tuesday. Is it still coming today? I need to know whether to stay home.” A shop assistant who has never seen the order can compose a remarkably convincing reply. Before hiring one that can do this all afternoon, it’s worth deciding which part of the job you want done.",
+    tier: 1,
+    dependencies: [],
+    topics: hiringLanguageModelTopics,
   },
 ];

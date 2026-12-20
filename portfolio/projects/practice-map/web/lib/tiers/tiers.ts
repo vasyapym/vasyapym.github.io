@@ -101,6 +101,7 @@ export const TIERS: readonly Tier[] = [
       { name: "vol 05 — packages", topicIds: ["linux-package-management", "linux-apt-debian", "linux-rpm-dnf"] },
     ],
   },
+  { id: "astra-6.3-medium", name: "astra-6.3-medium", band: "medium", areas: ["hiring-language-model"] },
   { id: "astra-6.2-max", name: "astra-6.2-max", band: "max", areas: ["emigration-usa-basis"] },
   { id: "astra-6-max", name: "astra-6-max", band: "max", areas: ["render-neon-portfolio", "go-concurrency-saturation", "typescript-static-to-scale", "linkedin-evidence-package", "ibs-visceral-course", "new-york-culture", "park-chan-wook", "contracted-gut-visceral-hs", "wong-kar-wai", "rsi-first-principles", "akira-kurosawa-vocabulary", "kubernetes-first-principles", "subconscious-basics-to-advanced", "ddos", "lanthimos", "zeitgeist", "japan", "discourse", "frankenstein-concepts", "universe-connected-map", "kyrgyzstan-concepts", "terraform-state-plan-model"],
     volumes: [

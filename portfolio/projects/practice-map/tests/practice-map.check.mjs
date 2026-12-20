@@ -118,9 +118,9 @@ try {
   const landingRows = await page.$$eval(".pg-tier-row", (rows) => rows.map((r) => r.querySelector(".pg-tier-index").textContent));
   check(landingRows.join(",") === "01,02,03", `the index ordinals its families (${landingRows.join(" ")})`);
   const landingCounts = await page.$$eval(".pg-tier-row .pg-tier-count", (els) => els.map((el) => el.textContent.trim()));
-  check(landingCounts.join(",") === "92 lessons,84 lessons,37 lessons", `each family row counts its lessons (${landingCounts.join(" | ")})`);
+  check(landingCounts.join(",") === "93 lessons,84 lessons,40 lessons", `each family row counts its lessons (${landingCounts.join(" | ")})`);
   const landingTitle = await page.$eval(".pg-family-title span", (el) => el.textContent.trim());
-  check(landingTitle === "213 lessons", `the index title counts all lessons (${landingTitle})`);
+  check(landingTitle === "217 lessons", `the index title counts all lessons (${landingTitle})`);
   const markedLanding = await page.$$eval(".pg-tier-row.is-active", (rows) => rows.length);
   check(markedLanding === 0, "no family row is marked with none chosen");
   check((await page.$(".pg-main")) === null, "the panel stays out until a family is picked");
@@ -142,22 +142,25 @@ try {
   // Family-switch route: the head opens the index — one row per family with
   // its own ordinal (01–03) — and picking a family folds its folder open with
   // the family's first tier auto-activated. Folder-face coverage runs on the
-  // first catch-all tier (astra-6-max).
+  // first catch-all tier (astra-6.3-medium is flat; astra-6-max folds).
   await page.click(".pg-family-head");
   await wait(300);
   check((await page.$eval(".pg-tier-list", (el) => el.dataset.view)) === "index", "the head row opens the index");
   const indexRows = await page.$$eval(".pg-tier-row", (rows) => rows.map((r) => r.querySelector(".pg-tier-index").textContent));
   check(indexRows.join(",") === "01,02,03", `the index ordinals its families (${indexRows.join(" ")})`);
   const indexCounts = await page.$$eval(".pg-tier-row .pg-tier-count", (els) => els.map((el) => el.textContent.trim()));
-  check(indexCounts.join(",") === "92 lessons,84 lessons,37 lessons", `each family row counts its lessons (${indexCounts.join(" | ")})`);
+  check(indexCounts.join(",") === "93 lessons,84 lessons,40 lessons", `each family row counts its lessons (${indexCounts.join(" | ")})`);
   const fableRowActive = await page.$eval('.pg-tier-row[data-family-id="fable"]', (el) => el.getAttribute("aria-pressed"));
   check(fableRowActive === "true", "the family holding the active tier is marked in the index");
   await page.click('.pg-tier-row[data-family-id="other"]');
   await wait(400);
   const otherState = await page.$eval(".pg-tier-list", (el) => `${el.dataset.view}/${el.dataset.familyId}`);
   check(otherState === "folder/other", `picking a family folds its folder (${otherState})`);
-  const astraActive = await page.$eval('.pg-tier-row[data-tier-id="astra-6-max"]', (el) => el.getAttribute("aria-pressed"));
+  const astraActive = await page.$eval('.pg-tier-row[data-tier-id="astra-6.3-medium"]', (el) => el.getAttribute("aria-pressed"));
   check(astraActive === "true", "the family's first tier is auto-activated");
+  check(await appears(".pg-card"), "the first catch-all tier is flat — cards render directly");
+  await page.click('.pg-tier-row[data-tier-id="astra-6-max"]');
+  await wait(400);
   check(await appears(".pg-face-head"), "astra-6-max folds into folder faces");
   await page.click(".pg-face-head");
   await wait(400);
@@ -1501,9 +1504,11 @@ try {
   // domcontentloaded returns before React mounts — wait for the map first
   // (networkidle0 used to buy this implicitly).
   check(await appears(".pg-family-title"), "map renders at 390px (the index, no family chosen)");
-  // Folder faces are covered on the first catch-all tier (astra-6-max): the
-  // family pick folds its folder open with the first tier auto-activated.
+  // Folder faces are covered on astra-6-max: the family pick folds its folder
+  // open with the first catch-all tier auto-activated (astra-6.3-medium is flat).
   await page.tap('.pg-tier-row[data-family-id="other"]');
+  await wait(400);
+  await page.tap('.pg-tier-row[data-tier-id="astra-6-max"]');
   await wait(400);
   check(await appears(".pg-face-head"), "astra-6-max folds into folder faces at 390px");
   // The pinned-close / copy-button laws were tuned on the Linux deep reader:
@@ -1639,8 +1644,10 @@ try {
   check(noOverflowNarrow, "no horizontal overflow on the map at 320px");
 
   check(await appears(".pg-family-title"), "map renders at 320px (the index, no family chosen)");
-  // astra-6-max: family pick straight off the index (the folder route, no pager).
+  // astra-6-max: family pick straight off the index, then the tier row.
   await page.tap('.pg-tier-row[data-family-id="other"]');
+  await wait(400);
+  await page.tap('.pg-tier-row[data-tier-id="astra-6-max"]');
   await wait(400);
   check(await appears(".pg-face-head"), "astra-6-max folds into folder faces at 320px");
   // thinking tier through the index again (opus family, then the row).
