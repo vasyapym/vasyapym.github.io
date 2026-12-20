@@ -8209,6 +8209,38 @@ whenNot: "This is a design exercise, not a performance ranking or a guarantee ab
     },
   },
 ];
+
+const postgresClickhouseTopics: readonly TopicCard[] = [
+  {
+    id: "postgres-clickhouse-full",
+    title: "Rows and columns: PostgreSQL and ClickHouse answer different questions",
+    summary: "A theatre has one seat left for Friday night. Two people click Buy. Meanwhile, upstairs, someone wants to know how much money every theatre in the chain has taken since opening day. Both jobs involve the same tickets. Only one of them can tolerate a brief period during which two people believe they’re going to see *Hamlet*.",
+    concepts: [],
+    practicePrompt: "Sketch the sales table twice: once as PostgreSQL rows with a ticket ID index, once as ClickHouse columns sorted by sale time and then ticket ID. For each SQL query in the lesson, mark what each database can skip. Reverse the ClickHouse sort keys and explain which question just got easier and which got harder.",
+    checkPrompt: "Without looking, explain how a report can see an available seat that a competing buyer fails to claim. Then explain why a query that reads every sale can still benefit from columnar storage, sorting and compression.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "The same SQL can ask two databases for identical results while making them do radically different amounts of work. Fast access to a record can also be mistaken for a guarantee that two buyers cannot claim it.",
+model: "Ask which rows the job needs, which fields it needs from those rows and what must remain true while other people write. OLTP often needs a few complete records and coordinated changes; OLAP often needs a few fields from many records. Physical layout determines what can be skipped, while transaction rules determine what readers can see and writers can claim.",
+mechanics: "PostgreSQL can follow a B-tree index to a row stored on a table page. MVCC gives ordinary reads a snapshot of row versions, and vacuum reclaims space once obsolete versions are no longer needed. At Read Committed, a competing conditional update can wait and recheck its condition after the first writer commits. MergeTree sorts each data part and uses a sparse primary index to skip granules. Columnar reads omit unused fields, and repeated or nearby values can compress well enough to offset decoding costs.",
+pitfalls: [
+  "Reading availability and then claiming a seat without rechecking availability in the write.",
+  "Treating an MVCC snapshot as a reservation or assuming competing writes never wait.",
+  "Assuming a MergeTree primary key enforces uniqueness.",
+  "Expecting a lookup on the second sort key to be as selective as one on the first.",
+  "Assuming a short SELECT list makes a PostgreSQL table scan read only those fields from storage.",
+  "Treating compression as free or assuming every column compresses equally well.",
+  "Adding an analytics copy without handling delayed, missing or replayed sales.",
+  "Benchmarking reports in isolation when the real concern is their effect on booking latency."
+],
+whenNot: "This compares conventional PostgreSQL heap tables with ClickHouse MergeTree tables, not every storage engine, index design or workload. It does not claim either product always wins or that a separate analytics database is necessary. Product behaviour uses a June 2024 knowledge baseline; verify current ClickHouse transaction guarantees for the deployed version, engine and configuration."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -9881,5 +9913,13 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: sqlNosqlTopics,
+  },
+  {
+    id: "postgres-clickhouse",
+    title: "Rows and columns: PostgreSQL and ClickHouse answer different questions",
+    description: "A theatre has one seat left for Friday night. Two people click Buy. Meanwhile, upstairs, someone wants to know how much money every theatre in the chain has taken since opening day. Both jobs involve the same tickets. Only one of them can tolerate a brief period during which two people believe they’re going to see *Hamlet*.",
+    tier: 1,
+    dependencies: [],
+    topics: postgresClickhouseTopics,
   },
 ];
