@@ -1,0 +1,3 @@
+{"type":"node.added","id":"n1","ts":"2026-12-20T11:10:44.462Z","kind":"snapshot","actor":"user","title":"Project start"}
+{"type":"node.added","id":"n2","ts":"2026-12-20T11:10:50.426Z","kind":"milestone","actor":"opencode","title":"R2: GPU Price Ledger catalog entry and artwork","summary":"Added project module, spot-ink GPU center mark, static /gpu-price-ledger/ destination, minimal alternate route and 9th-card navigation; typecheck pass; build env-blocked.","artifacts":[{"kind":"file","ref":"portfolio/projects/gpu-price-ledger/project.ts"},{"kind":"file","ref":"portfolio/projects/gpu-price-ledger/web/GpuPriceLedgerPage.tsx"}]}
+{"type":"edge.added","id":"e1","ts":"2026-12-20T11:10:50.427Z","from":"n1","to":"n2","rel":"continues"}

@@ -24,6 +24,7 @@ interface ProjectModule {
   readonly technologies: readonly string[];
   readonly status: string;
   readonly accent: string;
+  readonly staticHref?: `/${string}/`;
   readonly links?: readonly ProjectLink[];
 }
 
@@ -329,6 +330,11 @@ export default function RealmMode({ projects, onOpenProject, onExit, onEntered, 
 
   const confirmDive = useCallback((id: string) => {
     if (phaseRef.current !== "active") return;
+    const destination = projects.find((project) => project.id === id)?.staticHref;
+    if (destination) {
+      window.location.assign(destination);
+      return;
+    }
     resetDirectInputRef.current?.();
     cancelRealmGestureRef.current?.(); // an in-flight hold must not survive the dive
     phaseRef.current = "diving";
@@ -337,7 +343,7 @@ export default function RealmMode({ projects, onOpenProject, onExit, onEntered, 
     setPhase("diving");
     sceneRef.current?.startDive(id);
     audioRef.current?.dive();
-  }, []);
+  }, [projects]);
 
   const confirmDiveRef = useRef(confirmDive);
   confirmDiveRef.current = confirmDive;
@@ -1753,13 +1759,19 @@ export default function RealmMode({ projects, onOpenProject, onExit, onEntered, 
                 )}
               </div>
             ) : null}
-            <button
-              type="button"
-              className="realm-panel-dive"
-              onClick={() => confirmDive(opened.id)}
-            >
-              dive in →
-            </button>
+            {opened.staticHref ? (
+              <a className="realm-panel-dive" href={opened.staticHref}>
+                dive in →
+              </a>
+            ) : (
+              <button
+                type="button"
+                className="realm-panel-dive"
+                onClick={() => confirmDive(opened.id)}
+              >
+                dive in →
+              </button>
+            )}
           </div>
         ) : null}
       </div>

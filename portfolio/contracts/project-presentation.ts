@@ -24,6 +24,7 @@ export type ProjectCenter =
   | "matrix"
   | "raft"
   | "spine"
+  | "gpu"
   | "quicknotes";
 
 export type ProjectPresentationPart = {

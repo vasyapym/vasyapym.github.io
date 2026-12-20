@@ -1,6 +1,7 @@
 import { useRef, type CSSProperties, type PointerEvent, type ReactElement } from "react";
 import type { ProjectModule } from "../../../contracts/project-module";
 import type { ProjectCenter } from "../../../contracts/project-presentation";
+import GpuCenterMark from "./GpuCenterMark";
 
 type ProjectArtworkProps = { project: ProjectModule };
 
@@ -51,6 +52,7 @@ export default function ProjectArtwork({ project }: ProjectArtworkProps) {
 }
 
 const CENTER_MARKS: Partial<Record<ProjectCenter, () => ReactElement>> = {
+  gpu: GpuCenterMark,
   raft: RaftCenterMark,
   kitty: KittyCenterMark,
   fox: FoxCenterMark,
@@ -70,6 +72,7 @@ function CenterMark({ mark, label }: { mark: ProjectCenter; label: string }) {
 // Current marks, exported for the /art-directions comparison page so the
 // draft sections can render them next to the round's variants.
 export const INCUMBENT_MARKS: Partial<Record<ProjectCenter, () => ReactElement>> = {
+  gpu: GpuCenterMark,
   raft: RaftCenterMark,
   blast: BlastCenterMark,
   spiral: SpiralCenterMark,

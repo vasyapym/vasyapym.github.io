@@ -618,6 +618,32 @@ textarea:focus-visible {
   gap: 0.8rem;
   color: var(--ink-accent-bright);}
 
+/* An alternate shell URL points to the document, never a second sheet. */
+.gpu-sheet-entry {
+  padding-block: clamp(2rem, 8vw, 6rem);
+  color: var(--ink-text);}
+.gpu-sheet-entry a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  min-height: 44px;
+  color: inherit;
+  font-family: var(--sans);
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  line-height: 1.3;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;}
+.gpu-sheet-entry a span,
+.gpu-sheet-entry a:hover {
+  color: var(--ink-accent-bright);}
+.gpu-sheet-entry a:focus-visible,
+a.realm-panel-dive:focus-visible {
+  outline: 2px solid var(--ink-accent-bright);
+  outline-offset: 4px;}
+a.realm-panel-dive {
+  text-decoration: none;}
+
 .project-frame-label {
   max-width: 52%;
   overflow: hidden;
@@ -1328,6 +1354,8 @@ body:has(.ab) { background: #0b1317; }
 
   .project-artwork-center.center-matrix {
     max-width: 204px;}
+  .project-artwork-center.center-gpu {
+    max-width: 204px;}
 
   /* quicknotes prompt lens: same owner-calibration as the >=900 band
       (−7%: 194 × 0.93); the 240 base left it 2px of stage air */
@@ -1411,6 +1439,9 @@ body:has(.ab) { background: #0b1317; }
 
   .project-artwork-center.center-matrix {
     max-width: 186px;                      /* was 221px */
+  }
+  .project-artwork-center.center-gpu {
+    max-width: 186px;
   }
 
   .project-artwork-center.center-spine {

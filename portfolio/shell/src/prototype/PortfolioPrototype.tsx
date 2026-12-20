@@ -1,3 +1,4 @@
+import { projectHref as resolveProjectHref } from "../../../contracts/project-module";
 import {
   useEffect,
   useRef,
@@ -155,7 +156,7 @@ function AssemblyField({
     };
   }, []);
   const instrumentNumber = String(index + 1).padStart(2, "0");
-  const projectHref = `/projects/${project.id}`;
+  const projectHref = resolveProjectHref(project);
   const projectLinkLabel = "Open the project";
   const fieldStyle = {
     "--assembly-progress": assemblyProgress,

@@ -1,3 +1,4 @@
+import { projectHref } from "../../../../contracts/project-module";
 import type { PointerEvent } from "react";
 import { useRef } from "react";
 import type { ReactElement } from "react";
@@ -87,7 +88,7 @@ export function DraftCard({
     <a
       className="signal-index-card"
       id={`art-${project.id}`}
-      href={`/projects/${project.id}/`}
+      href={projectHref(project, "/")}
       onClick={(event) => event.preventDefault()}
       aria-label={`${project.title} (draft card, not navigable)`}
     >

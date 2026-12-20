@@ -20,5 +20,14 @@ export interface ProjectModule {
   readonly accent: string;
   readonly presentation: ProjectPresentation;
   readonly links?: readonly ProjectLink[];
+  /** Standalone same-origin document, opened instead of the shell route. */
+  readonly staticHref?: `/${string}/`;
   readonly loadPage: () => Promise<{ default: ComponentType }>;
+}
+
+export function projectHref(
+  project: Pick<ProjectModule, "id" | "staticHref">,
+  shellSuffix: "" | "/" = "",
+): string {
+  return project.staticHref ?? `/projects/${project.id}${shellSuffix}`;
 }

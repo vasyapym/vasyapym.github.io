@@ -1,3 +1,4 @@
+import { projectHref } from "../../../contracts/project-module";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import type { ProjectModule } from "../../../contracts/project-module";
 import HeroFluid from "./HeroFluid";
@@ -1038,12 +1039,12 @@ export default function LandingPage({
                 className={`signal-index-card${revealReady && revealedProjects.has(project.id) ? " is-revealed" : ""}`}
                 id={`project-${project.id}`}
                 data-project-reveal={project.id}
-                href={`/projects/${project.id}`}
+                href={projectHref(project)}
                 key={project.id}
                 style={{ "--reveal-delay": `${revealedProjects.get(project.id) ?? 0}ms` } as CSSProperties}
-                onPointerEnter={() => warmProjectPage(project)}
-                onFocus={() => warmProjectPage(project)}
-                onClick={(event) => {
+                onPointerEnter={project.staticHref ? undefined : () => warmProjectPage(project)}
+                onFocus={project.staticHref ? undefined : () => warmProjectPage(project)}
+                onClick={project.staticHref ? undefined : (event) => {
                   if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
                     event.preventDefault();
                     onOpenProject(project.id);

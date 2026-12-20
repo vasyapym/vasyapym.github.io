@@ -3,108 +3,355 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPU Price Ledger — статус</title>
+<meta name="description" content="Три модели видеокарт в Москве: Ситилинк и Регард. На 20 декабря 2026 года, 00:43 МСК, проверенных цен нет.">
+<meta name="referrer" content="no-referrer">
+<title>Цены на видеокарты в Москве — GPU Price Ledger</title>
 <style>
-  :root { color-scheme: light dark; --bg:#f6f7fb; --card:#fff; --ink:#12151c; --muted:#5c6472; --line:#e3e6ee; --bad:#b42318; --badbg:#fef3f2; --ok:#067647; --okbg:#ecfdf3; --warn:#b54708; --warnbg:#fffaeb; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#0e1116; --card:#161b22; --ink:#e6edf3; --muted:#9aa4b2; --line:#2a313c; --bad:#ffb4ab; --badbg:#3a1515; --ok:#7ee2b8; --okbg:#123227; --warn:#f5c26b; --warnbg:#3a2a12; } }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-  main { max-width: 820px; margin: 0 auto; padding: 28px 20px 48px; }
-  a { color: inherit; }
-  header { margin-bottom: 22px; }
-  h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
-  .sub { color: var(--muted); margin: 0; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 14px 0; }
-  h2 { margin: 0 0 10px; font-size: 18px; }
-  .row { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; }
-  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; }
-  tr:last-child td { border-bottom: 0; }
-  .pill { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 13px; font-weight: 600; white-space: nowrap; }
-  .bad { color: var(--bad); background: var(--badbg); }
-  .ok { color: var(--ok); background: var(--okbg); }
-  .warn { color: var(--warn); background: var(--warnbg); }
-  .muted { color: var(--muted); }
-  .note { font-size: 14px; color: var(--muted); }
-  .price { font-variant-numeric: tabular-nums; font-weight: 600; }
-  ul { margin: 6px 0 0; padding-left: 20px; }
-  footer { margin-top: 22px; color: var(--muted); font-size: 14px; }
-  code { font: inherit; }
+:root {
+  color-scheme: dark;
+  --ink: #0b1317;
+  --paper: #eeeae0;
+  --secondary: #afbec2;
+  --quiet: #98abb1;
+  --rule: #35464c;
+  --strong-rule: #687b80;
+  --ochre: #d39b61;
+  --focus: #e8b57c;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --axis: 1.5rem;
+  --columns: minmax(0, 46fr) minmax(0, 27fr) minmax(0, 27fr);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--ink);
+  color: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box; }
+body, h1, h2, h3, h4, p, dl, dd, ol { margin: 0; }
+body { line-height: 1.5; overflow-wrap: anywhere; -webkit-text-size-adjust: 100%; }
+h1, h2, h3, h4 { font-weight: 500; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--focus); }
+a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+a:focus-visible .out { color: var(--focus); }
+.sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.sheet { width: min(69rem, 90%); margin-inline: auto; padding-bottom: 3.75rem; }
+.sheet > *, .plate > *, .line > *, .method > * { min-width: 0; }
+.folio {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: .25rem 1rem; min-height: 3.75rem; padding-block: .5rem;
+  border-bottom: 1px solid var(--rule); color: var(--secondary);
+  font: .8125rem/1.45 var(--mono);
+}
+.back { display: inline-flex; align-items: center; gap: .6em; min-height: 2.75rem; text-decoration: none; }
+.back svg { flex: none; width: 1.125rem; height: 1.125rem; color: var(--ochre); }
+.back:hover { text-decoration: underline; }
+.signature { letter-spacing: .025em; }
+.plate {
+  display: grid; grid-template-columns: minmax(0, 1fr) 35%; align-items: center;
+  column-gap: 1rem; padding-block: 1rem 1.125rem;
+}
+.heading { padding-block: .625rem; }
+h1 {
+  font-size: clamp(2.625rem, 4.55vw, 3.75rem); line-height: 1.09;
+  letter-spacing: -.041em; font-weight: 400; text-wrap: balance;
+}
+.dateline {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.25rem;
+  margin-top: 1rem; color: var(--secondary); font-size: 1rem; line-height: 1.5;
+}
+.city { color: var(--paper); font-weight: 500; font-size: 1.1875rem; }
+.clock { display: inline-block; max-width: 100%; }
+.statement { margin-top: .75rem; font-size: 1.125rem; line-height: 1.45; }
+.engraving { display: block; width: 100%; height: auto; }
+.comparison { position: relative; border-block: 1px solid var(--strong-rule); }
+.comparison::before {
+  content: ""; position: absolute; top: -2px; left: 0; width: 2.625rem;
+  height: 3px; background: var(--ochre);
+}
+.column-head, .line { display: grid; grid-template-columns: var(--columns); }
+.column-head {
+  padding-block: .875rem; color: var(--secondary); font-size: 1rem; line-height: 1.4;
+  font-weight: 500; border-bottom: 1px solid var(--strong-rule);
+}
+.column-head span:not(:first-child) { text-align: right; padding-right: var(--axis); }
+.column-head span:first-child { color: var(--quiet); }
+.column-head span:not(:first-child) { color: var(--paper); }
+.board + .board { border-top: 1px solid var(--rule); }
+.line { align-items: start; padding-block: 1.1875rem; }
+.identity { padding-right: 1rem; font-weight: 400; }
+.line:not(.only-gaps) > .board-heading { padding-top: .375rem; }
+.model-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
+.model { font-size: 1.5rem; font-weight: 500; line-height: 1.3; letter-spacing: -.021em; }
+.model-tail { display: inline-block; max-width: 100%; }
+.memory { color: var(--secondary); font-size: .9375rem; line-height: 1.5; letter-spacing: .005em; }
+.version { display: block; color: var(--secondary); margin-top: .25rem; font-size: 1rem; line-height: 1.4; font-weight: 400; }
+.lane-label { color: var(--quiet); font-size: .9375rem; font-weight: 400; line-height: 1.5; }
+.identity + .lane-label { margin-top: .625rem; padding-right: 1.25rem; }
+.multiple > .identity { padding-block: 1.25rem .875rem; }
+.multiple .line { border-top: 1px solid var(--rule); padding-block: 1rem 1.25rem; }
+.multiple .lane-label { padding: .5rem 1.5rem 0 0; color: var(--secondary); font-size: 1rem; }
+.lane-terms { display: block; margin-top: .1875rem; color: var(--quiet); font-size: .9375rem; }
+.position { min-width: 0; padding-left: 1.25rem; text-align: right; }
+.position dt {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.position dd { min-width: 0; }
+.empty { align-self: start; }
+.empty dd {
+  color: var(--secondary); font-size: 1.625rem; font-weight: 400;
+  line-height: 2.75rem; padding-right: var(--axis);
+}
+.line.only-gaps { align-items: center; }
+.only-gaps .empty { align-self: center; }
+.quotes { list-style: none; padding: 0; min-width: 0; }
+.quote { min-width: 0; }
+.quote + .quote { margin-top: .875rem; padding-top: .875rem; border-top: 1px dotted var(--strong-rule); }
+.price {
+  display: inline-grid; grid-template-columns: minmax(0, auto) var(--axis);
+  align-items: center; min-height: 2.75rem; max-width: 100%; vertical-align: middle;
+  font-size: clamp(1.5rem, 2.25vw, 1.8125rem); line-height: 1.2;
+  letter-spacing: -.022em; font-weight: 500; text-decoration: none;
+}
+.amount { min-width: 0; }
+.amount, .money-end { text-decoration: underline; text-decoration-color: #9f886b; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+.money-end { display: inline-block; max-width: 100%; }
+.price:hover .amount, .price:focus-visible .amount,
+.price:hover .money-end, .price:focus-visible .money-end { text-decoration-color: currentColor; }
+.out { width: .875rem; height: .875rem; justify-self: end; color: var(--ochre); transform: translateY(-.15rem); }
+.details {
+  margin-top: .25rem; padding-right: var(--axis); color: var(--secondary);
+  font-size: .9375rem; line-height: 1.45;
+}
+.details p + p { margin-top: .1875rem; }
+.details time { font-variant-numeric: tabular-nums; }
+.seller { color: var(--paper); }
+.seller bdi { unicode-bidi: isolate; }
+.gap-note { margin-top: 1rem; color: var(--secondary); font-size: 1rem; max-width: 52rem; }
+.method {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+  gap: .625rem 4rem; margin-top: 1.875rem;
+}
+.method h2 { grid-column: 1 / -1; font-size: 1.3125rem; letter-spacing: -.02em; line-height: 1.35; }
+.method p { color: var(--secondary); font-size: 1rem; line-height: 1.55; max-width: 63ch; text-wrap: pretty; }
+.imprint { border-top: 1px solid var(--rule); margin-top: 1.75rem; padding-top: 1rem; color: var(--quiet); font-size: .9375rem; }
+@media (max-width: 66rem) {
+  :root { --columns: minmax(0, 42fr) minmax(0, 29fr) minmax(0, 29fr); }
+  .plate { grid-template-columns: minmax(0, 1fr) 32%; }
+  .model-line { gap: .1875rem .875rem; }
+  .model { font-size: 1.375rem; }
+  .method { column-gap: 2.5rem; }
+  .position { padding-left: .875rem; }
+}
+@media (max-width: 52rem) {
+  .sheet { width: min(92%, 42rem); }
+  .folio { min-height: 3.25rem; padding-block: .25rem; }
+  .plate { grid-template-columns: minmax(0, 1fr) 28%; padding-block: 1.25rem; }
+  .heading { padding: 0; }
+  h1 { font-size: clamp(2.125rem, 5.4vw, 2.75rem); }
+  .dateline { margin-top: .875rem; }
+  .statement { font-size: 1.0625rem; margin-top: .625rem; }
+  .column-head { display: none; }
+  .line { display: block; padding-block: 1.125rem .875rem; }
+  .identity { padding-right: 0; }
+  .identity + .lane-label { margin-top: .5rem; padding-right: 0; }
+  .line > .board-heading, .line > .identity { margin-bottom: .625rem; }
+  .line:not(.only-gaps) > .board-heading { padding-top: 0; }
+  .multiple > .identity { padding-block: 1.125rem .875rem; }
+  .multiple .line { padding-block: .75rem .875rem; }
+  .multiple .lane-label { padding: 0; margin-bottom: .5rem; }
+  .position {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+    gap: .125rem .5rem; padding: 0;
+  }
+  .position + .position { border-top: 1px solid #25373d; }
+  .position dt {
+    position: static; width: auto; height: auto; overflow: visible; clip-path: none;
+    margin: 0; white-space: normal; text-align: left; color: var(--secondary);
+    line-height: 1.4; font-size: 1rem; padding-block: .675rem;
+  }
+  .position dd { flex: 1 1 11.25rem; max-width: 100%; margin-left: auto; }
+  .position:not(.empty) { padding-block: .25rem .75rem; }
+  .empty dd { flex-basis: 3rem; font-size: 1.5rem; line-height: 2.25rem; }
+  .empty dt { padding-block: .425rem; }
+  .price { font-size: 1.5rem; }
+  .details { margin-top: .1875rem; }
+  .lane-terms { margin-top: .125rem; }
+  .method { display: block; margin-top: 1.75rem; }
+  .method p { margin-top: .625rem; }
+}
+@media (max-width: 38rem) {
+  .sheet { width: 90%; padding-bottom: 2.5rem; }
+  .folio { font-size: .75rem; column-gap: .625rem; }
+  .back { gap: .375em; }
+  .back svg { width: 1rem; height: 1rem; }
+  .signature { letter-spacing: 0; }
+  .plate { display: block; padding-block: 1.375rem 1.25rem; }
+  .engraving { display: none; }
+  h1 { font-size: clamp(2rem, 8.5vw, 2.5rem); line-height: 1.1; }
+  .dateline { display: block; margin-top: .875rem; }
+  .city { display: block; margin-bottom: .125rem; font-size: 1.125rem; }
+  .statement { margin-top: .75rem; }
+  .identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem 1rem; line-height: 1.5; }
+  .model-line { display: contents; }
+  .model { flex-basis: 100%; font-size: 1.375rem; }
+  .memory, .version { display: block; margin: 0; font-size: .9375rem; line-height: 1.5; }
+  .version { color: var(--paper); }
+}
+@media (max-width: 23rem) {
+  :root { --axis: 1.125rem; }
+  .folio { font-size: .6875rem; }
+  .price { font-size: 1.375rem; }
+  .model { font-size: 1.3125rem; }
+  .identity { column-gap: .75rem; }
+  .position dd { flex-basis: 10.75rem; }
+  .position.empty dd { flex-basis: 3rem; }
+  .out { width: .75rem; height: .75rem; }
+}
+@media (max-width: 19rem) {
+  .folio { align-items: flex-start; flex-direction: column; gap: 0; padding-bottom: .75rem; }
+  .position:not(.empty) { display: block; }
+  .position:not(.empty) dt { padding-block: .375rem 0; }
+  .position:not(.empty) dd { margin-left: 0; }
+  .position:not(.empty) .details { padding-right: 0; }
+  .memory, .version { flex-basis: 100%; }
+  .model-tail { display: inline; }
+}
+@media (forced-colors: active) {
+  .amount, .money-end { text-decoration-color: currentColor; }
+  .comparison::before { display: none; }
+  .engraving { forced-color-adjust: none; }
+  a:focus-visible { outline-color: Highlight; }
+}
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>GPU Price Ledger</h1>
-    <p class="sub">Живой снимок состояния · 19 декабря 2026, 23:05 МСК · источник: Neon (production)</p>
+<div class="sheet">
+  <header class="folio">
+    <a class="back" href="/"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10H3M9 4L3 10L9 16"/></svg>В портфолио</a>
+    <span class="signature" lang="en">GPU Price Ledger</span>
   </header>
-
-  <section class="card">
-    <h2>Что происходит сейчас</h2>
-    <p style="margin:0 0 12px">Первый день недели наблюдений — <strong>19 декабря 2026</strong>. Первый сбор запущен, но оба магазина не отдали данные. Записываем это честно: цен и предложений за сегодня пока нет.</p>
-    <div class="row">
-      <div>
-        <div class="muted" style="font-size:14px">Статус первого сбора</div>
-        <div class="price">0 предложений</div>
+  <main>
+    <header class="plate">
+      <div class="heading">
+        <h1>Цены на видеокарты</h1>
+        <p class="dateline"><span class="city">Москва</span><span>Данные на <time datetime="2026-12-19T21:43:00.000Z">20 декабря 2026, <span class="clock">00:43 МСК</span></time></span></p>
+        <p class="statement">На эту дату проверенных цен нет.</p>
       </div>
-      <div>
-        <div class="muted" style="font-size:14px">Окно наблюдений</div>
-        <div class="price">19 — 25 декабря</div>
-      </div>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Магазины · 19 декабря</h2>
-    <table>
-      <thead>
-        <tr><th>Магазин</th><th>Результат</th><th>Что это значит</th></tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Citilink</strong><br><span class="muted">citilink.ru</span></td>
-          <td><span class="pill bad">HTTP 429</span></td>
-          <td>Магазин сам ограничил частоту запросов с этой сети. Повторные запросы сегодня не отправляем; следующая попытка — в следующее окно.</td>
-        </tr>
-        <tr>
-          <td><strong>Regard</strong><br><span class="muted">regard.ru</span></td>
-          <td><span class="pill bad">Таймаут</span></td>
-          <td>Страница не успела загрузиться за отведённое время (2 попытки). Дневной лимит запросов к магазину исчерпан; новое окно — завтра после 09:00 МСК.</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
-
-  <section class="card">
-    <h2>Сравнение · три модели watchlist</h2>
-    <table>
-      <thead>
-        <tr><th>Видеокарта</th><th>Citilink</th><th>Regard</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>NVIDIA RTX 3060 12 GB</td><td class="muted">нет данных за сегодня</td><td class="muted">нет данных за сегодня</td></tr>
-        <tr><td>NVIDIA RTX 5060 Ti 16 GB</td><td class="muted">нет данных за сегодня</td><td class="muted">нет данных за сегодня</td></tr>
-        <tr><td>NVIDIA RTX 5070 Ti 16 GB</td><td class="muted">нет данных за сегодня</td><td class="muted">нет данных за сегодня</td></tr>
-      </tbody>
-    </table>
-    <p class="note" style="margin:10px 0 0">Цены появятся здесь только после того, как программа получит страницы магазинов и оператор подтвердит их вручную.</p>
-  </section>
-
-  <section class="card">
-    <h2>Что дальше</h2>
-    <ul>
-      <li>Следующее окно сбора — <strong>20 декабря 2026 с 09:00 МСК</strong>.</li>
-      <li>Сначала проверяем, что страницы магазинов открываются без ограничений (Citilink не отдаёт 429, Regard успевает загрузиться).</li>
-      <li>После успешного сбора — вручную проверяем три карточки Citilink и подтверждаем первую публикацию.</li>
-      <li>Regard публикует цены только после отдельной проверки региона/ценовых правил.</li>
-    </ul>
-  </section>
-
-  <footer>
-    <p>Это простая статическая страница-снимок; она не делает запросов к базе. <a href="/">← на главную портфолио</a></p>
-  </footer>
-</main>
+      <svg class="engraving" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 584 318" width="584" height="318" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="gp-fins" width="6" height="27" patternUnits="userSpaceOnUse">
+      <path d="M1 0V27" stroke="#85979a" stroke-width="1.1"/>
+      <path d="M3 0V27" stroke="#30464d" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="gp-pins" x="0" y="211" width="5.5" height="15" patternUnits="userSpaceOnUse" viewBox="0 0 5.5 15">
+      <path d="M.8 0V12L2.6 13.5 4.4 12V0Z" fill="#d39b61"/>
+    </pattern>
+    <g id="gp-screw" stroke="#90a2a6">
+      <circle r="3.7" fill="#101b20" stroke-width="1.1"/>
+      <path d="M-1.6 0H1.6M0-1.6V1.6" stroke-width=".9"/>
+    </g>
+    <g id="gp-blade">
+      <path d="M-7-22C-25-36-35-57-26-75Q-11-82 6-80C-4-64-3-46 10-29L7-22Q0-24-7-22Z" fill="#20343b" stroke="#90a4a8" stroke-width="1.2"/>
+      <path d="M-23-71C-28-55-19-38-6-27" stroke="#49636a" stroke-width="1.1"/>
+      <path d="M-24-75Q-10-81 4-79" stroke="#c9d1ce" stroke-width="1.45"/>
+      <path d="M4-76Q-7-55 5-36" stroke="#667f85" stroke-width=".85"/>
+    </g>
+    <g id="gp-fan">
+      <circle r="95" fill="#0b1317" stroke="#526970" stroke-width="1.2"/>
+      <circle r="91" stroke="#bec9c7" stroke-width="1.75"/>
+      <circle r="86.5" stroke="#3b5259" stroke-width="1.1"/>
+      <path d="M-83-26A87 87 0 0 1 26-83M83 26A87 87 0 0 1-26 83" stroke="#82969a" stroke-width="1.1"/>
+      <use href="#gp-blade"/>
+      <use href="#gp-blade" transform="rotate(40)"/>
+      <use href="#gp-blade" transform="rotate(80)"/>
+      <use href="#gp-blade" transform="rotate(120)"/>
+      <use href="#gp-blade" transform="rotate(160)"/>
+      <use href="#gp-blade" transform="rotate(200)"/>
+      <use href="#gp-blade" transform="rotate(240)"/>
+      <use href="#gp-blade" transform="rotate(280)"/>
+      <use href="#gp-blade" transform="rotate(320)"/>
+      <circle r="25" fill="#15272d" stroke="#c0ccca" stroke-width="1.65"/>
+      <circle r="20.8" stroke="#516970" stroke-width="1.1"/>
+      <circle r="16.8" stroke="#344d55" stroke-width=".9"/>
+      <path d="M-13-13A18.4 18.4 0 0 1 13-13" stroke="#8da1a6" stroke-width="1"/>
+      <path d="M-6 0H6M0-6V6" stroke="#58737a" stroke-width=".85"/>
+    </g>
+  </defs>
+  <g transform="matrix(1 -.12 .14 .88 58 96)">
+    <g stroke="#455c63" stroke-width="1">
+      <path d="M-53 0H-31M-42-11V11M434-31H475M459-41V-19M477 200H489M483 190V210"/>
+      <path d="M-29 220H67M316 220H468M85 229V241M294 229V241" stroke-dasharray="4 5"/>
+    </g>
+    <!-- Rear plate and its small return lip. -->
+    <path d="M-23-28H405L432-18V161L416 175H-23Z" fill="#101d22" stroke="#71878e" stroke-width="1.5"/>
+    <path d="M-23-28H405L432-18H-17Z" fill="#23343b" stroke="#a4b4b6" stroke-width="1.5"/>
+    <path d="M18-23H182M250-23H394" stroke="#637a80" stroke-width="1.1"/>
+    <!-- Fin packs exposed between the backplate and the shroud. -->
+    <path d="M-17-18H429L458 4H8Z" fill="#0c171b" stroke="#627980" stroke-width="1.2"/>
+    <g transform="matrix(1 0 1.18 1 -15 -18)">
+      <path d="M12 1H173V21H12ZM191 1H281V21H191ZM309 1H429V21H309Z" fill="url(#gp-fins)" stroke="#71858a" stroke-width=".8"/>
+      <path d="M176 1H187V21H176ZM285 1H305V21H285Z" fill="#2e4249" stroke="#879ba0" stroke-width="1"/>
+    </g>
+    <path d="M21-11H125Q134-11 143-4L147 0M213-12H251L263-3H270M328-11H402" stroke="#a7b7b7" stroke-width="2.4"/>
+    <path d="M23-8H125Q132-8 139-2M329-8H404" stroke="#364c53" stroke-width="1.1"/>
+    <!-- Recessed auxiliary power socket on the upper edge. -->
+    <g transform="matrix(1 0 1.18 1 278 -18)">
+      <path d="M0 0H38V17H0Z" fill="#0b1317" stroke="#b5c3c3" stroke-width="1.15"/>
+      <path d="M3 3H9V7H3ZM12 3H18V7H12ZM21 3H27V7H21ZM30 3H36V7H30ZM3 10H9V14H3ZM12 10H18V14H12ZM21 10H27V14H21ZM30 10H36V14H30Z" fill="#2d434b" stroke="#6b858b" stroke-width=".75"/>
+      <path d="M14 0V-3H24V0" stroke="#b5c3c3" stroke-width="1"/>
+    </g>
+    <!-- Expansion bracket: folded tab, slots and port cutouts. -->
+    <path d="M-32-37H-13L9-18V209L-2 221H-17V4L-32-8Z" fill="#1c2d33" stroke="#adbdbe" stroke-width="1.8"/>
+    <path d="M-32-37H-13L-2-27H-22Z" fill="#34474e" stroke="#ced5d1" stroke-width="1.5"/>
+    <path d="M-25-33H-16M-17 4L8 22M-17 202H8M-10 211V218" stroke="#738a90" stroke-width="1.3"/>
+    <path d="M-11 21V58M-5 25V62M1 29V66M-11 153V184M-5 157V188M1 161V192" stroke="#98a9aa" stroke-width="2.2"/>
+    <path d="M-12 73L2 81V97L-12 89ZM-12 100L2 108V124L-12 116ZM-12 127L2 135V149L-12 141Z" fill="#0b1317" stroke="#84999e" stroke-width="1.4"/>
+    <!-- PCB edge, two keyed runs of gold contacts, and retention hook. -->
+    <path d="M17 184H430V209H318L312 216H305V226H292V217H72V208H17Z" fill="#17292d" stroke="#7b9395" stroke-width="1.4"/>
+    <path d="M80 208V226H119V208M129 208V226H288V208" fill="#392e23" stroke="#d39b61" stroke-width="1.2"/>
+    <path d="M82 211H118V225H82ZM130 211H287V225H130Z" fill="url(#gp-pins)"/>
+    <path d="M124 209V218M325 204H402" stroke="#587177" stroke-width="1.2"/>
+    <path d="M81 209H118M130 209H287" stroke="#e8b57c" stroke-width="1.15"/>
+    <!-- End wall and chamfered front. -->
+    <path d="M429-18L455 1 470 17V178L453 199 428 174Z" fill="#17282e" stroke="#879ca0" stroke-width="1.5"/>
+    <path d="M444 6V166L460 181M450 13V160L464 173" stroke="#4f686e" stroke-width="1.2"/>
+    <path d="M11 0H443L462 18V179L442 199H19L3 183V12Z" fill="#142329" stroke="#d0d6d1" stroke-width="2"/>
+    <path d="M11 13L21 5H81L63 19 28 53 10 66ZM10 135L30 149 69 187 81 194H22L10 182ZM383 5H440L456 21V65L437 49 411 22ZM455 134V176L438 193H384L402 180 435 150Z" fill="#203239" stroke="#647d84" stroke-width="1.1"/>
+    <path d="M87 6H154M311 6H378M87 193H154M311 193H378" stroke="#9aacaf" stroke-width="1.4"/>
+    <path d="M174 5H289L265 20 247 48 240 81H224L216 48 198 20ZM174 194H289L265 179 247 151 240 118H224L216 151 198 179Z" fill="#1c3037" stroke="#506a71" stroke-width="1.2"/>
+    <path d="M210 10L226 34 232 61 238 34 254 10M210 189L226 165 232 138 238 165 254 189" stroke="#91a4a7" stroke-width="1.3"/>
+    <path d="M223 10H241M223 189H241M232 81V118" stroke="#5f777d" stroke-width="1.2"/>
+    <use href="#gp-fan" transform="translate(119 99.5)"/>
+    <use href="#gp-fan" transform="translate(345 99.5) rotate(17)"/>
+    <use href="#gp-screw" x="21" y="15"/>
+    <use href="#gp-screw" x="21" y="184"/>
+    <use href="#gp-screw" x="442" y="15"/>
+    <use href="#gp-screw" x="442" y="184"/>
+    <use href="#gp-screw" x="232" y="99.5"/>
+    <path d="M14 76V123M450 76V123" stroke="#83999d" stroke-width="1.3"/>
+    <path d="M9 86H18M9 94H18M9 102H18M9 110H18M446 86H455M446 94H455M446 102H455M446 110H455" stroke="#486169" stroke-width="1.1"/>
+    <path d="M21 0H443L462 18M3 183L19 199H72" stroke="#e0e1d9" stroke-width="1.6"/>
+  </g>
+</svg>
+    </header>
+    <section class="comparison" aria-labelledby="compare">
+      <h2 class="sr" id="compare">Сравнение по магазинам</h2>
+      <div class="column-head" aria-hidden="true"><span>Видеокарта</span><span>Ситилинк</span><span>Регард</span></div>
+      <section class="board" aria-labelledby="board-1"><div class="line only-gaps"><h3 class="identity" id="board-1"><span class="model-line"><span class="model">GeForce <span class="model-tail">RTX 3060</span></span> <span class="memory">12 ГБ · GDDR6</span></span> <span class="version">Palit Infinity 2 OC</span></h3><dl class="position empty"><dt>Ситилинк</dt><dd><span aria-hidden="true">—</span><span class="sr">Нет цены для сравнения</span></dd></dl><dl class="position empty"><dt>Регард</dt><dd><span aria-hidden="true">—</span><span class="sr">Нет цены для сравнения</span></dd></dl></div></section>
+      <section class="board" aria-labelledby="board-2"><div class="line only-gaps"><h3 class="identity" id="board-2"><span class="model-line"><span class="model">GeForce <span class="model-tail">RTX 5060 Ti</span></span> <span class="memory">16 ГБ · GDDR7</span></span> <span class="version">ASUS Dual OC</span></h3><dl class="position empty"><dt>Ситилинк</dt><dd><span aria-hidden="true">—</span><span class="sr">Нет цены для сравнения</span></dd></dl><dl class="position empty"><dt>Регард</dt><dd><span aria-hidden="true">—</span><span class="sr">Нет цены для сравнения</span></dd></dl></div></section>
+      <section class="board" aria-labelledby="board-3"><div class="line only-gaps"><h3 class="identity" id="board-3"><span class="model-line"><span class="model">GeForce <span class="model-tail">RTX 5070 Ti</span></span> <span class="memory">16 ГБ · GDDR7</span></span> <span class="version">Gigabyte Gaming OC</span></h3><dl class="position empty"><dt>Ситилинк</dt><dd><span aria-hidden="true">—</span><span class="sr">Нет цены для сравнения</span></dd></dl><dl class="position empty"><dt>Регард</dt><dd><span aria-hidden="true">—</span><span class="sr">Нет цены для сравнения</span></dd></dl></div></section>
+    </section>
+    <p class="gap-note">Прочерк означает, что нет цены для сравнения. По нему нельзя судить о наличии товара.</p>
+    <section class="method" aria-labelledby="method-title">
+      <h2 id="method-title">Как сравниваем</h2>
+      <p>Сравниваем одинаковые версии новых видеокарт для настольных ПК в Москве. Учитываем обычную цену, если магазин указал, что товар в наличии. Между проверкой и срезом должно пройти меньше 36 часов.</p>
+      <p>Это выборка, а не весь рынок. Цена товара и итоговая стоимость с доставкой могут отличаться. Цены и наличие могут измениться.</p>
+    </section>
+  </main>
+</div>
 </body>
 </html>

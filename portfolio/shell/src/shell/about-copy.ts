@@ -1,3 +1,4 @@
+import { projectHref } from "../../../contracts/project-module";
 import { projectModules } from "../catalog/discover-projects";
 import type { AboutCopy } from "./AboutPage";
 
@@ -13,11 +14,14 @@ const catalogueNumber = (id: string): number => {
   return index + 1;
 };
 
-const project = (id: string, text: string) => ({
-  n: catalogueNumber(id),
-  to: `/projects/${id}/`,
-  text,
-});
+const project = (id: string, text: string) => {
+  const n = catalogueNumber(id);
+  return {
+    n,
+    to: projectHref(projectModules[n - 1]!, "/"),
+    text,
+  };
+};
 
 export const aboutCopy: AboutCopy = {
   home: { to: "/", label: "Vasily Argounov" },
