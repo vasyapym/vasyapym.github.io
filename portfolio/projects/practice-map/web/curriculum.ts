@@ -8113,6 +8113,38 @@ whenNot: "This is an illustrative cold browser visit using fresh TLS 1.3 authent
     },
   },
 ];
+
+const unicodeTopics: readonly TopicCard[] = [
+  {
+    id: "unicode-full",
+    title: "Strings are not text: Unicode, UTF-8 and the database that quietly disagrees with your keyboard",
+    summary: "You type `Café` into a directory and find nothing. You paste `Café` from the owner’s email and there it is. You try to register the first spelling as a new account and the database says it’s taken. All three results are possible in the same application. To find out why, it helps to know at least four ways to count to one.",
+    concepts: [],
+    practicePrompt: "Write out the two code-point spellings of Café from the lesson, then add Cafe without the accent. Predict how many distinct names remain under exact comparison, after NFC, and under a search rule that also ignores the acute accent. Decide which rule you would use for registration and what you would check before switching to it.",
+    checkPrompt: "Without looking, explain how one emoji can have four different lengths and why two identical-looking names can miss in search but collide in a unique index. Give one example of a difference NFC removes and one it preserves.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "A string can look right on screen yet fail a lookup, exceed a storage limit or collide with a database record. Different parts of the system may be counting different units or applying different rules for equality.",
+model: "Bytes encode a sequence of code points; a programming language may expose that sequence through smaller code units. Grapheme clusters approximate the units a person edits, while rendering determines what fits on screen. Normalization gives equivalent spellings a common representation, and collation decides which distinctions matter in a particular comparison.",
+mechanics: "Decode incoming bytes using the promised encoding and handle errors before discarding the original. Count encoded bytes for storage and segment grapheme clusters for user-facing character counts. Normalize both completed comparison keys to the same form to match canonical equivalents. Configure search and uniqueness separately, checking how the database breaks collation ties. Before changing equality rules, group existing records under the proposed comparison to find collisions.",
+pitfalls: [
+  "Assuming identical appearance means identical code points",
+  "Saving replacement characters over the only copy of malformed input",
+  "Using a language’s string length as both a byte budget and a user-facing count",
+  "Treating a grapheme limit as a bound on storage or display width",
+  "Normalizing only the query or only the pieces of a finished key",
+  "Expecting NFC to ignore accents or case",
+  "Letting a forgiving search rule determine account identity by accident",
+  "Changing a collation without checking existing ties and index upgrade requirements"
+],
+whenNot: "These rules do not establish that two names identify the same person, prevent visual impersonation or predict exact rendering. PostgreSQL is an example, not a statement of database defaults. December 2026 release details were not verified; check the installed database and collation provider versions against their own documentation."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -9761,5 +9793,13 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: openUrlTopics,
+  },
+  {
+    id: "unicode",
+    title: "Strings are not text: Unicode, UTF-8 and the database that quietly disagrees with your keyboard",
+    description: "You type `Café` into a directory and find nothing. You paste `Café` from the owner’s email and there it is. You try to register the first spelling as a new account and the database says it’s taken. All three results are possible in the same application. To find out why, it helps to know at least four ways to count to one.",
+    tier: 1,
+    dependencies: [],
+    topics: unicodeTopics,
   },
 ];
