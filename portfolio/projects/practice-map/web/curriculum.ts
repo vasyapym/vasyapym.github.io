@@ -8660,6 +8660,199 @@ whenNot: "This lesson is not a complete language-lawyer account of pointer prove
     },
   },
 ];
+
+const typeHintsTopics: readonly TopicCard[] = [
+  {
+    id: "type-hints-full",
+    title: "Type hints that disappear: TypeScript and Python typing",
+    summary: "A restaurant receives an online order for twelve pizzas. Somewhere between the customer's browser and the kitchen, twelve becomes `\"12\"`. The difference is almost invisible to a human. To a program, it can be the difference between adding two pizzas and preparing 122. TypeScript and Python offer ways to catch this sort of mistake before dinner. Understanding what they cannot catch is arguably the more useful skill.",
+    concepts: [],
+    practicePrompt: "Design an order with a customer ID, order ID, quantity and payment state. Identify which mistakes a static checker could catch, which require runtime validation and which require a business decision.",
+    checkPrompt: "Explain why a type assertion cannot validate JSON. Give an example where structural compatibility is helpful and another where a nominal distinction would prevent a mistake.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Type annotations look like promises about actual values, although a checker usually reasons about code rather than inspecting incoming data. This makes it easy to confuse static confidence with runtime protection.",
+model: "Static types describe values and relationships that a checker can reason about before execution. Runtime validation establishes facts about actual inputs. Gradual typing lets checked regions coexist with less reliable regions, so the boundaries between them matter.",
+mechanics: "Inference derives types from expressions and context. Structural compatibility compares capabilities, while nominal compatibility relies on declared identities or relationships. TypeScript erases ordinary type annotations in emitted JavaScript; Python can retain annotations without generally enforcing them. Runtime validators inspect or deliberately transform incoming values. Narrowing lets a checker use evidence established by a condition.",
+pitfalls: [
+  "Treating a type assertion as input validation",
+  "Assuming Python enforces annotations at function entry",
+  "Allowing Any or any to spread through checked code",
+  "Using interchangeable primitive types for unrelated identifiers",
+  "Expecting a valid data shape to establish authorization",
+  "Maintaining contradictory static and runtime definitions",
+  "Adding complexity to types without preventing a meaningful mistake"
+],
+whenNot: "Types do not establish general program correctness, business validity or trustworthiness of external data. The technical baseline is June 2024; consult the TypeScript handbook, Python typing specification and the documentation of the chosen checker for version-specific inference and annotation behavior."
+    },
+  },
+];
+
+const eventLoopAsyncioTopics: readonly TopicCard[] = [
+  {
+    id: "event-loop-asyncio-full",
+    title: "One thread, many promises: JavaScript’s event loop and Python’s asyncio",
+    summary: "A web server spends an extraordinary amount of its working life waiting for other computers. It waits for a database, a payment provider, a file store. An asynchronous program makes an appealing proposal: while we are waiting for one customer's answer, perhaps we could attend to another customer. The interesting engineering begins when all the customers arrive at once.",
+    concepts: [],
+    practicePrompt: "Sketch a service that fetches a customer profile and an independent delivery estimate, then submits an order. Mark where work starts, where it waits, how much can be pending and what should happen if the customer disconnects.",
+    checkPrompt: "Explain concurrency without claiming simultaneous execution on one thread. Distinguish creating a JavaScript promise from obtaining a Python coroutine, and explain why limiting active work may not bound waiting work.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Asynchronous syntax can make waiting look like parallel execution and can conceal the queues, resources and unfinished work a service owns.",
+model: "An event loop advances ready pieces of work while other activities wait. External systems or workers may operate in parallel even when application code on a particular loop runs one piece at a time. Capacity and cancellation determine whether overlapping work remains useful under pressure.",
+mechanics: "JavaScript async functions return promises and normally begin executing immediately. Python coroutine objects need awaiting or scheduling to execute. Awaiting unfinished operations allows other work to run. Host scheduling rules determine when ready continuations execute. Bounded queues and flow control feed capacity information upstream. Cancellation signals and task lifetimes coordinate cooperative cleanup.",
+pitfalls: [
+  "Assuming async makes CPU-heavy work nonblocking",
+  "Obtaining Python coroutine objects without running them",
+  "Accidentally sequencing independent operations",
+  "Treating a zero-delay timer as an immediate deadline",
+  "Assuming every Python await yields to another task",
+  "Creating unlimited tasks behind a concurrency limit",
+  "Expecting Promise.all to cancel sibling work",
+  "Assuming cancellation reverses remote side effects"
+],
+whenNot: "This model does not describe every runtime scheduler or imply that worker threads, processes and remote services cannot execute in parallel. The baseline is June 2024; verify scheduling, cancellation and task-group guarantees in the documentation for the target browser, Node.js or Python release."
+    },
+  },
+];
+
+const frontendReactivityTopics: readonly TopicCard[] = [
+  {
+    id: "frontend-reactivity-full",
+    title: "Reactivity as a philosophy: React, Vue and Svelte",
+    summary: "A shopping basket contains three apples. You press the plus button. The little number changes, the subtotal changes, the delivery offer might change, and a screen reader may need to announce the new result. React, Vue and Svelte are three influential answers to a surprisingly deep question: once a fact changes, how does the rest of the screen find out?",
+    concepts: [],
+    practicePrompt: "Draw the dependencies among basket items, a discount policy, subtotal, delivery eligibility and a saved server copy. Decide which are independent state, which are derived values and which require effects, then describe how each framework might handle them.",
+    checkPrompt: "Explain React's render snapshot, Vue's tracked reads and Svelte's compiler-assisted updates. Explain why a virtual DOM and signal-like reactivity can coexist.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Framework comparisons often confuse how changes are detected with how a browser document is updated. This obscures the design choice between independent state, derived values and external effects.",
+model: "An interface is a description derived from changing facts. Frameworks must discover which work a change affects and arrange to update the visible result. They divide that work differently among component execution, reactive dependency tracking, compilation and DOM operations.",
+mechanics: "React schedules state updates and renders components against state snapshots. Reconciliation relates new descriptions to existing UI before committed DOM changes. Vue tracks reactive reads and invalidates dependent computations. Vue's compiler can annotate dynamic parts of virtual DOM output. Svelte generates targeted update code, with dependency discovery differing between classic reactive declarations and the newer runes model.",
+pitfalls: [
+  "Treating a React state setter as an immediate mutation of the current snapshot",
+  "Performing irreversible work during rendering",
+  "Storing a separately editable copy of every derived value",
+  "Expecting a detached primitive to remain reactive in Vue",
+  "Equating signal-like dependency tracking with the absence of a virtual DOM",
+  "Mixing Svelte generations without checking syntax and semantics",
+  "Treating effects as a substitute for ordinary calculations",
+  "Assuming one rendering architecture is universally fastest"
+],
+whenNot: "This is a conceptual comparison, not a benchmark or a complete account of server rendering, hydration or scheduling. The baseline is June 2024, when Svelte 5 runes were still evolving; check the React, Vue and Svelte documentation for the versions actually deployed."
+    },
+  },
+];
+
+const webFrameworksTopics: readonly TopicCard[] = [
+  {
+    id: "web-frameworks-full",
+    title: "Batteries included: Django, Rails and Laravel compared",
+    summary: "A library wants a website where readers can borrow books. By lunchtime, the programmer has discovered a need for accounts, passwords, database tables, forms, permission checks, email and a way for librarians to correct unfortunate mistakes. Django, Rails and Laravel begin with the cheerful assumption that somebody has needed a website before.",
+    concepts: [],
+    practicePrompt: "Trace a library borrowing request from its route through middleware, application logic and database writes. Introduce two simultaneous requests for the final copy, then design a migration that adds due dates without pretending existing loans already have them.",
+    checkPrompt: "Explain what an ORM saves you from writing, how an N+1 query arises and why a check followed by a write can fail under concurrency. Describe one characteristic convenience of Django, Rails and Laravel.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Integrated web frameworks make common operations easy to express while hiding database work, processing order and conventions that can affect correctness.",
+model: "A batteries-included framework supplies both reusable machinery and a shared organization for a web application. It handles repeated infrastructure decisions, while the application and database must still enforce the domain's important rules. Convenience is most valuable when the resulting behavior remains inspectable.",
+mechanics: "Routing selects request-handling code. Ordered middleware processes requests and responses. ORMs translate object operations into database queries and can load related records in groups. Migrations record changes to database structure and sometimes data. Constraints, conditional updates or appropriately coordinated transactions protect invariants under competing writes. Framework hooks can trigger additional behavior around ordinary operations.",
+pitfalls: [
+  "Mistaking authentication for permission to perform a particular action",
+  "Assuming middleware order is irrelevant",
+  "Issuing a separate database query for every related record",
+  "Treating an ORM availability check as protection against concurrent writes",
+  "Assuming a generated migration understands historical business rules",
+  "Deploying incompatible schema and application changes together",
+  "Hiding consequential decisions inside distant callbacks",
+  "Assuming a built-in administration site is a finished public application"
+],
+whenNot: "This comparison does not imply that integrated frameworks suit every workload or that any ORM supplies database-independent concurrency guarantees. The baseline is June 2024; check the deployed framework and database documentation for middleware defaults, migration behavior, transaction isolation and locking."
+    },
+  },
+];
+
+const observabilityStackTopics: readonly TopicCard[] = [
+  {
+    id: "observability-stack-full",
+    title: "Metrics, logs and traces: Prometheus, Grafana and OpenTelemetry",
+    summary: "The dashboard is green. A customer has been staring at a spinning checkout button for long enough to reconsider the purchase and possibly the institution of online shopping. Both observations can be perfectly accurate. To understand why, it helps to know which questions metrics, logs and traces can answer — and who quietly got left out of the calculation.",
+    concepts: [],
+    practicePrompt: "Design monitoring for a checkout flow using one population metric, one structured log event and a trace spanning at least two services. Choose labels, identify a customer experience the server could miss and explain how a sampling policy would affect the evidence.",
+    checkPrompt: "Explain the different jobs of Prometheus, Grafana and OpenTelemetry. Reproduce the customer-ID cardinality problem, explain why server percentiles cannot generally be averaged and give two ways a healthy dashboard can coexist with unhappy customers.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "A dashboard can be numerically accurate while answering a question that excludes important failures. Different telemetry signals provide different kinds of evidence, with different selection and storage costs.",
+model: "Metrics summarize populations over time, logs record events and traces relate operations within a journey. Instrumentation determines what enters the evidence; aggregation and sampling determine what survives. A visualization is only as representative as the population and query behind it.",
+mechanics: "Prometheus commonly scrapes and queries labeled time series. Grafana queries configured data sources and presents their results. OpenTelemetry instruments operations, propagates context and exports telemetry. Distinct metric label combinations create distinct series. Histogram observations can be aggregated in compatible buckets before estimating percentiles. Head and tail sampling select traces at different stages with different information available.",
+pitfalls: [
+  "Using customer IDs or raw variable URLs as metric labels",
+  "Reading a missing measurement as zero",
+  "Relying on averages to describe long waits",
+  "Averaging per-instance percentiles",
+  "Excluding failed or abandoned operations without noticing",
+  "Adding overlapping span durations as though all work were sequential",
+  "Estimating population failure rates from preferentially sampled error traces",
+  "Assuming a server dashboard observes failures that occur entirely in the browser",
+  "Recording sensitive information merely because it helps debugging"
+],
+whenNot: "The three-signal model is not a claim that every investigation needs all three signals or that traces prove causation. The technical baseline is June 2024; check current Prometheus histogram documentation, Grafana data-source behavior and OpenTelemetry signal, semantic convention and sampling support before choosing an implementation."
+    },
+  },
+];
+
+const cloudPrimitivesTopics: readonly TopicCard[] = [
+  {
+    id: "cloud-primitives-full",
+    title: "The same five nouns in every cloud: S3, EC2, IAM and VPC",
+    summary: "A colleague says the application runs on EC2, reads photographs from S3, uses an IAM role and lives in a VPC. This sounds impressively specific until somebody asks how to run the same application on Google Cloud or Azure. Beneath the product names are five ordinary questions: where are the things, what does the work, who may do what, how does anything reach anything else, and whose administrative territory is all this?",
+    concepts: [],
+    practicePrompt: "Draw a private photo-processing service using the five nouns, first in AWS and then in either Google Cloud or Azure. Identify two properties that require more than a product-name substitution, and describe what happens if a worker disappears after downloading an original.",
+    checkPrompt: "Translate S3, EC2, workload identity and VPC into their approximate equivalents on both other clouds. Explain why network reachability and authorization are separate, and why an AWS account, Google Cloud project and Azure subscription are not interchangeable.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Provider-specific names obscure familiar architectural responsibilities, while apparently equivalent products can differ in scope, identity semantics and operational guarantees.",
+model: "Describe a cloud application through five responsibilities: administrative containment, storage, compute, identity and networking. Translate the properties required from each responsibility rather than assuming product names establish equivalence. The administrative container is a useful fifth concept, not an industry-standard taxonomy.",
+mechanics: "Accounts, projects and subscriptions organize resources and administrative scope. Object stores retrieve named data through service interfaces independently of worker lifetimes. Virtual machines supply configurable execution environments with shared operational responsibilities. Workload identities obtain credentials and receive permissions through provider-specific policies or assignments. Routes, network controls and service endpoints determine reachability separately from authorization.",
+pitfalls: [
+  "Treating an AWS account, Google Cloud project and Azure subscription as identical boundaries",
+  "Assuming object storage behaves like a mounted filesystem",
+  "Keeping the only copy of durable work on a replaceable worker",
+  "Embedding long-lived access keys in application configuration",
+  "Translating the term role literally across cloud identity systems",
+  "Assuming a VPC has the same geographic scope everywhere",
+  "Assuming a private worker automatically has private connectivity to object storage",
+  "Confusing successful network routing with permission to access data",
+  "Comparing storage prices without retrieval and transfer costs"
+],
+whenNot: "The five nouns are an orientation model, not a complete production architecture or migration checklist. The baseline is June 2024; verify current AWS, Google Cloud and Azure resource scopes, workload credential mechanisms, connectivity options, quotas, regional support and price schedules before deployment."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -10444,5 +10637,53 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: cCppZigTopics,
+  },
+  {
+    id: "type-hints",
+    title: "Type hints that disappear: TypeScript and Python typing",
+    description: "A restaurant receives an online order for twelve pizzas. Somewhere between the customer's browser and the kitchen, twelve becomes `\"12\"`. The difference is almost invisible to a human. To a program, it can be the difference between adding two pizzas and preparing 122. TypeScript and Python offer ways to catch this sort of mistake before dinner. Understanding what they cannot catch is arguably the more useful skill.",
+    tier: 1,
+    dependencies: [],
+    topics: typeHintsTopics,
+  },
+  {
+    id: "event-loop-asyncio",
+    title: "One thread, many promises: JavaScript’s event loop and Python’s asyncio",
+    description: "A web server spends an extraordinary amount of its working life waiting for other computers. It waits for a database, a payment provider, a file store. An asynchronous program makes an appealing proposal: while we are waiting for one customer's answer, perhaps we could attend to another customer. The interesting engineering begins when all the customers arrive at once.",
+    tier: 1,
+    dependencies: [],
+    topics: eventLoopAsyncioTopics,
+  },
+  {
+    id: "frontend-reactivity",
+    title: "Reactivity as a philosophy: React, Vue and Svelte",
+    description: "A shopping basket contains three apples. You press the plus button. The little number changes, the subtotal changes, the delivery offer might change, and a screen reader may need to announce the new result. React, Vue and Svelte are three influential answers to a surprisingly deep question: once a fact changes, how does the rest of the screen find out?",
+    tier: 1,
+    dependencies: [],
+    topics: frontendReactivityTopics,
+  },
+  {
+    id: "web-frameworks",
+    title: "Batteries included: Django, Rails and Laravel compared",
+    description: "A library wants a website where readers can borrow books. By lunchtime, the programmer has discovered a need for accounts, passwords, database tables, forms, permission checks, email and a way for librarians to correct unfortunate mistakes. Django, Rails and Laravel begin with the cheerful assumption that somebody has needed a website before.",
+    tier: 1,
+    dependencies: [],
+    topics: webFrameworksTopics,
+  },
+  {
+    id: "observability-stack",
+    title: "Metrics, logs and traces: Prometheus, Grafana and OpenTelemetry",
+    description: "The dashboard is green. A customer has been staring at a spinning checkout button for long enough to reconsider the purchase and possibly the institution of online shopping. Both observations can be perfectly accurate. To understand why, it helps to know which questions metrics, logs and traces can answer — and who quietly got left out of the calculation.",
+    tier: 1,
+    dependencies: [],
+    topics: observabilityStackTopics,
+  },
+  {
+    id: "cloud-primitives",
+    title: "The same five nouns in every cloud: S3, EC2, IAM and VPC",
+    description: "A colleague says the application runs on EC2, reads photographs from S3, uses an IAM role and lives in a VPC. This sounds impressively specific until somebody asks how to run the same application on Google Cloud or Azure. Beneath the product names are five ordinary questions: where are the things, what does the work, who may do what, how does anything reach anything else, and whose administrative territory is all this?",
+    tier: 1,
+    dependencies: [],
+    topics: cloudPrimitivesTopics,
   },
 ];
