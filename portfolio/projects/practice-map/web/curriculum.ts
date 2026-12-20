@@ -8081,6 +8081,38 @@ whenNot: "Небольшому приложению не обязательно 
     },
   },
 ];
+
+const openUrlTopics: readonly TopicCard[] = [
+  {
+    id: "open-url-full",
+    title: "Opening a URL: Eight Handshakes Before “Hello”",
+    summary: "You ask a website for a page containing the word *hello*. Before it can send you those five letters, your browser may have to consult several strangers, agree on how to conduct a conversation, and make someone prove their identity using a secret they must never reveal. And then there’s the surprisingly consequential question of what to do if a picture goes missing.",
+    concepts: [],
+    practicePrompt: "Draw the cold visit from browser to resolver to website. Now give the website a photograph and a stylesheet, cross out one packet of photograph data, and explain what the browser can receive next under HTTP/2 and HTTP/3.",
+    checkPrompt: "Without looking, explain why a correct-looking certificate alone cannot establish the server’s identity, and why HTTP/2 streams can still get stuck behind one another. Account for the round trip QUIC can save on a fresh connection.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "A URL hides several different problems: finding a destination, authenticating it, establishing secure communication and delivering independent responses. Treating these as one handshake makes both certificate security and the reason for HTTP/3 hard to see.",
+model: "Keep the intended hostname separate from the address DNS supplies. Think of transport as the rules for delivering bytes, TLS as securing and authenticating the conversation, and HTTP as expressing requests and responses. The key difference between HTTP generations is where independent conversations become visible to the machinery responsible for delivery.",
+mechanics: "A recursive resolver can follow referrals from the DNS root through the top-level domain to an authoritative server and cache the answer. TCP establishes a single ordered byte stream. In a fresh certificate-based TLS 1.3 handshake, the browser checks the certificate chain and hostname, verifies a signature over the handshake and derives traffic keys through key agreement. HTTP/1.1 orders responses on a connection, while HTTP/2 interleaves frames from multiple streams over TCP. QUIC integrates TLS establishment with transport setup and provides independently ordered streams for HTTP/3 over UDP.",
+pitfalls: [
+  "Counting eight narrative encounters as eight protocol handshakes or eight sequential round trips.",
+  "Assuming every DNS lookup starts at the root.",
+  "Treating a DNS address as proof of the website’s identity.",
+  "Thinking a server proves ownership of a private key merely by presenting a public certificate.",
+  "Assuming the certificate itself encrypts the HTTP response or guarantees an honest business.",
+  "Believing HTTP/2 multiplexing eliminates TCP’s ordered-delivery stalls.",
+  "Thinking QUIC abandons reliability because it uses UDP.",
+  "Assuming HTTP/3 prevents all loss-related delays or is guaranteed by an HTTPS URL."
+],
+whenNot: "This is an illustrative cold browser visit using fresh TLS 1.3 authentication, not a universal packet trace. Cached DNS, connection reuse, session resumption, proxies, additional DNS indirection and network restrictions can change the sequence. The protocol model is durable; browser discovery preferences, fallback timing and certificate trust policies were not independently verified for December 2026. Check current browser documentation and the negotiated connection before drawing production conclusions."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -9721,5 +9753,13 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: workedOnMyLaptopTopics,
+  },
+  {
+    id: "open-url",
+    title: "Opening a URL: Eight Handshakes Before “Hello”",
+    description: "You ask a website for a page containing the word *hello*. Before it can send you those five letters, your browser may have to consult several strangers, agree on how to conduct a conversation, and make someone prove their identity using a secret they must never reveal. And then there’s the surprisingly consequential question of what to do if a picture goes missing.",
+    tier: 1,
+    dependencies: [],
+    topics: openUrlTopics,
   },
 ];
