@@ -58,6 +58,7 @@ export const TIERS: readonly Tier[] = [
     { name: "science", topicIds: ["darwin-mechanism"] },
     { name: "film", topicIds: ["spielberg-craft-layers-full"] }
   ] },
+  { id: "opus-5.6-xhigh", name: "opus-5.6-xhigh", band: "max", areas: ["three-means-three"] },
   { id: "opus-5.5-high", name: "opus-5.5-high", band: "high", areas: ["python-compact-definitions", "hokkaido-frontier", "black-holes-time-dilation", "typescript-taught-by-practitioner", "italian-neorealism-lesson", "internal-developer-portals-backstage", "caching-redis-cdn-app-level", "serverless-faas-advanced-patterns", "profile-as-search-result", "typescript-ground-up-type-level", "cloud-native-first-principles", "megapolis-culture", "cannabis-first-principles", "langchain-abstractions-leak", "st-petersburg-paradox", "future-of-humanity", "discworld-made-of-story", "hbm-stacking", "gut-ibs-condensed", "erykah-badu-analog-priestess", "go-first-principles-internals", "laravel-symfony-field-guide", "visceral-hypersensitivity-gut", "roland-barthes-guide", "zach-cregger", "kazakhstan-research-disputes", "milky-way-outline", "rene-clement-guide", "react-19-next-16", "multicloud-hybrid-strategies-expert", "immigration-canada"],
     volumes: [
     { name: "tech", topicIds: ["langchain-abstractions-leak-full", "hbm-stacking-full", "go-first-principles-internals", "laravel-symfony-field-guide", "react-19-next-16-full", "cloud-native-first-principles-full", "typescript-ground-up-type-level-full", "serverless-faas-advanced-patterns-full", "caching-redis-cdn-app-level-full", "internal-developer-portals-backstage-full", "multicloud-hybrid-strategies-expert-full", "typescript-taught-by-practitioner-full"] },
@@ -128,7 +129,7 @@ export const TIERS: readonly Tier[] = [
     { name: "science", topicIds: ["universe-connected-map-full"] }
   ] },
   { id: "astra-6-medium", name: "astra-6-medium", band: "medium", areas: ["rust", "php-frameworks"] },
-  { id: "gemini-4-neon-xhigh", name: "gemini-4-neon-xhigh", band: "max", areas: ["emigration-usa-risk"] },
+  { id: "gemini-4-neon-xhigh", name: "gemini-4-neon-xhigh", band: "max", areas: ["kubernetes-thermostat", "emigration-usa-risk"] },
   { id: "kimi-k3.1-pro-max", name: "kimi-k3.1-pro-max", band: "max", areas: ["typescript-interview-definitions"] },
   { id: "muse-wonder-max", name: "muse-wonder-max", band: "max", areas: ["python-midplus-compact", "halloween-basics-advanced", "laravel-taught-like-practitioner", "symfony-one-deep-lesson", "typescript-senior-practitioner", "laravel-horizon-redis-queues", "laravel-horizon-production-model", "laravel-multi-tenancy-one-lesson", "elden-ring-complete-guide", "python-senior-ru"],
     volumes: [

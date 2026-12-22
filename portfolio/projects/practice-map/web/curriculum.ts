@@ -8853,6 +8853,72 @@ whenNot: "The five nouns are an orientation model, not a complete production arc
     },
   },
 ];
+
+const threeMeansThreeTopics: readonly TopicCard[] = [
+  {
+    id: "three-means-three-full",
+    title: "Three Means Three",
+    summary: "Partway through your five minutes there is a sentence that stops short: \"besides pods there is something else.\" Then you remember the image and go off with it, which is fair, since the image is the part people can picture. But the something else is where Kubernetes keeps its main idea, and you were standing right next to it.",
+    concepts: [],
+    practicePrompt: "Run the closing scenario: a Deployment asks for three pods, each running one Kafka consumer on the same topic's partitions, with no health check; one consumer freezes without exiting. Write your prediction for Kafka and for Kubernetes by morning, then change one line in the record so the next such night ends differently.",
+    checkPrompt: "Without looking back, explain why deleting one of three pods brings a replacement while the record still says three, and why Kubernetes never retries the payment request that was in flight. Name what liveness and readiness probes each do, and why the controller still notices a missing pod after missing the event.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Kubernetes looks like a system that retries failed units as most systems do, so a deleted pod should stay deleted and an unresponsive container should get a final retry. That picture misses the written desired state and the controller that compares it with what is running.",
+model: "Kubernetes controllers are level-triggered: read a declared desired state, count what is running, and act on the difference. Pods are disposable instances built from a template; the Deployment holds the count and template, not any particular pod, and the container image is only the packaged code and dependencies inside the larger pod template.",
+mechanics: "A Deployment declares replicas and a pod template; controllers create or delete pods to match the count. A deleted pod is replaced from the template, and a manual edit inside a container disappears with that pod. Liveness probes restart a failed or wedged container after repeated failures and keep backing off with no final attempt; readiness probes merely remove a pod from traffic until it passes. Pods are counted by label rather than identity, so changing a tag can orphan a pod for inspection. Kafka moves unacknowledged partitions or messages between consumers, while Kubernetes replaces the worker and never sees business requests.",
+pitfalls: [
+  "Expecting a deleted pod to stay gone while its Deployment still asks for three replicas.",
+  "Expecting Kubernetes to retry an in-flight HTTP request after a pod dies.",
+  "Treating a liveness probe as a retry of the user's work or as a way to pull a pod from traffic; readiness does that.",
+  "Believing the container image carries all pod configuration; most of it lives in the pod template.",
+  "Assuming restart backoff eventually gives up on a long-running pod; only work meant to finish gets a final failure.",
+  "Thinking the controller recognizes its own pods; it counts pods with the matching label.",
+  "Confusing Kafka's reassignment of partitions with Kubernetes replacing a worker: Kafka moves work, Kubernetes supplies a worker.",
+  "Running a Deployment with no health checks and expecting Kubernetes to detect a process that froze while still running.",
+  "Reading a crash loop as a doomed task rather than a pod that keeps being restarted within its backoff ceiling."
+],
+whenNot: "This lesson explains the Deployment and control-loop core of Kubernetes; it does not cover Services, networking, storage, rollouts, scheduling, autoscaling or cluster installation. Probe counts, timings and backoff figures are illustrative defaults from the author's knowledge rather than a guarantee for every version; check current Kubernetes documentation before relying on exact numbers."
+    },
+  },
+];
+
+const kubernetesThermostatTopics: readonly TopicCard[] = [
+  {
+    id: "kubernetes-thermostat-full",
+    title: "Kubernetes Is a Thermostat, Not a Postman",
+    summary: "Halfway through your notes on Kubernetes, you paused on the single most revealing question you could have asked: when a Pod stops responding, you guessed Kubernetes waits a bit and does some retries—like in other systems, unless you were mixing it up with Kafka.",
+    concepts: [],
+    practicePrompt: "Run the closing scenario: a billing Deployment with replicas: 3; on Friday an engineer edits a config file inside one running pod without updating the image or pod template. On Saturday that pod's node fails while payments are mid-flight. Predict Monday's pod count, whether the Friday fix survived, and what happened to those requests.",
+    checkPrompt: "Without looking back, explain what desired state and a controller do when a node dies, and contrast Kubernetes health probes with Kafka-style message retries. Name the difference between a container image and a pod template, and say what a readiness probe does that a liveness probe does not.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Kubernetes looks like a system that waits for pods to fail and then retries their work, much like a message broker. In fact it reconciles a declared desired state by replacing disposable pods, and it never sees or replays the application's requests.",
+model: "Kubernetes is a level-triggered control loop: observe current state, compare it with desired state, and act on the gap. A Deployment holds the desired replica count and a pod template; controllers replace pods rather than nursing individual ones. Kafka solves a different problem: keeping and redelivering durable events across consumers.",
+mechanics: "A Deployment declares replicas and a pod template; controllers create or delete pods until the observed count matches and replace a lost pod from the template, so edits made inside a running container vanish. The container image is the frozen code and dependencies; the pod template adds runtime configuration such as ports, environment variables, limits and probes. Kubelet liveness probes restart a failed or wedged container after consecutive failures with increasing waiting time and no final give-up, while readiness probes only pull a pod from traffic until it passes. Pods are treated as disposable and counted by labels; Kafka reassigns or retries unacknowledged work among consumers, whereas Kubernetes never reads business requests. Because controllers reconcile from current state, they recover after missing an event.",
+pitfalls: [
+  "Expecting Kubernetes to retry a payment request that was in flight when a pod died.",
+  "Assuming a manual edit inside a running container survives pod replacement or node loss.",
+  "Treating the container image as the whole pod definition rather than code and dependencies inside a pod template.",
+  "Using a liveness probe for temporary slowness; readiness takes a slow pod out of traffic without restarting it.",
+  "Confusing Kubernetes restart-on-failure with a request retry that eventually gives up.",
+  "Thinking a bare pod survives its node failing or that a controller remembers particular pods.",
+  "Assuming Kubernetes and Kafka are interchangeable because both mention retries; one replaces workers, the other reassigns work.",
+  "Calling Kubernetes event-triggered: its control loop reconciles current state even after missing an event.",
+  "Expecting Kubernetes to notice a hung process without a configured liveness probe."
+],
+whenNot: "This lesson explains the desired-state control loop, pod templates and the boundary between orchestration and message delivery; it does not cover Services, Ingress, storage, scheduling or production tuning. Probe defaults and timing figures are from the author's knowledge and should be checked against current Kubernetes documentation before relying on them."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -10685,5 +10751,21 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: cloudPrimitivesTopics,
+  },
+  {
+    id: "three-means-three",
+    title: "Three Means Three",
+    description: "Partway through your five minutes there is a sentence that stops short: \"besides pods there is something else.\" Then you remember the image and go off with it, which is fair, since the image is the part people can picture. But the something else is where Kubernetes keeps its main idea, and you were standing right next to it.",
+    tier: 1,
+    dependencies: [],
+    topics: threeMeansThreeTopics,
+  },
+  {
+    id: "kubernetes-thermostat",
+    title: "Kubernetes Is a Thermostat, Not a Postman",
+    description: "Halfway through your notes on Kubernetes, you paused on the single most revealing question you could have asked: when a Pod stops responding, you guessed Kubernetes waits a bit and does some retries—like in other systems, unless you were mixing it up with Kafka.",
+    tier: 1,
+    dependencies: [],
+    topics: kubernetesThermostatTopics,
   },
 ];
