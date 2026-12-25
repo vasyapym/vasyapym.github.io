@@ -130,6 +130,7 @@ export const TIERS: readonly Tier[] = [
   ] },
   { id: "astra-6-medium", name: "astra-6-medium", band: "medium", areas: ["rust", "php-frameworks"] },
   { id: "gemini-4-neon-xhigh", name: "gemini-4-neon-xhigh", band: "max", areas: ["kubernetes-thermostat", "emigration-usa-risk"] },
+  { id: "gemini-4-neon-high", name: "gemini-4-neon-high", band: "high", areas: ["enterprise-service-bus"] },
   { id: "kimi-k3.1-pro-max", name: "kimi-k3.1-pro-max", band: "max", areas: ["typescript-interview-definitions"] },
   { id: "muse-wonder-max", name: "muse-wonder-max", band: "max", areas: ["python-midplus-compact", "halloween-basics-advanced", "laravel-taught-like-practitioner", "symfony-one-deep-lesson", "typescript-senior-practitioner", "laravel-horizon-redis-queues", "laravel-horizon-production-model", "laravel-multi-tenancy-one-lesson", "elden-ring-complete-guide", "python-senior-ru"],
     volumes: [

@@ -118,9 +118,9 @@ try {
   const landingRows = await page.$$eval(".pg-tier-row", (rows) => rows.map((r) => r.querySelector(".pg-tier-index").textContent));
   check(landingRows.join(",") === "01,02,03,04", `the index ordinals its families (${landingRows.join(" ")})`);
   const landingCounts = await page.$$eval(".pg-tier-row .pg-tier-count", (els) => els.map((el) => el.textContent.trim()));
-  check(landingCounts.join(",") === "93 lessons,85 lessons,56 lessons,15 lessons", `each family row counts its lessons (${landingCounts.join(" | ")})`);
+  check(landingCounts.join(",") === "93 lessons,85 lessons,56 lessons,16 lessons", `each family row counts its lessons (${landingCounts.join(" | ")})`);
   const landingTitle = await page.$eval(".pg-family-title span", (el) => el.textContent.trim());
-  check(landingTitle === "247 lessons", `the index title counts all lessons (${landingTitle})`);
+  check(landingTitle === "248 lessons", `the index title counts all lessons (${landingTitle})`);
   const markedLanding = await page.$$eval(".pg-tier-row.is-active", (rows) => rows.length);
   check(markedLanding === 0, "no family row is marked with none chosen");
   check((await page.$(".pg-main")) === null, "the panel stays out until a family is picked");
@@ -149,7 +149,7 @@ try {
   const indexRows = await page.$$eval(".pg-tier-row", (rows) => rows.map((r) => r.querySelector(".pg-tier-index").textContent));
   check(indexRows.join(",") === "01,02,03,04", `the index ordinals its families (${indexRows.join(" ")})`);
   const indexCounts = await page.$$eval(".pg-tier-row .pg-tier-count", (els) => els.map((el) => el.textContent.trim()));
-  check(indexCounts.join(",") === "93 lessons,85 lessons,56 lessons,15 lessons", `each family row counts its lessons (${indexCounts.join(" | ")})`);
+  check(indexCounts.join(",") === "93 lessons,85 lessons,56 lessons,16 lessons", `each family row counts its lessons (${indexCounts.join(" | ")})`);
   const fableRowActive = await page.$eval('.pg-tier-row[data-family-id="fable"]', (el) => el.getAttribute("aria-pressed"));
   check(fableRowActive === "true", "the family holding the active tier is marked in the index");
   await page.click('.pg-tier-row[data-family-id="astra"]');

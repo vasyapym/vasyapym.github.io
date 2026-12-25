@@ -8919,6 +8919,39 @@ whenNot: "This lesson explains the desired-state control loop, pod templates and
     },
   },
 ];
+
+const enterpriseServiceBusTopics: readonly TopicCard[] = [
+  {
+    id: "enterprise-service-bus-full",
+    title: "The Sorting Office Between Your Systems",
+    summary: "A young company rarely plans an integration architecture. It starts with two systems that need to talk: a web storefront and an accounting package. Someone writes a script that reads paid orders from the storefront and pushes them into accounting. It works, everyone goes to lunch, and nobody touches it for a year.",
+    concepts: [],
+    practicePrompt: "Run the closing scenario: a storefront emits JSON order events, a warehouse accepts XML over SOAP and is offline Sunday 02:00-02:30, accounting imports CSV and rejects orders without a tax ID, and notifications accept JSON over REST. At 02:05 Order A is valid and Order B lacks a tax ID; at 02:31 the warehouse accepts Order A and loses its acknowledgment. Trace what the bus should do and what could go wrong.",
+    checkPrompt: "Without looking back, explain how an ESB decouples systems through flows, transformation, routing, error handling, and monitoring. Distinguish transient failures retried with backoff from poison messages sent to a dead-letter queue, and explain why retries require idempotent receivers.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Message integration can look like orchestration or like a business application with connectors, so flows, routing, transformation, error handling, and monitoring seem to be separate buzzwords. In fact they are stages of one message-moving intermediary.",
+model: "An Enterprise Service Bus treats the message, not the server or the application, as its unit of work. It decouples producers from consumers by durably accepting a business fact and carrying it through flows, transformation, routing, error handling, and monitoring toward every destination that needs it.",
+mechanics: "Flows connect inbound adapters to processing steps and outbound adapters, letting the sender hand off a message and return; transformation maps formats and fields, often through a canonical model; routing chooses destinations from message content and headers; transient failures are retried with backoff and poison messages go to a dead-letter queue; at-least-once delivery makes idempotent receivers necessary; monitoring tracks queue depth, latency, throughput, dead-letter counts, and tracing by business key.",
+pitfalls: [
+  "Treating an ESB as a container orchestrator that watches processes rather than messages.",
+  "Using a business application such as a CRM as the integration hub.",
+  "Assuming an ESB changes itself rather than transforming the message.",
+  "Retrying poison messages forever instead of separating them into a dead-letter queue.",
+  "Retrying a transient failure without making the receiver idempotent, risking duplicate shipments.",
+  "Letting one bad message block healthy messages behind it.",
+  "Watching only server health while messages pile up behind a failing flow.",
+  "Expecting exactly-once delivery from an ESB across independent systems on an imperfect network.",
+  "Treating routing as network packet switching rather than content-based business routing."
+],
+whenNot: "This lesson explains the durable message-integration mechanics shared by ESB platforms; it does not cover a specific product's setup, component names, adapters, syntax, or pricing. Check the current documentation for the particular platform, such as Datareon, before relying on product-specific details."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -10767,5 +10800,13 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: kubernetesThermostatTopics,
+  },
+  {
+    id: "enterprise-service-bus",
+    title: "The Sorting Office Between Your Systems",
+    description: "A young company rarely plans an integration architecture. It starts with two systems that need to talk: a web storefront and an accounting package. Someone writes a script that reads paid orders from the storefront and pushes them into accounting. It works, everyone goes to lunch, and nobody touches it for a year.",
+    tier: 1,
+    dependencies: [],
+    topics: enterpriseServiceBusTopics,
   },
 ];
