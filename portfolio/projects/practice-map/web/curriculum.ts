@@ -8952,6 +8952,39 @@ whenNot: "This lesson explains the durable message-integration mechanics shared 
     },
   },
 ];
+
+const busVersusBrokerTopics: readonly TopicCard[] = [
+  {
+    id: "bus-versus-broker-full",
+    title: "The Broker Doesn't Read Your Mail",
+    summary: "That small disaster is the clearest way to understand what an integration platform is for, and why it is a different thing from Kafka, even though both sit in the middle and pass messages along.",
+    concepts: [],
+    practicePrompt: "Trace one price update from the XML ERP message through a bus: show the format conversion, the field and code mapping, the enrichment lookup and the delivery to a healthy website and an unavailable marketplace. Then explain what a consumer-lag dashboard would show while the unit code was still wrong.",
+    checkPrompt: "Explain the difference between a message broker such as Kafka and an ESB: what each understands about a message, what transformation adds beyond format conversion, and why a shared format is not yet a canonical model.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "A company's systems all speak JSON, yet the same number can mean ten pairs in one system and one piece in another; and Kafka and an ESB look like the same kind of middleware.",
+model: "A broker stores and delivers bytes without interpreting them, while a bus is configured to understand what each message means. That single difference explains why a shared format is not a shared model and why healthy delivery numbers do not prove correct data.",
+mechanics: "A broker appends messages to topics and consumers read at their own offsets, with messages retained for a configured period; transformation converts formats, maps fields and codes, and enriches messages from lookups; a canonical model fixes the agreed business meaning, not the file format; content-based routing inspects message content to choose destinations; message history traces each delivery and failure; consumer lag measures unread messages, not whether their values are right.",
+pitfalls: [
+  "Assuming a shared JSON format removes the need for translation.",
+  "Treating a message broker and an integration bus as the same kind of middleware.",
+  "Calling a canonical model a file format instead of agreed meaning.",
+  "Letting every consumer carry its own copy of unit or code conversions.",
+  "Mapping fields without enriching facts that are missing from the message.",
+  "Putting pricing rules and other business decisions inside the bus.",
+  "Reading healthy consumer lag as proof the data is correct.",
+  "Retrying a delivery failure without an idempotent receiver.",
+  "Claiming hands-on product experience when only the mechanics are understood."
+],
+whenNot: "This lesson explains the durable difference between a message broker and a bus and the mechanics of transformation; it does not document Datareon's actual screens, component names or setup, and does not claim that a bus replaces Kafka."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -10808,5 +10841,13 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: enterpriseServiceBusTopics,
+  },
+  {
+    id: "bus-versus-broker",
+    title: "The Broker Doesn't Read Your Mail",
+    description: "That small disaster is the clearest way to understand what an integration platform is for, and why it is a different thing from Kafka, even though both sit in the middle and pass messages along.",
+    tier: 1,
+    dependencies: [],
+    topics: busVersusBrokerTopics,
   },
 ];

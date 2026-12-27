@@ -118,9 +118,9 @@ try {
   const landingRows = await page.$$eval(".pg-tier-row", (rows) => rows.map((r) => r.querySelector(".pg-tier-index").textContent));
   check(landingRows.join(",") === "01,02,03,04", `the index ordinals its families (${landingRows.join(" ")})`);
   const landingCounts = await page.$$eval(".pg-tier-row .pg-tier-count", (els) => els.map((el) => el.textContent.trim()));
-  check(landingCounts.join(",") === "93 lessons,85 lessons,56 lessons,16 lessons", `each family row counts its lessons (${landingCounts.join(" | ")})`);
+  check(landingCounts.join(",") === "93 lessons,86 lessons,56 lessons,16 lessons", `each family row counts its lessons (${landingCounts.join(" | ")})`);
   const landingTitle = await page.$eval(".pg-family-title span", (el) => el.textContent.trim());
-  check(landingTitle === "248 lessons", `the index title counts all lessons (${landingTitle})`);
+  check(landingTitle === "249 lessons", `the index title counts all lessons (${landingTitle})`);
   const markedLanding = await page.$$eval(".pg-tier-row.is-active", (rows) => rows.length);
   check(markedLanding === 0, "no family row is marked with none chosen");
   check((await page.$(".pg-main")) === null, "the panel stays out until a family is picked");
@@ -149,7 +149,7 @@ try {
   const indexRows = await page.$$eval(".pg-tier-row", (rows) => rows.map((r) => r.querySelector(".pg-tier-index").textContent));
   check(indexRows.join(",") === "01,02,03,04", `the index ordinals its families (${indexRows.join(" ")})`);
   const indexCounts = await page.$$eval(".pg-tier-row .pg-tier-count", (els) => els.map((el) => el.textContent.trim()));
-  check(indexCounts.join(",") === "93 lessons,85 lessons,56 lessons,16 lessons", `each family row counts its lessons (${indexCounts.join(" | ")})`);
+  check(indexCounts.join(",") === "93 lessons,86 lessons,56 lessons,16 lessons", `each family row counts its lessons (${indexCounts.join(" | ")})`);
   const fableRowActive = await page.$eval('.pg-tier-row[data-family-id="fable"]', (el) => el.getAttribute("aria-pressed"));
   check(fableRowActive === "true", "the family holding the active tier is marked in the index");
   await page.click('.pg-tier-row[data-family-id="astra"]');
@@ -255,6 +255,12 @@ try {
   await wait(400);
   const opusRows = await page.$$eval(".pg-tier-row", (rows) => rows.map((r) => r.querySelector(".pg-tier-index").textContent));
   check(opusRows.join(",") === "06,07,08,09,10", `the opus folder keeps the global ordinals (${opusRows.join(" ")})`);
+  // opus now holds six tiers: opus-4.8-thinking sits on the folder's second page
+  check(await appears(".pg-tier-pager"), "the opus folder pages its six tiers");
+  await page.click(".pg-tier-page-next");
+  await wait(300);
+  const opusPage2 = await page.$$eval(".pg-tier-row", (rows) => rows.map((r) => r.querySelector(".pg-tier-index").textContent));
+  check(opusPage2.join(",") === "11", `the opus second page keeps the global ordinal (${opusPage2.join(" ")})`);
   await page.click('.pg-tier-row[data-tier-id="opus-4.8-thinking"]');
   await wait(400);
   const faceCount = await page.$$eval(".pg-face-head", (faces) => faces.length);
@@ -1186,6 +1192,8 @@ try {
   check(await appears(".pg-family-title"), "map renders after reload (the index, no family chosen)");
   await page.click('.pg-tier-row[data-family-id="opus"]');
   await wait(400);
+  await page.click(".pg-tier-page-next");
+  await wait(300);
   await page.click('.pg-tier-row[data-tier-id="opus-4.8-thinking"]');
   await wait(400);
   await page.click(".pg-face-head");
@@ -1313,6 +1321,8 @@ try {
   check(await appears(".pg-family-title"), "map renders after the race-guard reload (the index)");
   await page.click('.pg-tier-row[data-family-id="opus"]');
   await wait(400);
+  await page.click(".pg-tier-page-next");
+  await wait(300);
   await page.click('.pg-tier-row[data-tier-id="opus-4.8-thinking"]');
   await wait(400);
   await page.click(".pg-face-head");
@@ -1518,6 +1528,8 @@ try {
   await wait(300);
   await page.tap('.pg-tier-row[data-family-id="opus"]');
   await wait(400);
+  await page.tap(".pg-tier-page-next");
+  await wait(300);
   await page.tap('.pg-tier-row[data-tier-id="opus-4.8-thinking"]');
   await wait(400);
   await page.tap(".pg-face-head");
@@ -1655,6 +1667,8 @@ try {
   await wait(300);
   await page.tap('.pg-tier-row[data-family-id="opus"]');
   await wait(400);
+  await page.tap(".pg-tier-page-next");
+  await wait(300);
   await page.tap('.pg-tier-row[data-tier-id="opus-4.8-thinking"]');
   await wait(400);
   await page.tap(".pg-face-head");
