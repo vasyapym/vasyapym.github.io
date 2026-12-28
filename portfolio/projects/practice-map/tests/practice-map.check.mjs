@@ -118,9 +118,9 @@ try {
   const landingRows = await page.$$eval(".pg-tier-row", (rows) => rows.map((r) => r.querySelector(".pg-tier-index").textContent));
   check(landingRows.join(",") === "01,02,03,04", `the index ordinals its families (${landingRows.join(" ")})`);
   const landingCounts = await page.$$eval(".pg-tier-row .pg-tier-count", (els) => els.map((el) => el.textContent.trim()));
-  check(landingCounts.join(",") === "93 lessons,86 lessons,56 lessons,16 lessons", `each family row counts its lessons (${landingCounts.join(" | ")})`);
+  check(landingCounts.join(",") === "93 lessons,87 lessons,56 lessons,16 lessons", `each family row counts its lessons (${landingCounts.join(" | ")})`);
   const landingTitle = await page.$eval(".pg-family-title span", (el) => el.textContent.trim());
-  check(landingTitle === "249 lessons", `the index title counts all lessons (${landingTitle})`);
+  check(landingTitle === "250 lessons", `the index title counts all lessons (${landingTitle})`);
   const markedLanding = await page.$$eval(".pg-tier-row.is-active", (rows) => rows.length);
   check(markedLanding === 0, "no family row is marked with none chosen");
   check((await page.$(".pg-main")) === null, "the panel stays out until a family is picked");
@@ -149,7 +149,7 @@ try {
   const indexRows = await page.$$eval(".pg-tier-row", (rows) => rows.map((r) => r.querySelector(".pg-tier-index").textContent));
   check(indexRows.join(",") === "01,02,03,04", `the index ordinals its families (${indexRows.join(" ")})`);
   const indexCounts = await page.$$eval(".pg-tier-row .pg-tier-count", (els) => els.map((el) => el.textContent.trim()));
-  check(indexCounts.join(",") === "93 lessons,86 lessons,56 lessons,16 lessons", `each family row counts its lessons (${indexCounts.join(" | ")})`);
+  check(indexCounts.join(",") === "93 lessons,87 lessons,56 lessons,16 lessons", `each family row counts its lessons (${indexCounts.join(" | ")})`);
   const fableRowActive = await page.$eval('.pg-tier-row[data-family-id="fable"]', (el) => el.getAttribute("aria-pressed"));
   check(fableRowActive === "true", "the family holding the active tier is marked in the index");
   await page.click('.pg-tier-row[data-family-id="astra"]');
@@ -247,7 +247,7 @@ try {
   check(sameJumpState === "folder/opus", `a same-tier palette jump still folds the index (${sameJumpState})`);
 
   // The thinking tier (opus-4.8-thinking) lives in the opus family (global
-  // ordinals 06–10 — the fable five take 01–05) and folds its 20 lessons into
+  // ordinals 06–12 — the fable five take 01–05) and folds its 20 lessons into
   // 5 volume faces. The index route: head row → pick the family → pick the row.
   await page.click(".pg-family-head");
   await wait(300);
@@ -255,12 +255,12 @@ try {
   await wait(400);
   const opusRows = await page.$$eval(".pg-tier-row", (rows) => rows.map((r) => r.querySelector(".pg-tier-index").textContent));
   check(opusRows.join(",") === "06,07,08,09,10", `the opus folder keeps the global ordinals (${opusRows.join(" ")})`);
-  // opus now holds six tiers: opus-4.8-thinking sits on the folder's second page
-  check(await appears(".pg-tier-pager"), "the opus folder pages its six tiers");
+  // opus now holds seven tiers: opus-5-max and opus-4.8-thinking sit on the second page
+  check(await appears(".pg-tier-pager"), "the opus folder pages its seven tiers");
   await page.click(".pg-tier-page-next");
   await wait(300);
   const opusPage2 = await page.$$eval(".pg-tier-row", (rows) => rows.map((r) => r.querySelector(".pg-tier-index").textContent));
-  check(opusPage2.join(",") === "11", `the opus second page keeps the global ordinal (${opusPage2.join(" ")})`);
+  check(opusPage2.join(",") === "11,12", `the opus second page keeps the global ordinals (${opusPage2.join(" ")})`);
   await page.click('.pg-tier-row[data-tier-id="opus-4.8-thinking"]');
   await wait(400);
   const faceCount = await page.$$eval(".pg-face-head", (faces) => faces.length);

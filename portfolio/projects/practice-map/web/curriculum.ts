@@ -8985,6 +8985,38 @@ whenNot: "This lesson explains the durable difference between a message broker a
     },
   },
 ];
+
+const whatTheExamplesRuleOutTopics: readonly TopicCard[] = [
+  {
+    id: "what-the-examples-rule-out-full",
+    title: "What the Examples Rule Out",
+    summary: "Context works on a language model as evidence weighed against a trained default, so an example's power depends on which alternatives it rules out, not on how many examples there are or how good they look.",
+    concepts: [],
+    practicePrompt: "The five support replies in the closing example are all two sentences long and none apologises, but every customer asked something routine; the sixth reports a double charge ignored for a week and the model opens with “We're so sorry.” Explain what the five examples taught and what they could not, predict what adding twenty similar replies, switching to a stronger model, or replacing one example would do, and write one replacement example whose customer message makes the missing rule visible.",
+    checkPrompt: "Without looking back, explain context as evidence weighed against a trained default: why flipped-label examples affect larger models more, how many weak examples compare with one diagnostic example, and why the model's own earlier output becomes part of the next prompt.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "A fixed model can ignore careful references on one task and imitate a flimsy pattern on another, so prompt writing looks like taste or luck; larger models also seem paradoxically both more willing to follow counterexamples and harder to steer by surrounding context.",
+model: "Context acts as evidence weighed against a trained default: weights stay fixed, and the model treats the prompt as clues about which learned behaviour applies; an example shifts the odds in proportion to how much more likely it is under the wanted behaviour than under the default.",
+mechanics: "Weights do not change in a conversation; examples and instructions are evidence about what kind of page this is. Read the context for what learned behaviour fits. Treat the default as prior odds and multiply them by each clue's likelihood ratio: weak examples accumulate while one strongly discriminating example can swing the result. Flipped-label experiments show larger models override semantic priors more, instruction tuning strengthens priors more than mapping, and a model's own turns become input for later steps. State the rule explicitly or show a boundary case where default and rule diverge.",
+pitfalls: [
+  "Adding more examples that look good without checking what the default would already have done.",
+  "Expecting a stronger model to obey a rule the examples never actually demonstrated.",
+  "Treating many similar examples as stronger evidence than one example that separates the alternatives.",
+  "Assuming a model that misses a rule cannot read context, when the examples fit another default rule better.",
+  "Thinking pasted examples trained the model or changed its weights.",
+  "Ignoring the model's own failed attempts, which become evidence that the task is hard in the next turn.",
+  "Missing accidental evidence in file names, tool output, or framing that changes the apparent task.",
+  "Assuming larger or instruction-tuned models are uniformly more steered by context."
+],
+whenNot: "This lesson is a predictive picture of how context steers a fixed language model, not a map of transformer circuits or training; it does not claim any behaviour can be induced, and its cited 2021–2023 findings are dated snapshots that should be checked against current models."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -10849,5 +10881,13 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: busVersusBrokerTopics,
+  },
+  {
+    id: "what-the-examples-rule-out",
+    title: "What the Examples Rule Out",
+    description: "Context works on a language model as evidence weighed against a trained default, so an example's power depends on which alternatives it rules out, not on how many examples there are or how good they look.",
+    tier: 1,
+    dependencies: [],
+    topics: whatTheExamplesRuleOutTopics,
   },
 ];
