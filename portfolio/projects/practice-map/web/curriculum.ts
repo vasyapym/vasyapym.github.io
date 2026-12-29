@@ -9017,6 +9017,38 @@ whenNot: "This lesson is a predictive picture of how context steers a fixed lang
     },
   },
 ];
+
+const gpuPriceLedgerArchitectureTopics: readonly TopicCard[] = [
+  {
+    id: "gpu-price-ledger-architecture-full",
+    title: "How the gpu-price-ledger actually works, and why it refuses things",
+    summary: "This document explains the model the code enforces, so that the ledger's refusals do not look arbitrary. It does not walk through the code or propose changes. The running example is the recent RTX 5070 release-2 rollout.",
+    concepts: [],
+    practicePrompt: "An operator adds one card to a store that already tracks three products. Trace why the source contract, enrollment, baseline review and public projection all change, what happens on the transition date, and why page:sync refuses until every market has a valid edition.",
+    checkPrompt: "Without looking back, explain how contract release, enrollment date ownership, RELEASE_SUPERSEDED, baseline review and projection re-validation fit together, and why full local-day windows do not remove those constraints.",
+    tier: 1,
+    complexity: 4,
+    references: [
+
+    ],
+    lesson: {
+problem: "Adding a single product to a store forces a release bump, a calendar gap, fresh baseline review and a public-sheet refusal, even though collection windows already span the whole local day.",
+model: "A public price is not a bare number: it is a claim with a chain of custody from exact board identity through a pinned source contract release, a local-date enrollment, retained capture bytes, strict decoding, digest-bound review, and a publication re-validated against the current boundary. If any link is missing or stale, the system fails closed.",
+mechanics: "The catalog separates family, config and exact board (brand, variant, revision, MPN/GTIN); the source contract digest covers market, store, policy, adapter build, region rule and every item with its resolved board, so any item change needs a new append-only release and lock entry; reviewed boundaries carry release and digest, and scopes record boundary_version equal to release. daily_enrollment owns [starts_on, ends_before) in the market timezone with opens_local; starts cannot be in the past, intervals cannot overlap, ending only shortens prospectively, live release switches must start after the current local date, and missed local dates are never backfilled. The collection guard returns RELEASE_AHEAD, RELEASE_UNADMITTED, RELEASE_MISMATCH or RELEASE_SUPERSEDED before any capture, so a slot owned by an older release is skipped. Captures go to private evidence, adapters produce strict claims, hard gates and hold reasons run, a new release's first capture is held as BASELINE_REQUIRED and needs digest-bound approval, and publication records the exact enrollment, boundary, adapter build, catalog and rules versions. Public projection re-validates each accepted publication against current config and boundary; a mismatch hides it and can yield no-publication. The combined sheet requires an edition from all five markets, and manual offers only overlay an existing snapshot. Full-day windows change only the intra-day time range 00:00 to next local midnight, not release ownership, enrollment dates, review or projection rules.",
+pitfalls: [
+  "Thinking full local-day windows allow a release switch on the current local date.",
+  "Treating a source release bump as only a deploy or store name update rather than a new measurement contract.",
+  "Expecting a release-1 publication to remain valid in the public projection after the source config becomes release 2.",
+  "Trying to backfill a missed market-local date or move an enrollment start into the past.",
+  "Assuming manual offers can create a market edition when no valid publication exists.",
+  "Retrying a RELEASE_SUPERSEDED slot on the transition day instead of treating it as an intentional gap.",
+  "Splitting one model rollout into several release bumps when one release per source was enough.",
+  "Confusing a publication existing in history with a publication that currently passes projection validation."
+],
+whenNot: "This explains the gpu-price-ledger architecture and the reasons for its fail-closed restrictions as of the December 2026 RTX 5070 release-2 rollout; it is not a proposal to change the model and does not claim every ledger or comparison system needs the same rules."
+    },
+  },
+];
 export const curriculum: readonly PracticeArea[] = [
   {
     id: "go",
@@ -10889,5 +10921,13 @@ export const curriculum: readonly PracticeArea[] = [
     tier: 1,
     dependencies: [],
     topics: whatTheExamplesRuleOutTopics,
+  },
+  {
+    id: "gpu-price-ledger-architecture",
+    title: "How the gpu-price-ledger actually works, and why it refuses things",
+    description: "This document explains the model the code enforces, so that the ledger's refusals do not look arbitrary. It does not walk through the code or propose changes. The running example is the recent RTX 5070 release-2 rollout.",
+    tier: 1,
+    dependencies: [],
+    topics: gpuPriceLedgerArchitectureTopics,
   },
 ];
