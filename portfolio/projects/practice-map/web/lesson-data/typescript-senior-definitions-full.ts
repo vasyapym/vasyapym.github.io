@@ -4,7 +4,7 @@ export const sections: readonly LessonSection[] = [
   {
     heading: null,
     blocks: [
-      {"kind":"p","text":"Each entry says what the concept is in plain terms, then adds the detail that marks a senior answer. The order runs from foundations upward, so later entries lean on earlier ones."},
+      {"kind":"p","text":"Each entry says what the concept is in plain terms, then adds the detail that marks a precise answer. The order runs from foundations upward, so later entries lean on earlier ones."},
     ],
   },
   {
@@ -14,7 +14,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"**Type.** A set of possible values. `number` is the set of all numbers, `\"GET\"` is a set with a single member, and \"A is assignable to B\" means \"A is a subset of B.\" Most of the type system's behavior follows from this one model."},
       {"kind":"p","text":"**Type erasure.** The rule that types exist only at compile time and are deleted from the emitted JavaScript. A type therefore cannot be inspected at run time or change how the program behaves, and nothing in the type system can vouch for data that arrives while the program is running."},
       {"kind":"p","text":"**Structural typing.** Compatibility decided by shape instead of by name: a value that has every member a type requires counts as that type, whatever it was declared as. It is duck typing verified at compile time, in contrast to the nominal typing of Java or C#, where two types are related only if a declaration says so."},
-      {"kind":"p","text":"**Type inference.** The compiler working out types you did not write, from initial values, return statements, and surrounding context, as when a callback's parameter types come from the function receiving it. The senior habit is to annotate boundaries such as exported function signatures and let inference cover the interior."},
+      {"kind":"p","text":"**Type inference.** The compiler working out types not written explicitly, from initial values, return statements, and surrounding context, as when a callback's parameter types come from the function receiving it. The practical habit is to annotate boundaries such as exported function signatures and let inference cover the interior."},
     ],
   },
   {
@@ -42,7 +42,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"**Index signature.** A declaration that an object may have any number of keys of one type, all mapping to values of another: a dictionary. By default lookups are assumed to succeed; the `noUncheckedIndexedAccess` option adds `undefined` to every result."},
       {"kind":"p","text":"**Interface.** A named description of an object's shape, which other interfaces can extend and classes can implement. Interfaces are open: two declarations with the same name are merged into one."},
       {"kind":"p","text":"**Type alias.** A name for any type at all, where an interface can describe only objects and functions; unions, primitives, and computed types need an alias. It cannot be reopened once declared. The working rule is interfaces for object contracts meant to be extended, aliases for everything else, applied consistently."},
-      {"kind":"p","text":"**Declaration merging.** The compiler combining several declarations of the same name into a single definition. It makes module augmentation possible, where you add to types you do not own, such as a `user` field on Express's `Request`."},
+      {"kind":"p","text":"**Declaration merging.** The compiler combining several declarations of the same name into a single definition. It makes module augmentation possible, where types not owned locally can be extended, such as adding a `user` field to Express's `Request`."},
       {"kind":"p","text":"**Enum.** A named set of constants that, unusually for TypeScript, emits a real object at run time. Many teams prefer a union of string literals, which is erased completely. Enums are not erasable syntax, so they fail under tools that only strip types, such as Node's built-in TypeScript support."},
       {"kind":"p","text":"**Const assertion (`as const`).** A marker requesting the narrowest type for a literal expression: strings and numbers stay literal, object properties become `readonly`, and arrays become read-only tuples. It lets one runtime constant be the single source from which types are derived. `readonly` itself is only a compile-time ban on writes; nothing is frozen at run time."},
     ],
@@ -70,8 +70,8 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"**Distributive conditional type.** The rule that a conditional type testing a bare type parameter, when handed a union, runs once per member and unions the results. It is how `Exclude` filters a union, and wrapping both sides in a tuple, `[T] extends [U]`, turns it off."},
       {"kind":"p","text":"**`infer`.** A keyword, allowed only in the `extends` clause of a conditional type, that introduces a type variable to be filled in by pattern matching. It is destructuring for types, and it is how `ReturnType` pulls the return type out of a function type."},
       {"kind":"p","text":"**Template literal type.** A string type built with template syntax, such as `` `on${Capitalize<E>}` ``, that generates or matches string patterns. With `infer` it can parse strings at compile time, for example extracting parameter names from a route path."},
-      {"kind":"p","text":"**Utility types.** The built-in generic type transformations, among them `Partial`, `Required`, `Readonly`, `Pick`, `Omit`, `Record`, `Exclude`, `Extract`, `NonNullable`, `ReturnType`, `Parameters`, and `Awaited`. Nearly all are ordinary mapped or conditional types, and a senior candidate is expected to be able to write them from scratch."},
-      {"kind":"p","text":"**Type-level programming.** Using generics, conditional types, mapped types, and recursion (types that refer to themselves) as a small functional language evaluated by the compiler. That language is Turing-complete, and the senior skill is restraint, since elaborate types slow compilation and produce unreadable errors."},
+      {"kind":"p","text":"**Utility types.** The built-in generic type transformations, among them `Partial`, `Required`, `Readonly`, `Pick`, `Omit`, `Record`, `Exclude`, `Extract`, `NonNullable`, `ReturnType`, `Parameters`, and `Awaited`. Nearly all are ordinary mapped or conditional types, and being able to write them from scratch is expected."},
+      {"kind":"p","text":"**Type-level programming.** Using generics, conditional types, mapped types, and recursion (types that refer to themselves) as a small functional language evaluated by the compiler. That language is Turing-complete, and the essential skill is restraint, since elaborate types slow compilation and produce unreadable errors."},
     ],
   },
   {

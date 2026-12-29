@@ -4,7 +4,7 @@ export const sections: readonly LessonSection[] = [
   {
     heading: null,
     blocks: [
-      {"kind":"p","text":"Ask a Python developer, a Ruby developer and a PHP developer how to display a customer's recent orders. You may receive three rather different-looking pieces of code. Follow them down to the database and there's a good chance you'll find three remarkably similar requests for information, possibly including ninety-nine that nobody meant to make."},
+      {"kind":"p","text":"Asking a Python developer, a Ruby developer and a PHP developer how to display a customer's recent orders may receive three rather different-looking pieces of code. Following them down to the database, there is a good chance of finding three remarkably similar requests for information, possibly including ninety-nine that nobody meant to make."},
     ],
   },
   {
@@ -21,13 +21,13 @@ export const sections: readonly LessonSection[] = [
     ],
   },
   {
-    heading: "Who answers when you call?",
+    heading: "Who answers when a method is called?",
     blocks: [
       {"kind":"p","text":"Imagine a function that sends a receipt. It receives an object called `notifier` and asks it to send a message."},
       {"kind":"p","text":"One notifier sends email. Another delivers a text message. A third, used in tests, puts the message in a list and goes home early."},
       {"kind":"p","text":"How does the program know which sending behaviour to use?"},
       {"kind":"p","text":"In a typical object-oriented design, the answer depends on the actual object receiving the request. Looking up the appropriate behaviour at runtime is called **dynamic dispatch**."},
-      {"kind":"p","text":"In Python you might write `notifier.send(message)`. Ruby can look almost identical. PHP uses `notifier` with its variable marker and an arrow: `$notifier->send($message)`."},
+      {"kind":"p","text":"Python code might read `notifier.send(message)`. Ruby can look almost identical. PHP uses `notifier` with its variable marker and an arrow: `$notifier->send($message)`."},
       {"kind":"p","text":"The surface differences are modest. Underneath, the languages have distinct rules for finding methods, handling inheritance and responding to missing attributes or calls."},
       {"kind":"p","text":"An important distinction: dynamic dispatch isn't exclusive to dynamically typed languages. Statically typed languages can also choose a method implementation at runtime."},
       {"kind":"p","text":"What Python and Ruby make particularly easy is writing code that simply tries an operation without requiring the participating objects to declare a common interface beforehand. PHP also supports flexible runtime behaviour, alongside explicit interfaces and an increasingly substantial system of type declarations."},
@@ -45,7 +45,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"Ruby makes it particularly natural to run code in the body of a class definition. A Rails declaration such as `has_many :orders` calls framework code that prepares methods and behaviour for that relationship."},
       {"kind":"p","text":"PHP offers mechanisms including reflection and special methods that can intercept certain otherwise undefined or inaccessible operations. Laravel's Eloquent models use dynamic property access to expose attributes and relationships."},
       {"kind":"p","text":"These are different techniques serving a similar ambition: let developers describe something once, then derive useful behaviour from the description."},
-      {"kind":"p","text":"The appeal is real. So is the occasional sensation that your application has been written by someone who knows how to leave a room without opening the door."},
+      {"kind":"p","text":"The appeal is real. So is the occasional sensation that the application has been written by someone who knows how to leave a room without opening the door."},
       {"kind":"p","text":"When debugging, ask when the behaviour was installed. At class definition? During application startup? When an attribute was first read? The apparently magical method usually has a perfectly respectable work history."},
     ],
   },
@@ -53,15 +53,15 @@ export const sections: readonly LessonSection[] = [
     heading: "Three ways to ask for orders",
     blocks: [
       {"kind":"p","text":"Django's ORM, Rails' Active Record and Laravel's Eloquent all help translate between program objects and relational databases."},
-      {"kind":"p","text":"An **object-relational mapper**, or ORM, lets you express many common database operations in the language of the application. You can describe a customer, its orders and the conditions under which those orders should be fetched."},
-      {"kind":"p","text":"The translation is convenient partly because you don't have to think about SQL all the time."},
+      {"kind":"p","text":"An **object-relational mapper**, or ORM, allows many common database operations to be expressed in the language of the application. A customer, its orders and the conditions under which those orders should be fetched can all be described."},
+      {"kind":"p","text":"The translation is convenient partly because it removes the need to think about SQL all the time."},
       {"kind":"p","text":"Unfortunately, the database continues to think about SQL almost exclusively."},
       {"kind":"p","text":"Suppose a page displays a list of customers and each customer's recent orders. The application fetches the customers in one query. Then, while rendering the list, it fetches orders separately for each customer."},
       {"kind":"p","text":"For 100 customers, that can mean 101 queries. This common pattern is called the **N+1 query problem**."},
       {"kind":"p","text":"From the viewpoint of an individual object, asking for its orders is a beautifully local operation. From the viewpoint of the whole page, the application has arranged a lengthy correspondence with a database."},
       {"kind":"p","text":"Frameworks provide ways to fetch related information in advance, often using joins or additional queries over batches of identifiers. The right approach depends on the relationships, filters and amount of data."},
       {"kind":"p","text":"One enormous join isn't automatically better either. It can duplicate parent information across many rows or retrieve far more than the page needs."},
-      {"kind":"p","text":"A useful trick is to inspect the generated SQL and count the queries for a representative request. Abstractions become much less frightening once you know how to look underneath them."},
+      {"kind":"p","text":"A useful trick is to inspect the generated SQL and count the queries for a representative request. Abstractions become much less frightening once seen from underneath."},
     ],
   },
   {
@@ -72,10 +72,10 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"The application may have spent most of it waiting for database responses. It may have been serialising a huge result, resizing photographs, calculating prices or waiting for an external service. The distinction determines what a faster method call could possibly save."},
       {"kind":"p","text":"There's a mathematical limit here. If only a small fraction of a request is spent doing work that a language change would accelerate, even making that fraction instantaneous leaves the rest untouched."},
       {"kind":"p","text":"Meanwhile, “Python performance” might mean a loop executed by CPython or a numerical operation performed mainly by an optimised native library. Ruby implementations and JIT configurations differ. PHP's execution model, compiled-bytecode caching and deployment setup influence its performance."},
-      {"kind":"p","text":"For a fair comparison, choose a workload, measure its latency, throughput and resource consumption, and state the runtime versions and configuration. Include the cost of maintaining the result if you're making a business decision. Specific runtime rankings age quickly; consult current release documentation rather than treating a June 2024 comparison as a December 2026 forecast."},
+      {"kind":"p","text":"For a fair comparison, choose a workload, measure its latency, throughput and resource consumption, and state the runtime versions and configuration. Include the cost of maintaining the result when the comparison informs a business decision. Specific runtime rankings age quickly; consult current release documentation rather than treating a June 2024 comparison as a December 2026 forecast."},
       {"kind":"p","text":"There are workloads for which these languages genuinely impose expensive overheads. There are also entire businesses whose most urgent performance problem is a database query hiding inside a pleasant-looking property."},
       {"kind":"p","text":"The interesting achievement of these three languages isn't that they made computers do less work. It's that they made programmers able to describe more work with less ceremony."},
-      {"kind":"p","text":"Every so often, it's worth checking exactly how much work you just described."},
+      {"kind":"p","text":"Every so often, it's worth checking exactly how much work has just been described."},
     ],
   },
 ];;

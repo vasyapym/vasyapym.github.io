@@ -10,8 +10,8 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "Ask the operating system",
     blocks: [
-      {"kind":"p","text":"Suppose you're writing a program and want to know what files exist on the computer. You don't examine the electrical state of the storage device. You ask the operating system to open a directory and tell you what's in it."},
-      {"kind":"p","text":"The same goes for finding your process ID, opening a network connection or requesting more memory. Somewhere beneath your programming language's friendly functions are requests to the operating system's kernel, the part responsible for managing the machine's resources."},
+      {"kind":"p","text":"Suppose a program needs to know what files exist on the computer. It doesn't examine the electrical state of the storage device. It asks the operating system to open a directory and tell it what's in it."},
+      {"kind":"p","text":"The same goes for finding a process ID, opening a network connection or requesting more memory. Somewhere beneath a programming language's friendly functions are requests to the operating system's kernel, the part responsible for managing the machine's resources."},
       {"kind":"p","text":"This puts the kernel in an interesting position. If nearly everything a process knows about its surroundings comes through the kernel, the kernel can give different processes different surroundings."},
       {"kind":"p","text":"Linux has a family of mechanisms called **namespaces** for doing precisely this."},
       {"kind":"p","text":"A mount namespace gives processes their own view of where filesystems are attached. A network namespace can give them their own network interfaces, routing tables and port numbers. A PID namespace gives them their own view of process identifiers."},
@@ -25,7 +25,7 @@ export const sections: readonly LessonSection[] = [
     blocks: [
       {"kind":"p","text":"Give a process an immaculate private view of the world and it can still spend the afternoon consuming all the available CPU time."},
       {"kind":"p","text":"Isolation of *names* is different from control of *resources*."},
-      {"kind":"p","text":"Linux control groups, usually called **cgroups**, let the kernel account for and control resources used by groups of processes. Depending on the controller and configuration, you can limit memory consumption, restrict CPU time, assign relative shares of CPU capacity or limit the number of tasks a group can create."},
+      {"kind":"p","text":"Linux control groups, usually called **cgroups**, let the kernel account for and control resources used by groups of processes. Depending on the controller and configuration, the kernel can limit memory consumption, restrict CPU time, assign relative shares of CPU capacity or limit the number of tasks a group can create."},
       {"kind":"p","text":"Suppose a photo-processing service receives an unusually large photograph. A memory limit can help prevent its enthusiasm from taking down neighbouring services. It may also result in a process being killed when the group runs out of available memory."},
       {"kind":"p","text":"The service hasn't acquired additional memory by being put in a container. It has acquired a more local way to have a bad day."},
       {"kind":"p","text":"This distinction matters when reading a deployment configuration. A container with no meaningful resource limits doesn't automatically get a fair or safe slice of the computer. Nor does setting a memory limit guarantee that the application will gracefully handle reaching it."},
@@ -35,13 +35,13 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "Where did the little filesystem come from?",
     blocks: [
-      {"kind":"p","text":"Imagine a Python application that needs a particular interpreter, some libraries and a directory of templates. You could send a colleague an installation guide. Or you could give them a description of a filesystem in which those things are already installed."},
+      {"kind":"p","text":"Imagine a Python application that needs a particular interpreter, some libraries and a directory of templates. Sending a colleague an installation guide is one option. Another is a description of a filesystem in which those things are already installed."},
       {"kind":"p","text":"That's much of the appeal of a **container image**."},
       {"kind":"p","text":"An image commonly consists of filesystem changes stored in layers, together with configuration describing things such as environment variables and the command to start. A layer can add files, replace them or record that files from lower layers should disappear."},
       {"kind":"p","text":"A container engine can assemble those layers into a filesystem view and typically provide a writable layer for a running container. Two containers created from the same image can therefore start with identical files and subsequently disagree about the contents of `/tmp`."},
       {"kind":"p","text":"Delete and recreate the container, and changes confined to its writable layer are normally gone. This is why databases need a deliberate storage arrangement, such as a volume, rather than a vague hope that the container will live a long life."},
       {"kind":"p","text":"An image containing Ubuntu files doesn't necessarily contain a running Ubuntu kernel. A Linux container ordinarily uses the kernel of the Linux system hosting it. Its files might supply different versions of the programs and libraries that talk to that kernel."},
-      {"kind":"p","text":"The distinction is subtle until you need a kernel feature your host doesn't have. Installing a nicer assortment of files won't conjure it into existence."},
+      {"kind":"p","text":"The distinction is subtle until a kernel feature is needed that the host doesn't have. Installing a nicer assortment of files won't conjure it into existence."},
     ],
   },
   {
@@ -64,7 +64,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"None of these is a substitute for checking the actual configuration. For a deployment in December 2026, verify the defaults in the installed Docker or Podman documentation and the host's security policy; the architectural distinctions here use a June 2024 baseline."},
       {"kind":"p","text":"There's one final wrinkle for laptop users. Running Linux containers on macOS or Windows commonly involves a Linux virtual machine behind the scenes. The containers share *its* kernel. The presence of a VM underneath doesn't turn each container into a VM."},
       {"kind":"p","text":"A useful way to review any container is to ask four separate questions. What does the process see? What can it consume? What is it permitted to do? And which parts of its world will survive its replacement?"},
-      {"kind":"p","text":"The little box in the architecture diagram answers none of them. Fortunately, now you know where to look."},
+      {"kind":"p","text":"The little box in the architecture diagram answers none of them. Fortunately, it is now clear where to look."},
     ],
   },
 ];;

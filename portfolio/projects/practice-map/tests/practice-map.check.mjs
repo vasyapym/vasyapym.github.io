@@ -1438,11 +1438,11 @@ try {
   await wait(400);
   // the flagship card is picked by its title, not by position.
   const goCardTitles = await page.$$eval(".pg-card h3", (els) => els.map((el) => el.textContent.trim()));
-  check(goCardTitles.some((t) => t === "Go с нуля до глубокого понимания"), `flagship card sits in the fable-5.1-low tier (${goCardTitles.join(" | ").slice(0, 120)})`);
+  check(goCardTitles.some((t) => t === "Go (Golang): глубокое понимание"), `flagship card sits in the fable-5.1-low tier (${goCardTitles.join(" | ").slice(0, 120)})`);
   const goCardHandles = await page.$$(".pg-card");
   const goCardIndex = await page.evaluate(() => {
     const cards = Array.from(document.querySelectorAll(".pg-card"));
-    return cards.findIndex((c) => c.querySelector("h3")?.textContent.trim() === "Go с нуля до глубокого понимания");
+    return cards.findIndex((c) => c.querySelector("h3")?.textContent.trim() === "Go (Golang): глубокое понимание");
   });
   await (await goCardHandles[goCardIndex].$(".pg-pill")).click();
   check(await appears(".practice-reader"), "Go deep reader opens");

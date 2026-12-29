@@ -4,13 +4,13 @@ export const sections: readonly LessonSection[] = [
   {
     heading: null,
     blocks: [
-      {"kind":"p","text":"*An essay-length introduction for newcomers, and a map for the devoted.*"},
+      {"kind":"p","text":"*An essay-length introduction to the work, and a map for the devoted.*"},
     ],
   },
   {
     heading: "How to Read This",
     blocks: [
-      {"kind":"p","text":"This guide works in layers. Each section opens with the essentials, then goes deeper. If you're new, read the bolded ideas and the listening guide at the end. If you already know which J Dilla drum pattern lives under \"Didn't Cha Know,\" the later paragraphs in each section are for you."},
+      {"kind":"p","text":"This guide works in layers. Each section opens with the essentials, then goes deeper. A first pass can read the bolded ideas and the listening guide at the end. A reader who already knows which J Dilla drum pattern lives under \"Didn't Cha Know\" will find the later paragraphs in each section more rewarding."},
     ],
   },
   {
@@ -19,7 +19,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"**Erykah Badu (born Erica Abi Wright, February 26, 1971, Dallas, Texas) is a singer, songwriter, producer, and conceptual artist. She helped define the late-1990s movement the industry called \"neo-soul,\" then spent the rest of her career slipping out of that label.**"},
       {"kind":"p","text":"Her 1997 debut, *Baduizm*, won two Grammys and made her an instant icon: the headwrap, the ankh, the burning incense, the voice that sounded like Billie Holiday had studied hip-hop cadence. Journalists called her a revivalist. She was actually doing something stranger. She fused jazz phrasing, hip-hop production, Black nationalist and metaphysical thought, and a sly, deadpan humor into a persona that was part priestess, part trickster, and part stand-up philosopher."},
       {"kind":"p","text":"She has four Grammys. Her album catalog is small, but her cultural footprint is enormous. She has worked as a birth doula and an end-of-life doula, run a community arts nonprofit in South Dallas, DJed under the alias \"Lo Down Loretta Brown,\" acted in films like *The Cider House Rules*, and stripped naked in Dealey Plaza for a music video."},
-      {"kind":"p","text":"The key to understanding her is this: **Badu treats identity as a work of art, something you author, revise, and perform on purpose.** Nearly everything else follows from that."},
+      {"kind":"p","text":"The key to understanding her is this: **Badu treats identity as a work of art, something to author, revise, and perform on purpose.** Nearly everything else follows from that."},
     ],
   },
   {
@@ -50,7 +50,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"***Baduizm* (1997): The Oracle Arrives**"},
       {"kind":"p","text":"**Essential tracks:** \"On & On,\" \"Next Lifetime,\" \"Appletree,\" \"Otherside of the Game,\" \"Sometimes\""},
       {"kind":"p","text":"*Baduizm* sounds unhurried and smoky: upright bass, dusty drums, Rhodes piano, and a voice that sits *behind* the beat like a jazz singer's. People compared her to Billie Holiday immediately, and the comparison is fair on timbre (that nasal, reedy, slightly pinched tone) and phrasing (lagging, conversational, weary-wise). But the album's structure is hip-hop. Grooves loop rather than develop, and the drums are programmed and sampled with a producer's ear."},
-      {"kind":"p","text":"**\"On & On\"** is the thesis. Its lyrics are dense with the vocabulary of the **Five Percent Nation (Nation of Gods and Earths)**, a Harlem-born offshoot of the Nation of Islam whose teachings deeply shaped East Coast hip-hop (Rakim, Wu-Tang Clan, Brand Nubian). You hear the \"cipher,\" references to knowledge and mathematics, and the line \"If we were made in His image, then call us by our names,\" which ties back to the renaming."},
+      {"kind":"p","text":"**\"On & On\"** is the thesis. Its lyrics are dense with the vocabulary of the **Five Percent Nation (Nation of Gods and Earths)**, a Harlem-born offshoot of the Nation of Islam whose teachings deeply shaped East Coast hip-hop (Rakim, Wu-Tang Clan, Brand Nubian). The \"cipher\" is audible, along with references to knowledge and mathematics, and the line \"If we were made in His image, then call us by our names,\" which ties back to the renaming."},
       {"kind":"p","text":"The Five Percent idea at the root is that Black people are divine, that God is not a mystery god in the sky but the self in knowledge of itself. Badu adopted that language as a woman, singing about her own sovereign consciousness. That was significant, because the Five Percent framework traditionally casts men as \"Gods\" and women as \"Earths.\""},
       {"kind":"p","text":"**\"Otherside of the Game\"**, made with members of The Roots, is a small masterpiece of moral ambiguity. The narrator is pregnant and in love with a man who hustles. She doesn't condemn him and doesn't romanticize him. She just sits inside the contradiction. That refusal to moralize is very Badu."},
       {"kind":"p","text":"*Baduizm* won **Best R&B Album**, and \"On & On\" won **Best Female R&B Vocal Performance**."},
@@ -109,7 +109,7 @@ export const sections: readonly LessonSection[] = [
     heading: "V. The Sound: What Musicians Hear",
     blocks: [
       {"kind":"p","text":"**The Voice**"},
-      {"kind":"p","text":"**Beginner version:** Badu's voice is thin-ish, reedy, and nasal. She doesn't belt like Whitney Houston or Aretha Franklin. Her power comes from *phrasing*, meaning where she puts the words, rather than volume."},
+      {"kind":"p","text":"**Short version:** Badu's voice is thin-ish, reedy, and nasal. She doesn't belt like Whitney Houston or Aretha Franklin. Her power comes from *phrasing*, meaning where she puts the words, rather than volume."},
       {"kind":"p","text":"**Deeper:**"},
       {"kind":"list","items":["**Timbre:** a bright, slightly pinched upper-register tone, with a jazz singer's control over breath and attack. The Billie Holiday comparison is about *character* more than imitation: an intimate voice with deliberate \"flaws\" that make it human.","**Behind-the-beat phrasing:** she routinely places syllables slightly late, which creates a relaxed, conversational, almost lazy feel that is actually highly controlled. This is a jazz trait, and it pairs perfectly with the Soulquarian rhythmic aesthetic.","**Rhythmic speech-song:** her hip-hop background shows in how she treats lyrics as rhythm, sometimes approaching rap cadence, often halfway between singing and talking.","**Minimal melisma:** unlike the gospel-rooted R&B runs dominant in the 1990s, Badu uses ornamentation sparingly. The restraint was part of her distinctiveness.","**Scat and vocables:** the \"Badu\" in her name is literally a scat syllable, and she improvises nonverbal vocal lines as texture."]},
       {"kind":"p","text":"**Dilla Time and the Soulquarian Feel**"},
@@ -127,14 +127,14 @@ export const sections: readonly LessonSection[] = [
     heading: "VI. The Big Ideas",
     blocks: [
       {"kind":"p","text":"**1. Self-Authorship and Sovereign Identity**"},
-      {"kind":"p","text":"From the renaming onward, Badu insists that the self is something you *create*. She has taken on multiple names and personas (Erykah Badu, Lo Down Loretta Brown, Sarah Bellum), each a facet of self-construction. This connects to the Five Percent teaching of self-knowledge as divinity, and to broader Black traditions of self-fashioning under conditions that tried to deny Black personhood."},
+      {"kind":"p","text":"From the renaming onward, Badu insists that the self is something to *create*. She has taken on multiple names and personas (Erykah Badu, Lo Down Loretta Brown, Sarah Bellum), each a facet of self-construction. This connects to the Five Percent teaching of self-knowledge as divinity, and to broader Black traditions of self-fashioning under conditions that tried to deny Black personhood."},
       {"kind":"p","text":"**2. Metaphysics: Five Percent, Kemet, Numerology, and the Cosmos**"},
       {"kind":"p","text":"Badu's spiritual vocabulary is **syncretic**, a blend of traditions rather than loyalty to one:"},
       {"kind":"list","items":["**Five Percent / Supreme Mathematics** language, especially early on","**Kemetic (ancient Egyptian) symbolism**: the ankh (life) and the *ka*","**Numerology and astrology**: she speaks fluently in these idioms","**Afrofuturism**: the cosmic imagery of *New Amerykah* connects her to Sun Ra, George Clinton's Parliament-Funkadelic mothership mythology, and Octavia Butler"]},
       {"kind":"callout","variant":"key","title":"Scholarly framing:","text":"Afrofuturism, a term coined by Mark Dery in 1993 and developed by thinkers like Kodwo Eshun and Alondra Nelson, describes Black artists' use of science fiction, technology, and cosmic myth to imagine Black futures and reinterpret Black pasts. Badu's work, especially the *New Amerykah* era, sits squarely in this tradition. She pairs an imagined ancient African past (Kemet) with a cosmic future to escape the confines of an American present that has been hostile to Black life."},
       {"kind":"p","text":"**3. Healing: The Doula as Artistic Model**"},
       {"kind":"p","text":"Badu is a trained **birth doula** and has also practiced as a **death doula**, supporting people through the end of life. This is not a side hobby. It is arguably the master metaphor for her art."},
-      {"kind":"p","text":"A doula doesn't deliver the baby or cure the disease. A doula *accompanies* and *holds space* through a threshold. Badu's music often works this way. \"Bag Lady\" doesn't fix your trauma, it sits with you and encourages release. \"Telephone\" doesn't resurrect Dilla, it accompanies his passage. \"The Healer\" frames hip-hop as communal medicine."},
+      {"kind":"p","text":"A doula doesn't deliver the baby or cure the disease. A doula *accompanies* and *holds space* through a threshold. Badu's music often works this way. \"Bag Lady\" doesn't fix trauma, it sits alongside it and encourages release. \"Telephone\" doesn't resurrect Dilla, it accompanies his passage. \"The Healer\" frames hip-hop as communal medicine."},
       {"kind":"p","text":"**She conceives of the artist as someone who presides at thresholds: birth, death, heartbreak, awakening.**"},
       {"kind":"p","text":"**4. Love as Recovery**"},
       {"kind":"p","text":"Across *Mama's Gun* and *Part Two*, romantic love appears as something close to addiction: compulsive, cyclical, and in need of recovery (\"recovering undercover over-lover\"). This is more psychologically sophisticated than standard R&B love songs. She treats relationships as patterns to understand and outgrow, not just fates to celebrate or mourn."},
@@ -150,7 +150,7 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "VII. On \"Neo-Soul\": The Label and the Escape",
     blocks: [
-      {"kind":"p","text":"**Beginner version:** \"Neo-soul\" describes a late-1990s wave of R&B artists (D'Angelo, Erykah Badu, Lauryn Hill, Maxwell, Jill Scott, Musiq Soulchild, India.Arie) who drew on 1970s soul, jazz, and hip-hop, in contrast to the slicker, more pop-driven R&B of the time."},
+      {"kind":"p","text":"**Short version:** \"Neo-soul\" describes a late-1990s wave of R&B artists (D'Angelo, Erykah Badu, Lauryn Hill, Maxwell, Jill Scott, Musiq Soulchild, India.Arie) who drew on 1970s soul, jazz, and hip-hop, in contrast to the slicker, more pop-driven R&B of the time."},
       {"kind":"p","text":"**Deeper:** The term was coined as a marketing category, largely credited to Kedar Massenburg, Badu's own label boss. It helped sell records by giving critics and retailers a frame. But it also:"},
       {"kind":"list","items":["**flattened** very different artists into one aesthetic of headwraps, incense, and \"real instruments\"","**implied authenticity politics**, positioning this music as more \"real\" or \"conscious\" than mainstream R&B, a hierarchy that could be condescending to other Black popular music","**suggested revivalism**, when artists like Badu were forward-looking"]},
       {"kind":"p","text":"Badu has expressed discomfort with the label over the years, and her career trajectory is essentially an escape from it. *New Amerykah* sounds nothing like the neo-soul template. Scholars like Mark Anthony Neal (*Songs in the Key of Black Life*) and Emily Lordi (*The Meaning of Soul*) have written thoughtfully about how \"soul\" operates as both aesthetic and ideology, a useful frame for thinking about what the neo-soul label did and didn't capture."},
@@ -180,7 +180,7 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "XI. Listening Guide",
     blocks: [
-      {"kind":"p","text":"**For Beginners: Ten Songs, in Order**"},
+      {"kind":"p","text":"**Ten Songs, in Order**"},
       {"kind":"list","ordered":true,"items":["**\"On & On\"** (1997): the thesis statement","**\"Next Lifetime\"** (1997): the dreamy, romantic side","**\"Tyrone\"** (1997, *Live*): the humor","**\"You Got Me\"** (The Roots feat. Erykah Badu, 1999): the hip-hop crossover","**\"Bag Lady\"** (2000): the healer","**\"Didn't Cha Know\"** (2000): the Dilla groove","**\"Love of My Life (An Ode to Hip-Hop)\"** (with Common, 2002): the love letter","**\"Honey\"** (2008): the joy, and watch the video","**\"Window Seat\"** (2010): the provocateur, and watch the video","**\"Hello\"** (with André 3000, 2015): the full-circle moment"]},
       {"kind":"p","text":"**Then: Albums in This Order**"},
       {"kind":"p","text":"*Baduizm* → *Mama's Gun* → *New Amerykah Part One* → *New Amerykah Part Two* → *Live* → *But You Caint Use My Phone* → *Worldwide Underground*"},
@@ -203,7 +203,7 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "Coda: The Unifying Idea",
     blocks: [
-      {"kind":"p","text":"If you remember one thing, make it this: **Erykah Badu turns the self into a ceremony.** She names herself and renames herself. She dresses as meaning. She treats love as recovery, music as medicine, the phone as a line to the dead, and her own naked body as an argument. She moves between ancient Kemet and outer space, between the pulpit and the punchline, always slightly behind the beat, where the groove feels most human."},
+      {"kind":"p","text":"If one thing is worth remembering, it is this: **Erykah Badu turns the self into a ceremony.** She names herself and renames herself. She dresses as meaning. She treats love as recovery, music as medicine, the phone as a line to the dead, and her own naked body as an argument. She moves between ancient Kemet and outer space, between the pulpit and the punchline, always slightly behind the beat, where the groove feels most human."},
       {"kind":"p","text":"She is an analog priestess who never stopped being a trickster. The best way to understand her is the way she understands everything else: don't just listen, stay woke."},
     ],
   },

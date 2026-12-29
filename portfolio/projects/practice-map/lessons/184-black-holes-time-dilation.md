@@ -34,20 +34,20 @@ In Schwarzschild's coordinates, the term multiplying dr² blows up at r = rₛ, 
 Georges Lemaître showed in 1933 that the trouble lies in the coordinates. Eddington's and Finkelstein's coordinates, and later Kruskal's and Szekeres's, cover the crossing smoothly. The t behind √(1 − rₛ/r) is a bookkeeping time. It matches the far clock at infinity and no clock anywhere else. “Time stops at the horizon” means that one particular bookkeeping scheme runs out of pages.
 
 Seconds that do not add
-Leave the diver for a moment and take a simpler pair: a probe hovering at 1.01 rₛ and the ship far above it. Each keeps a log. Suppose the probe reports “3 seconds since the last signal” and the ship writes “3 seconds” in the next column.
+Setting the diver aside for a moment gives a simpler pair: a probe hovering at 1.01 rₛ and the ship far above it. Each keeps a log. Suppose the probe reports “3 seconds since the last signal” and the ship writes “3 seconds” in the next column.
 
 The two numbers look the same. Adding them gives 6, a number that describes nothing. Three probe seconds correspond to about 30 far seconds. Combining them takes the conversion factor, and the conversion factor depends on where the probe is.
 
 This is the exact sense in which neither clock is right and neither is wrong. Each one reports its own proper time faithfully. What a bare “3” leaves out is whose seconds they are. A physicist keeps that information in her head, or in a subscript. A program can keep it in its types.
 
-In TypeScript, a branded type is an ordinary number with an invisible label attached. A ProbeSeconds and a FarSeconds are both plain numbers at runtime, but the compiler objects if you pass one for the other or add them together. The only way from one to the other is a function that takes the radius and applies the square root.
+In TypeScript, a branded type is an ordinary number with an invisible label attached. A ProbeSeconds and a FarSeconds are both plain numbers at runtime, but the compiler objects if one is passed for the other or the two are added together. The only way from one to the other is a function that takes the radius and applies the square root.
 
 The brand alone is not quite enough, and the reason is physical. A ProbeSeconds recorded at 2 rₛ and one recorded at 1.01 rₛ are not the same kind of second either. The label says which clock. Only the radius says the rate. A conversion that forgets r is the type-level version of “time slows down near a black hole”: true, but missing the part that says by how much.
 
-Below, a probe holds station above a black hole, and you decide how far down it goes. Two clocks run beside each other, one aboard the probe and one far away, with the ratio between them. Bring the probe down gradually and watch the probe clock slow against the far one. Look for where the ratio changes fastest. Then push toward r = rₛ and watch the far clock work to keep up.
+Below, a probe holds station above a black hole, and its depth can be chosen. Two clocks run beside each other, one aboard the probe and one far away, with the ratio between them. Bringing the probe down gradually slows the probe clock against the far one; the ratio changes fastest at a particular point. Pushing toward r = rₛ makes the far clock work to keep up.
 
 What the diver does instead
-Wherever you stopped the probe, it was holding itself up. The diver is not. She falls freely, and compared with the far clock, a falling clock near a black hole runs slower than a hovering one at the same height, because she is also moving fast past every hovering observer she passes.
+Wherever the probe stops, it is holding itself up. The diver is not. She falls freely, and compared with the far clock, a falling clock near a black hole runs slower than a hovering one at the same height, because she is also moving fast past every hovering observer she passes.
 
 Even so, nothing special happens to her at rₛ. There is no wall and no flash. Her watch passes the horizon at some definite reading and keeps going.
 

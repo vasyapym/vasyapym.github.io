@@ -4,7 +4,7 @@ export const sections: readonly LessonSection[] = [
   {
     heading: null,
     blocks: [
-      {"kind":"p","text":"*A first-principles lesson: beginner-accessible, technically serious.*"},
+      {"kind":"p","text":"*A first-principles lesson: technically serious.*"},
       {"kind":"p","text":"Recursive self-improving AI is the idea that an AI system can help produce a better version of itself, and that the improved version can become more effective at producing the next improvement."},
       {"kind":"p","text":"The central idea is simple. The consequences are not."},
       {"kind":"p","text":"The difficult question is whether this process produces sustained, accelerating progress—or merely a sequence of expensive, uneven engineering upgrades. Understanding that distinction requires separating several concepts that are often bundled together: learning, self-modification, automated research, autonomy, and an “intelligence explosion.”"},
@@ -62,7 +62,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"A useful analogy is compound interest. Repeated percentage gains can accumulate dramatically. But an AI improvement process is not a savings account with a guaranteed interest rate. The percentage gain may shrink, the cost of each round may rise, and some rounds may fail."},
       {"kind":"p","text":"Two quantities are especially important: the useful improvement produced by each cycle, and the time and resources required to complete that cycle."},
       {"kind":"p","text":"If better systems discover larger improvements and complete their research cycles faster, acceleration becomes more plausible. If research becomes harder as capabilities rise, or experiments become increasingly expensive, progress can slow despite the feedback."},
-      {"kind":"p","text":"In control-theory language, identifying a feedback loop does not determine its gain, delays, or stability. The loop’s structure alone does not tell you how the system will behave."},
+      {"kind":"p","text":"In control-theory language, identifying a feedback loop does not determine its gain, delays, or stability. The loop’s structure alone does not determine how the system will behave."},
       {"kind":"p","text":"There is another complication: capability is not a single number. A successor may write better code while becoming less reliable at recognizing uncertainty. It may perform better when given enormous computational budgets but offer no improvement at a fixed cost."},
       {"kind":"p","text":"“More intelligent” can conceal several different changes, some beneficial and some not."},
       {"kind":"p","text":"**Recursive self-improvement describes a mechanism. An intelligence explosion is one possible hypothesized outcome. They are not synonyms.**"},
@@ -90,7 +90,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"A scientifically useful comparison must separate these explanations."},
       {"kind":"p","text":"Researchers need to control relevant budgets, test unfamiliar cases, check whether gains transfer beyond the optimized task, and look for regressions. They also need to distinguish the AI’s contribution from additional human assistance or infrastructure changes."},
       {"kind":"p","text":"One useful technique is an *ablation*: remove the supposedly important improvement mechanism and see whether the claimed benefit survives. If it does, the original causal explanation may be wrong."},
-      {"kind":"p","text":"This leads to **Goodhart’s law**: when a measurement becomes an optimization target, it can become a less reliable indicator of what you actually wanted."},
+      {"kind":"p","text":"This leads to **Goodhart’s law**: when a measurement becomes an optimization target, it can become a less reliable indicator of what is actually wanted."},
       {"kind":"p","text":"If the target is “pass more tests,” a system might learn to exploit weaknesses in the tests. If the target is “produce more research discoveries,” it might generate more plausible-looking claims rather than more reproducible findings."},
       {"kind":"p","text":"None of this requires conscious deception. Selection pressure can favor behavior that satisfies the measured objective while missing the intended one."},
       {"kind":"p","text":"Some domains offer useful verification advantages. A proof checker can verify certain formal proofs without having to invent them. Software tests can reject many incorrect programs. But passing tests is not a general proof of correctness, and there is no universal inexpensive test for “this successor is better and safe in every relevant situation.”"},

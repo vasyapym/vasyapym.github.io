@@ -10,7 +10,7 @@ export const sections: readonly LessonSection[] = [
     ],
   },
   {
-    heading: "The beginner’s map: what is going on?",
+    heading: "The map: what is going on?",
     blocks: [
       {"kind":"p","text":"Ryland Grace is a former scientist turned schoolteacher. He wakes aboard the *Hail Mary* with two dead crewmates, little memory, and a destination far beyond our solar system. On Earth, scientists have discovered **Astrophage**—a fictional microorganism that absorbs stellar energy. As its population grows, the Sun supplies less light to Earth. That means not merely colder winters, but endangered agriculture and ecosystems."},
       {"kind":"p","text":"Grace’s destination is **Tau Ceti**, a real star roughly **12 light-years** away. Other affected stars appear to be dimming, but Tau Ceti seems to be an exception. Why?"},
@@ -81,4 +81,4 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"**Bottom line:** *Project Hail Mary* is not chiefly about one genius defeating a space microbe. It is about how observation becomes knowledge, how knowledge becomes cooperation, and how a reluctant participant can finally choose to be a friend."},
     ],
   },
-];
+];;

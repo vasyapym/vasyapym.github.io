@@ -1,9 +1,9 @@
-<!-- lesson-meta: {"practicePrompt":"Pick one chapter number of the guide (scale, expansion, content, structure forming, stars, black holes, messengers, fate) and build your own one-page version of it: one mechanism, one observation, one open question, all in your own words.","checkPrompt":"Be able, without notes, to say what expansion does and does not affect; what the universe is made of by epoch; how structure forms from small anisotropies; what a messenger (light, gravitational waves, neutrinos) adds that the others can not; and what the fate question really depends on."} -->
-<!-- lesson-theory: {"problem":"Cosmology is encountered as a pile of wonders, and every wonder sounds equally unexplained; without a map you can not tell which facts depend on which.","model":"The guide walks a ladder: scale first, expansion second, theory third, then content and history, and only after them the structures and the frontier questions that tie the previous rungs together.","mechanics":"Scale is a trained instinct: powers of ten decide what a diagram actually claims. Expansion relates distances and time directly, so every deep object is a clock. Content changed by epoch: radiation, matter, dark energy lead in series. Small anisotropies seed today's galaxies, which is why the CMB matters. Fate follows total content, mostly from the dark energy equation.","pitfalls":["Picturing the Big Bang as an explosion inside pre-existing space.","Treating the CMB as a picture of stars rather than of the early plasma.","Assuming dark energy's pressure is a beauty number rather than a measured one.","Skipping scale practice and misreading every zoom picture.","Reading the fate question as philosophical rather than as a measurement task."],"whenNot":"This is an orientation guide, not a technical derivation course; it never claims closed answers on open research questions."} -->
+<!-- lesson-meta: {"practicePrompt":"Pick one chapter number of the guide (scale, expansion, content, structure forming, stars, black holes, messengers, fate) and build a one-page version of it: one mechanism, one observation, one open question, all in original wording.","checkPrompt":"Be able, without notes, to say what expansion does and does not affect; what the universe is made of by epoch; how structure forms from small anisotropies; what a messenger (light, gravitational waves, neutrinos) adds that the others can not; and what the fate question really depends on."} -->
+<!-- lesson-theory: {"problem":"Cosmology is encountered as a pile of wonders, and every wonder sounds equally unexplained; without a map it is impossible to tell which facts depend on which.","model":"The guide walks a ladder: scale first, expansion second, theory third, then content and history, and only after them the structures and the frontier questions that tie the previous rungs together.","mechanics":"Scale is a trained instinct: powers of ten decide what a diagram actually claims. Expansion relates distances and time directly, so every deep object is a clock. Content changed by epoch: radiation, matter, dark energy lead in series. Small anisotropies seed today's galaxies, which is why the CMB matters. Fate follows total content, mostly from the dark energy equation.","pitfalls":["Picturing the Big Bang as an explosion inside pre-existing space.","Treating the CMB as a picture of stars rather than of the early plasma.","Assuming dark energy's pressure is a beauty number rather than a measured one.","Skipping scale practice and misreading every zoom picture.","Reading the fate question as philosophical rather than as a measurement task."],"whenNot":"This is an orientation guide, not a technical derivation course; it never claims closed answers on open research questions."} -->
 
 # The Universe: A Field Guide from First Principles to the Frontier
 
-*How to read this:* Each section starts with the intuitive picture and then goes deeper. Paragraphs marked **Going deeper** carry the technical content: equations, numbers, and open problems. Beginners can skip them without losing the thread. Specialists can skim the openings. Key vocabulary is in bold where it is first defined.
+*How to read this:* Each section starts with the intuitive picture and then goes deeper. Paragraphs marked **Going deeper** carry the technical content: equations, numbers, and open problems. Those paragraphs can be skipped without losing the thread, while readers already familiar with the material can skim the openings. Key vocabulary is in bold where it is first defined.
 
 ---
 
@@ -13,7 +13,7 @@ The first obstacle to understanding the universe is its size, which exceeds intu
 
 The **astronomical unit (AU)** is the average Earth–Sun distance, about 150 million kilometres. A **light-year** is the distance light travels in a year, about 9.46 trillion kilometres. It is a distance, not a time. Professionals mostly use the **parsec (pc)**, about 3.26 light-years. It is defined as the distance at which one AU subtends one arcsecond of angle. Its multiples, the kiloparsec (kpc) and megaparsec (Mpc), are the working units of galactic and extragalactic astronomy.
 
-Because light travels at a finite speed, **looking far away is looking back in time**. You see the Sun as it was about 8 minutes ago, the nearest star system, Alpha Centauri, as it was about 4 years ago, and the Andromeda Galaxy as it was 2.5 million years ago. Telescopes are time machines. This is the central methodological fact of cosmology: we cannot watch the universe evolve, but we can see different epochs at different distances.
+Because light travels at a finite speed, **looking far away is looking back in time**. We see the Sun as it was about 8 minutes ago, the nearest star system, Alpha Centauri, as it was about 4 years ago, and the Andromeda Galaxy as it was 2.5 million years ago. Telescopes are time machines. This is the central methodological fact of cosmology: we cannot watch the universe evolve, but we can see different epochs at different distances.
 
 The universe has a hierarchical structure:
 
@@ -47,7 +47,7 @@ Redshift has three distinct physical origins:
 
 Cosmologists distinguish several distance concepts:
 
-- **Proper distance** is the distance you would measure with rulers "now".
+- **Proper distance** is the distance measured with rulers "now".
 - **Comoving distance** factors out expansion and stays fixed for objects moving with the cosmic flow.
 - **Luminosity distance** is inferred from apparent brightness.
 - **Angular diameter distance** is inferred from apparent size.
@@ -296,7 +296,7 @@ Astronomers call every element heavier than helium a "**metal**." **Metallicity*
 
 - **Type Ia supernovae** are thermonuclear explosions of white dwarfs in binary systems, triggered near the Chandrasekhar limit. Their fairly uniform (and calibratable) peak brightness makes them **standard candles**, the tool that revealed cosmic acceleration.
 
-**Stellar nucleosynthesis: "we are star stuff."** Stars forged the carbon in your cells, the oxygen you breathe, and the calcium in your bones. Nuclei heavier than iron are built by neutron capture:
+**Stellar nucleosynthesis: "we are star stuff."** Stars forged the carbon in our cells, the oxygen we breathe, and the calcium in our bones. Nuclei heavier than iron are built by neutron capture:
 
 - The **s-process** (slow neutron capture) occurs in aging giant stars.
 - The **r-process** (rapid neutron capture) occurs in extreme events. **Neutron star mergers**, whose explosions are called **kilonovae**, were confirmed as a major r-process site in 2017. Much of the universe's gold and platinum was likely made this way.

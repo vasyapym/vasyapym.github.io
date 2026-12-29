@@ -3,7 +3,7 @@
 
 # Regex and parsers: pattern matching’s two lives
 
-A colleague asks you to find every price in a document. A regular expression does the job before the coffee is ready. The following week, the document has comments, quoted strings, nested calculations and a small language for applying discounts. Your regular expression is now six lines long and has developed opinions about parentheses.
+A colleague asks to find every price in a document. A regular expression does the job before the coffee is ready. The following week, the document has comments, quoted strings, nested calculations and a small language for applying discounts. The regular expression is now six lines long and has developed opinions about parentheses.
 
 ## A machine with a very short memory
 
@@ -31,7 +31,7 @@ What developers call regex today is also a family of practical pattern languages
 
 The distinction matters because some of those languages can express things beyond classical regular languages.
 
-Consider a repeated word, as in “the the”. Some regex engines let you capture a sequence of characters and refer back to the exact captured text later in the pattern. This is a **backreference**.
+Consider a repeated word, as in “the the”. Some regex engines allow capturing a sequence of characters and referring back to the exact captured text later in the pattern. This is a **backreference**.
 
 Recognising whether two unrestricted strings are identical can require remembering an arbitrarily long first string. A finite list of states isn't enough for the general problem.
 
@@ -63,7 +63,7 @@ The lesson is not that parentheses are dangerous. It's that a matcher can spend 
 
 An automaton-style approach can instead track the relevant possibilities together, avoiding repeated exploration of identical states. Engines in the RE2 family deliberately limit their supported features to provide predictable matching behaviour, including linear time in input length for a fixed pattern.
 
-For software processing untrusted text, that trade can be very attractive. Simpler patterns, reasonable input limits and appropriate engine safeguards are also practical protections. Check the guarantees of the actual library you're deploying rather than assuming that all regex engines share them.
+For software processing untrusted text, that trade can be very attractive. Simpler patterns, reasonable input limits and appropriate engine safeguards are also practical protections. Check the guarantees of the library actually deployed rather than assuming that all regex engines share them.
 
 ## The parenthesis that needs a notebook
 
@@ -71,7 +71,7 @@ Now consider the little discount language:
 
 `price * (1 - (discount + bonus))`
 
-To check the parentheses, you can keep a counter. Add one for an opening parenthesis. Subtract one for a closing parenthesis. Reject the input if the count ever goes below zero or finishes anywhere but zero.
+To check the parentheses, a single counter suffices. Add one for an opening parenthesis. Subtract one for a closing parenthesis. Reject the input if the count ever goes below zero or finishes anywhere but zero.
 
 Simple enough. Yet if nesting is unrestricted, the counter may need to grow without bound. Our finite-state machine has just been asked to acquire a notebook.
 
@@ -81,7 +81,7 @@ A stack works nicely here. Push each opening bracket onto it. When a closing bra
 
 The stack remembers the unfinished business in the order we'll need it.
 
-Some practical regex engines support recursive patterns that can handle selected nested structures. And if a format has a small, fixed maximum depth, you can sometimes describe that limited version with ordinary regular expressions.
+Some practical regex engines support recursive patterns that can handle selected nested structures. And if a format has a small, fixed maximum depth, that limited version can sometimes be described with ordinary regular expressions.
 
 Neither observation makes a growing expression language pleasant to maintain as a single pattern.
 
@@ -103,4 +103,4 @@ Regex often remains useful at the entrance. A tokenizer might recognise numbers,
 
 The practical moment to reach for a grammar is often earlier than the moment a regex becomes mathematically impossible. It's when the next person maintaining the program would find it easier to understand the rules of the language than the tricks used to recognise it.
 
-Especially if that next person is you, returning from holiday.
+Especially when that next person has just returned from holiday.

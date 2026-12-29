@@ -3,13 +3,13 @@
 
 # Opening a URL: Eight Handshakes Before “Hello”
 
-You ask a website for a page containing the word *hello*. Before it can send you those five letters, your browser may have to consult several strangers, agree on how to conduct a conversation, and make someone prove their identity using a secret they must never reveal. And then there’s the surprisingly consequential question of what to do if a picture goes missing.
+A browser asks a website for a page containing the word *hello*. Before those five letters can be sent, the browser may have to consult several strangers, agree on how to conduct a conversation, and make someone prove their identity using a secret they must never reveal. And then there’s the surprisingly consequential question of what to do if a picture goes missing.
 
 ## An address with two different jobs
 
-Suppose you open `https://example.com/hello`. For our little experiment, imagine the site serves exactly what the address promises.
+Suppose a browser opens `https://example.com/hello`. For this little experiment, imagine the site serves exactly what the address promises.
 
-Your browser already knows quite a bit. `https` calls for a secure connection. `example.com` names the host. `/hello` tells that host what you want. In the absence of an explicit port number, HTTPS uses port 443 by default.
+The browser already knows quite a bit. `https` calls for a secure connection. `example.com` names the host. `/hello` tells that host what is wanted. In the absence of an explicit port number, HTTPS uses port 443 by default.
 
 What the browser doesn't have is an Internet Protocol (IP) address to send packets to.
 
@@ -17,13 +17,13 @@ Let's give it a particularly thorough first visit: no useful cached answers, no 
 
 ## The first four: finding someone who knows
 
-**One.** Your computer asks a DNS resolver for the address of `example.com`. DNS is the Domain Name System. A resolver is a rather wonderful service to which you can outsource the experience of being told to ask somebody else.
+**One.** The computer asks a DNS resolver for the address of `example.com`. DNS is the Domain Name System. A resolver is a rather wonderful service that takes over the experience of being told to ask somebody else.
 
 **Two.** Our resolver asks a root DNS server. The root knows where to find the servers responsible for `.com` and refers the resolver to them.
 
 **Three.** A `.com` server points the resolver toward the name servers responsible for `example.com`.
 
-**Four.** One of those servers supplies the address. It's called an *authoritative* server because it's a designated source of DNS answers for that part of the naming system. The resolver passes the answer back to your computer.
+**Four.** One of those servers supplies the address. It's called an *authoritative* server because it's a designated source of DNS answers for that part of the naming system. The resolver passes the answer back to the computer.
 
 In practice there may be several addresses, further names to look up, or hardly any work at all. DNS answers come with a lifetime for caching. A busy resolver is unlikely to need reminding where `.com` lives every time somebody opens a shop.
 
@@ -59,9 +59,9 @@ Now look back at the URL. The browser used `example.com` twice: first as a quest
 
 **Eight.** The browser verifies the server's final handshake check and sends its own *Finished* message. It can now send the HTTP request alongside it, protected with the newly established keys.
 
-The certificate itself doesn't encrypt your page. In this handshake, the two ends derive traffic keys from their key agreement. In fact, TLS 1.3 has already encrypted the server's certificate messages by the time they travel across the wire.
+The certificate itself doesn't encrypt the page. In this handshake, the two ends derive traffic keys from their key agreement. In fact, TLS 1.3 has already encrypted the server's certificate messages by the time they travel across the wire.
 
-All this establishes a secure connection to a party authenticated for that name. Whether you should buy its remarkably affordable piano is outside the certificate authority's remit.
+All this establishes a secure connection to a party authenticated for that name. Whether its remarkably affordable piano is worth buying is outside the certificate authority's remit.
 
 ## Now ask for hello
 
@@ -89,5 +89,5 @@ QUIC also incorporates the TLS 1.3 handshake into connection establishment. On a
 
 How does the browser know to try QUIC? The site can advertise HTTP/3 in a DNS record or in a response over an earlier connection. If UDP doesn't get through, the browser can fall back to a TCP-based alternative. For a particular visit, the protocol column in the browser's network tools is a better witness than the URL. All three can say `https`.
 
-And on your next visit, the browser may find a perfectly good connection still open. Eight encounters collapse into a request for five letters. A considerable achievement in networking is knowing when you have already been introduced.
+And on a next visit, the browser may find a perfectly good connection still open. Eight encounters collapse into a request for five letters. A considerable achievement in networking is knowing when the introduction has already been made.
 

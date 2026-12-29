@@ -1,4 +1,4 @@
-<!-- lesson-meta: {"id":"python-concurrency","title":"Concurrency in Python: Concepts and Vocabulary, from First Principles to the Frontier","summary":"A layered English guide to Python concurrency from first principles to the frontier: concurrency vs parallelism vs asynchrony, I/O-bound vs CPU-bound work, processes vs threads and preemptive vs cooperative scheduling; the hazards — race conditions, atomicity, critical sections, data race vs race condition, heisenbugs, and deadlock via the Coffman conditions (plus livelock, starvation, priority inversion); the GIL honestly explained — refcounting rationale, what it does and does not guarantee, GIL-releasing C extensions, the 5 ms switch interval, and the folklore of atomic built-in operations; the threading toolkit (Lock/RLock/Semaphore/Event/Condition with the wait-loop rule, Barrier, daemon threads, no thread.kill, excepthook), queue-based producer–consumer with backpressure and sentinels, executors and futures; multiprocessing by isolation — pickling costs, embarrassingly parallel workloads, start methods (fork's copy-on-write refcount trap and locked-lock deadlock, spawn, forkserver as the 3.14 Linux default); asyncio from the event loop and reactor/proactor patterns through coroutines (never awaited, weak task references), the cooperative contract (races impossible between awaits, never block the loop, function coloring), cancellation and structured concurrency with TaskGroup and ExceptionGroup, contextvars; theory — CSP vs the actor model, memory models and happens-before, lock-free/wait-free and the ABA trap, Amdahl/Gustafson/Little and the essential terms; the frontier — free-threaded Python (PEP 703: biased and deferred refcounting, immortal objects, mimalloc, per-object critical sections) and subinterpreters (PEP 684/734); and practice — choosing the tool per workload and seven principles of sound concurrent design.","concepts":[],"tier":1,"complexity":4,"practicePrompt":"Write a small Python module (3.12+) and exercise the vocabulary: (1) run 10 threads incrementing a shared counter and observe the lost update, then fix it with a Lock and with a queue-based pipeline; (2) demonstrate a deadlock from inconsistent lock ordering and break it with lock ordering or acquire timeouts; (3) time requests.get over 50 URLs sequentially vs ThreadPoolExecutor vs asyncio.gather with an async client, capping concurrency with asyncio.Semaphore; (4) run the same counter loop under a free-threaded 3.14 build if available. No Python was executed in this environment — run and verify it yourself.","checkPrompt":"Without a terminal: distinguish concurrency/parallelism/asynchrony and I/O-bound vs CPU-bound work; name the four Coffman conditions and which practical prevention breaks which; explain what the GIL does (refcounts, released around blocking calls, switch interval) and — the core test — why it does not make your code thread-safe, and which built-in operations happen to be atomic under it; the wait-inside-a-loop rule for Condition and why spurious wakeups force it; what backpressure means and why bounded queues matter; fork vs spawn vs forkserver — the refcount copy-on-write trap, the locked-lock-in-child deadlock, and why spawn needs the __main__ guard; what happens between two awaits in asyncio and what still needs asyncio.Lock; the never-block-the-loop rule and the bridges to threads/processes; how cancellation really works and what structured concurrency guarantees (TaskGroup, ExceptionGroup, except*); contextvars vs threading.local; CSP vs the actor model; happens-before and why free-threaded Python makes it your problem; CAS and the ABA problem; Amdahl's ceiling at 95% parallel code and Little's law; and how biased/deferred refcounting and immortal objects make free threading viable.","references":["Python docs: threading, concurrent.futures, multiprocessing, asyncio, contextvars — https://docs.python.org/3/","What's new in Python 3.11/3.13/3.14 — TaskGroup, free-threading, forkserver default — https://docs.python.org/3/whatsnew/","PEP 703 (free-threaded CPython), PEP 683 (immortal objects), PEP 684 (per-interpreter GIL), PEP 734 (multiple interpreters), PEP 492 (async/await), PEP 567 (contextvars)","Nathaniel J. Smith, Notes on structured concurrency, or: go statement considered harmful — https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/","Rob Pike, Concurrency is not parallelism (2012)","Mike Jones, What really happened on Mars? (Mars Pathfinder priority inversion)","Amdahl (1967), Gustafson (1988), Little (1961)","uvloop — https://github.com/MagicStack/uvloop","Bob Nystrom, What Color is Your Function? — https://journal.stuffwithstuff.com/2015/02/01/what-color-is-your-function/"]} -->
+<!-- lesson-meta: {"id":"python-concurrency","title":"Concurrency in Python: Concepts and Vocabulary, from First Principles to the Frontier","summary":"A layered English guide to Python concurrency from first principles to the frontier: concurrency vs parallelism vs asynchrony, I/O-bound vs CPU-bound work, processes vs threads and preemptive vs cooperative scheduling; the hazards — race conditions, atomicity, critical sections, data race vs race condition, heisenbugs, and deadlock via the Coffman conditions (plus livelock, starvation, priority inversion); the GIL honestly explained — refcounting rationale, what it does and does not guarantee, GIL-releasing C extensions, the 5 ms switch interval, and the folklore of atomic built-in operations; the threading toolkit (Lock/RLock/Semaphore/Event/Condition with the wait-loop rule, Barrier, daemon threads, no thread.kill, excepthook), queue-based producer–consumer with backpressure and sentinels, executors and futures; multiprocessing by isolation — pickling costs, embarrassingly parallel workloads, start methods (fork's copy-on-write refcount trap and locked-lock deadlock, spawn, forkserver as the 3.14 Linux default); asyncio from the event loop and reactor/proactor patterns through coroutines (never awaited, weak task references), the cooperative contract (races impossible between awaits, never block the loop, function coloring), cancellation and structured concurrency with TaskGroup and ExceptionGroup, contextvars; theory — CSP vs the actor model, memory models and happens-before, lock-free/wait-free and the ABA trap, Amdahl/Gustafson/Little and the essential terms; the frontier — free-threaded Python (PEP 703: biased and deferred refcounting, immortal objects, mimalloc, per-object critical sections) and subinterpreters (PEP 684/734); and practice — choosing the tool per workload and seven principles of sound concurrent design.","concepts":[],"tier":1,"complexity":4,"practicePrompt":"Write a small Python module (3.12+) and exercise the vocabulary: (1) run 10 threads incrementing a shared counter and observe the lost update, then fix it with a Lock and with a queue-based pipeline; (2) demonstrate a deadlock from inconsistent lock ordering and break it with lock ordering or acquire timeouts; (3) time requests.get over 50 URLs sequentially vs ThreadPoolExecutor vs asyncio.gather with an async client, capping concurrency with asyncio.Semaphore; (4) run the same counter loop under a free-threaded 3.14 build if available. No Python was executed in this environment — run and verify it independently.","checkPrompt":"Without a terminal: distinguish concurrency/parallelism/asynchrony and I/O-bound vs CPU-bound work; name the four Coffman conditions and which practical prevention breaks which; explain what the GIL does (refcounts, released around blocking calls, switch interval) and — the core test — why it does not make code thread-safe, and which built-in operations happen to be atomic under it; the wait-inside-a-loop rule for Condition and why spurious wakeups force it; what backpressure means and why bounded queues matter; fork vs spawn vs forkserver — the refcount copy-on-write trap, the locked-lock-in-child deadlock, and why spawn needs the __main__ guard; what happens between two awaits in asyncio and what still needs asyncio.Lock; the never-block-the-loop rule and the bridges to threads/processes; how cancellation really works and what structured concurrency guarantees (TaskGroup, ExceptionGroup, except*); contextvars vs threading.local; CSP vs the actor model; happens-before and why free-threaded Python makes it an application concern; CAS and the ABA problem; Amdahl's ceiling at 95% parallel code and Little's law; and how biased/deferred refcounting and immortal objects make free threading viable.","references":["Python docs: threading, concurrent.futures, multiprocessing, asyncio, contextvars — https://docs.python.org/3/","What's new in Python 3.11/3.13/3.14 — TaskGroup, free-threading, forkserver default — https://docs.python.org/3/whatsnew/","PEP 703 (free-threaded CPython), PEP 683 (immortal objects), PEP 684 (per-interpreter GIL), PEP 734 (multiple interpreters), PEP 492 (async/await), PEP 567 (contextvars)","Nathaniel J. Smith, Notes on structured concurrency, or: go statement considered harmful — https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/","Rob Pike, Concurrency is not parallelism (2012)","Mike Jones, What really happened on Mars? (Mars Pathfinder priority inversion)","Amdahl (1967), Gustafson (1988), Little (1961)","uvloop — https://github.com/MagicStack/uvloop","Bob Nystrom, the function-coloring essay — https://journal.stuffwithstuff.com/2015/02/01/what-color-is-your-function/"]} -->
 
 # Concurrency in Python: Concepts and Vocabulary, from First Principles to the Frontier
 
@@ -18,16 +18,16 @@ A closely related word is **asynchrony**, which describes the relationship betwe
 
 ### 2. Why bother: the two kinds of work
 
-Nearly every concurrency decision in Python begins with one question: what is your program waiting on?
+Nearly every concurrency decision in Python begins with one question: what is the program waiting on?
 
-- **I/O-bound work** spends most of its time waiting on something external: a network socket, a disk, a database, a user, a subprocess. The CPU sits idle during these waits. Concurrency lets you fill that idle time with other useful work. A web scraper fetching a thousand URLs sequentially spends 99% of its life waiting. Done concurrently, it can finish almost a thousand times faster, even on one core.
+- **I/O-bound work** spends most of its time waiting on something external: a network socket, a disk, a database, a user, a subprocess. The CPU sits idle during these waits. Concurrency fills that idle time with other useful work. A web scraper fetching a thousand URLs sequentially spends 99% of its life waiting. Done concurrently, it can finish almost a thousand times faster, even on one core.
 - **CPU-bound work** is limited by computation itself: parsing, compression, numerical simulation, image processing. Here, interleaving on one core buys nothing, and actually costs a little overhead. Only true parallelism, meaning multiple cores working simultaneously, makes it faster.
 
-Most real programs are a mixture. They also shift between regimes as they are optimized: once your I/O is concurrent, CPU time may become your new bottleneck.
+Most real programs are a mixture. They also shift between regimes as they are optimized: once I/O is concurrent, CPU time may become the new bottleneck.
 
 ### 3. Processes and threads
 
-The operating system gives you two fundamental units of execution.
+The operating system offers two fundamental units of execution.
 
 A **process** is an isolated instance of a running program. It has its own virtual address space, its own file descriptor table, its own memory. One process cannot directly read another's variables. Isolation is the defining feature: a crash in one process does not corrupt another. The cost is that creating processes is relatively expensive, and sharing data between them requires explicit **inter-process communication (IPC)**, such as pipes, sockets, shared memory segments, or files.
 
@@ -39,7 +39,7 @@ The OS **scheduler** decides which thread runs on which core at any moment. Most
 
 The alternative is **cooperative multitasking**, where a task runs until it voluntarily yields control. Cooperative systems are simpler to reason about, because switches happen only at known points. They are also fragile: one task that never yields starves everything else.
 
-Python's `asyncio` is a cooperative system layered on top of a preemptive OS. Holding that picture in your head explains most of its behavior.
+Python's `asyncio` is a cooperative system layered on top of a preemptive OS. Holding that picture in mind explains most of its behavior.
 
 ## Part II: The Hazards
 
@@ -62,7 +62,7 @@ Some literature separates two terms:
 - A **data race** is unsynchronized concurrent access to the same memory location, where at least one access is a write. It is a low-level, memory-model concept.
 - A **race condition** is the broader, semantic notion of timing-dependent incorrectness.
 
-You can have a race condition with no data race. For example, check-then-act logic that uses individually atomic operations can still interleave badly:
+A race condition can exist with no data race. For example, check-then-act logic that uses individually atomic operations can still interleave badly:
 
 ```python
 if key not in d:
@@ -71,7 +71,7 @@ if key not in d:
 
 Each line is safe on its own. The *pair* is not.
 
-Race conditions produce **heisenbugs**: bugs that vanish when you add print statements or attach a debugger, because observation changes the timing. They are nondeterministic, rare under test, and common under production load. This is why concurrency correctness must be designed in, not tested in.
+Race conditions produce **heisenbugs**: bugs that vanish when print statements are added or a debugger is attached, because observation changes the timing. They are nondeterministic, rare under test, and common under production load. This is why concurrency correctness must be designed in, not tested in.
 
 ### 6. Deadlock, livelock, starvation
 
@@ -109,7 +109,7 @@ The consequences:
 - **C extensions can release the GIL** during long computations that do not touch Python objects. NumPy, hashlib on large inputs, zlib, many image libraries, and much of the scientific stack do this. Threads running NumPy-heavy code *can* achieve real parallelism.
 - **The interpreter forces periodic handoffs.** A thread holding the GIL is asked to release it after a **switch interval**, 5 milliseconds by default (`sys.getswitchinterval()`), so other threads are not starved. This is why threads in Python still behave preemptively from the programmer's perspective.
 
-Here is the misconception that causes real bugs: **the GIL does not make your code thread-safe.** It protects the interpreter's internal consistency, not your program's invariants. A switch can happen between the load and store of `counter += 1`. The GIL guarantees that a dictionary's internal hash table never becomes corrupted. It guarantees nothing about your check-then-act logic.
+Here is the misconception that causes real bugs: **the GIL does not make code thread-safe.** It protects the interpreter's internal consistency, not a program's invariants. A switch can happen between the load and store of `counter += 1`. The GIL guarantees that a dictionary's internal hash table never becomes corrupted. It guarantees nothing about check-then-act logic.
 
 Certain single operations on built-in types, such as `list.append`, `dict[key] = value`, and `deque.popleft`, happen to be atomic under the GIL, because they complete within one C-level call. Relying on this is folklore rather than contract, and it is exactly the folklore that free-threaded Python is now forcing the community to formalize.
 
@@ -121,7 +121,7 @@ The `threading` module provides the standard synchronization vocabulary:
 - **`RLock`** (a reentrant lock): may be acquired multiple times by the thread that already holds it, and must be released the same number of times. Useful when a locked method calls another locked method on the same object. It is also sometimes a design smell that indicates tangled responsibilities.
 - **`Semaphore`**: a counter that permits up to N simultaneous holders. Used to limit concurrency, for example "at most 10 simultaneous database connections." A `BoundedSemaphore` raises an error if released more times than acquired, which catches bugs.
 - **`Event`**: a simple boolean flag that threads can wait on. One thread calls `set()`, and all waiters wake. Good for "start now" or "shut down" signals.
-- **`Condition`**: a **condition variable**, a lock paired with the ability to wait until notified. It is the general-purpose primitive from which the others can be built. The golden rule is to always wait inside a loop that rechecks the predicate, or to use `wait_for(predicate)`. Two things make this necessary: **spurious wakeups** can occur, and another thread may have consumed the condition between the notification and your wakeup.
+- **`Condition`**: a **condition variable**, a lock paired with the ability to wait until notified. It is the general-purpose primitive from which the others can be built. The golden rule is to always wait inside a loop that rechecks the predicate, or to use `wait_for(predicate)`. Two things make this necessary: **spurious wakeups** can occur, and another thread may have consumed the condition between the notification and the wakeup.
 - **`Barrier`**: makes N threads wait until all of them have arrived, then releases them together. Useful for phased algorithms.
 - **Thread-local data** (`threading.local()`): gives each thread its own independent copy of a variable, such as a per-thread database connection.
 
@@ -131,7 +131,7 @@ A few more facts round out the picture:
 
 - Python threads cannot be killed from outside. There is no safe `thread.kill()`, by design, since a thread killed while holding a lock would leave the program permanently wedged. Cooperative cancellation, typically through an `Event` the thread checks periodically, is the idiom.
 - Signal handlers run only in the main thread.
-- If one thread raises an unhandled exception, only that thread dies. `threading.excepthook` lets you observe it, but by default it is printed and otherwise lost. This is a common source of silent failures.
+- If one thread raises an unhandled exception, only that thread dies. `threading.excepthook` can observe it, but by default it is printed and otherwise lost. This is a common source of silent failures.
 
 ### 9. Communicate, don't share: queues
 
@@ -145,7 +145,7 @@ A **bounded queue** (`maxsize=N`) provides **backpressure**. When consumers fall
 
 `concurrent.futures` offers a higher-level abstraction. A **thread pool** (`ThreadPoolExecutor`) maintains a fixed set of **worker threads** and distributes submitted tasks among them. This amortizes thread-creation cost and caps resource usage.
 
-`submit()` returns a **future** (also called a promise in other languages): an object representing a result that does not exist yet. You can call `.result()` to block until it is available, which re-raises any exception the task threw. You can also attach callbacks, or use `as_completed()` to process results in completion order rather than submission order. `executor.map()` is the simple parallel-map.
+`submit()` returns a **future** (also called a promise in other languages): an object representing a result that does not exist yet. Calling `.result()` blocks until it is available and re-raises any exception the task threw. Callbacks can also be attached, or `as_completed()` used to process results in completion order rather than submission order. `executor.map()` is the simple parallel-map.
 
 The executor interface is identical for thread pools and process pools, so switching between them is often a one-line change. That is a quiet but significant design virtue.
 
@@ -171,7 +171,7 @@ How a child process begins is a surprisingly deep topic.
 
 The deeper problem is that fork copies only the calling thread. If another thread held a lock at the moment of the fork, that lock is copied in its locked state into a child where no thread will ever release it. This is a classic deadlock, and it occurs in logging, in memory allocators, and in libraries that use background threads. Mixing threads and fork is fundamentally hazardous. Python 3.12 began warning about forking a multithreaded process.
 
-**spawn** starts a fresh interpreter and imports your main module in it. It is slower and uses more memory, but it is clean and safe. This is why scripts using multiprocessing need the `if __name__ == "__main__":` guard: without it, each child re-executes the process-creating code on import. Spawn is the default on Windows and on macOS.
+**spawn** starts a fresh interpreter and imports the main module in it. It is slower and uses more memory, but it is clean and safe. This is why scripts using multiprocessing need the `if __name__ == "__main__":` guard: without it, each child re-executes the process-creating code on import. Spawn is the default on Windows and on macOS.
 
 **forkserver** launches a single clean, single-threaded server process early, then forks children from that server rather than from the possibly multithreaded main program. It combines most of the speed of fork with the safety of spawn. As of Python 3.14, it replaced fork as the default on Linux.
 
@@ -181,7 +181,7 @@ The deeper problem is that fork copies only the calling thread. If another threa
 
 Threads handle I/O concurrency by letting the OS juggle blocked threads. The alternative is to use a single thread that never blocks, and instead asks the OS to report which of many I/O operations are ready. The OS mechanisms for this are `select`, `poll`, `epoll` (Linux), `kqueue` (BSD/macOS), and IOCP (Windows).
 
-A program built this way runs an **event loop**. It repeatedly asks the OS "which sockets are ready?", runs the code waiting on those sockets until that code needs to wait again, and repeats. This is the **reactor pattern**: you are notified when I/O is *ready*, then perform it yourself. The **proactor pattern**, used by Windows IOCP, instead asks the OS to *perform* the I/O and notify you when it is *complete*.
+A program built this way runs an **event loop**. It repeatedly asks the OS "which sockets are ready?", runs the code waiting on those sockets until that code needs to wait again, and repeats. This is the **reactor pattern**: the application is notified when I/O is *ready*, then performs it itself. The **proactor pattern**, used by Windows IOCP, instead asks the OS to *perform* the I/O and notify the application when it is *complete*.
 
 The event-loop approach is why nginx and Node.js scale to tens of thousands of connections. Threads cost memory for their stacks and CPU for context switches, and ten thousand OS threads is uncomfortable. Ten thousand pending tasks in an event loop is routine. This is the old **C10K problem**.
 
@@ -198,13 +198,13 @@ A **coroutine** is a function that can suspend its execution and later resume, p
 
 `await` is the suspension point. It says: "I'm waiting on this; loop, go run something else, and resume me when it's done." An **awaitable** is anything usable with `await`: coroutines, Tasks, and Futures.
 
-A **Task** wraps a coroutine and schedules it to run concurrently on the loop. `asyncio.create_task()` is how you get "run this in the background" behavior. There is a subtle trap: the event loop holds only *weak* references to tasks. A task you create and do not store may be garbage-collected mid-execution. Keep a reference, or better, use a TaskGroup.
+A **Task** wraps a coroutine and schedules it to run concurrently on the loop. `asyncio.create_task()` is how "run this in the background" behavior is obtained. There is a subtle trap: the event loop holds only *weak* references to tasks. A task that is created and not stored may be garbage-collected mid-execution. A reference must be kept, or better, a TaskGroup used.
 
 An asyncio **Future** is the low-level awaitable result placeholder that Tasks are built on. It is similar in spirit to, but distinct from, `concurrent.futures.Future`.
 
 ### 15. The cooperative contract
 
-Because asyncio is cooperative, **control changes hands only at `await`**. This is a significant gift. Between two awaits, your code runs atomically with respect to other tasks. Many races that plague threaded code simply cannot occur. You still need `asyncio.Lock` when a critical section *spans* an await, for example read, then await a network call, then write.
+Because asyncio is cooperative, **control changes hands only at `await`**. This is a significant gift. Between two awaits, code runs atomically with respect to other tasks. Many races that plague threaded code simply cannot occur. `asyncio.Lock` is still needed when a critical section *spans* an await, for example read, then await a network call, then write.
 
 The flip side is absolute: **never block the event loop.** Any of the following freezes *every* task in the program until it returns:
 
@@ -266,7 +266,7 @@ At the hardware level, concurrency is stranger than interleaving. CPUs have per-
 
 A **memory model** specifies which reorderings are permitted and which visibility guarantees hold. Its central concept is the **happens-before** relation: if operation A happens-before operation B, B is guaranteed to see A's effects. Synchronization primitives create happens-before edges. A lock release happens-before the next acquisition of the same lock. A **memory barrier** (or fence) is the low-level instruction that enforces this ordering.
 
-Under the GIL, Python programmers were almost entirely insulated from this layer. The GIL's acquire and release acted as a full barrier at every switch. In free-threaded Python, the question of what one thread is guaranteed to observe about another's writes becomes real. The answer is to use proper synchronization, and the interpreter's correctness no longer quietly covers for you.
+Under the GIL, Python programmers were almost entirely insulated from this layer. The GIL's acquire and release acted as a full barrier at every switch. In free-threaded Python, the question of what one thread is guaranteed to observe about another's writes becomes real. The answer is to use proper synchronization, and the interpreter's correctness no longer quietly covers for the code.
 
 ### 20. Lock-free and wait-free
 
@@ -317,7 +317,7 @@ Several practical implications follow:
 - Pure-Python CPU-bound threads can now scale across cores.
 - Single-threaded code pays a modest overhead, which was reduced considerably between 3.13 and 3.14.
 - C extensions must declare themselves free-thread-compatible. Importing one that has not done so re-enables the GIL at runtime unless it is overridden.
-- Races in *your* code that were rare under the GIL become more frequent. The GIL never guaranteed your correctness, but it made many bugs statistically improbable. Free threading removes that statistical cover.
+- Races in user code that were rare under the GIL become more frequent. The GIL never guaranteed correctness, but it made many bugs statistically improbable. Free threading removes that statistical cover.
 
 ### 23. Subinterpreters
 
@@ -331,7 +331,7 @@ Each interpreter has separate modules and objects, much like a process, but they
 
 For **I/O-bound work with modest concurrency**, up to a few hundred operations: threads, typically through `ThreadPoolExecutor`. They are simple, they work with ordinary synchronous libraries, and they are GIL-irrelevant.
 
-For **I/O-bound work at high concurrency**, thousands of connections, or when you need fine control over cancellation and timeouts: `asyncio` (or Trio, or AnyIO for backend portability). This requires async-native libraries throughout.
+For **I/O-bound work at high concurrency**, thousands of connections, or when fine control over cancellation and timeouts is needed: `asyncio` (or Trio, or AnyIO for backend portability). This requires async-native libraries throughout.
 
 For **CPU-bound pure-Python work**: processes, through `ProcessPoolExecutor`, and increasingly free-threaded builds or subinterpreters. Before any of those, first ask whether NumPy, a vectorized approach, or a compiled extension would eliminate the problem entirely. A 100× algorithmic or vectorization win beats an 8× parallel win, and the two compose.
 
@@ -360,8 +360,8 @@ For debugging, several tools help:
 
 ## Coda
 
-Concurrency is the art of reasoning about orderings you do not control. Every mechanism in this document, whether locks, queues, event loops, futures, task groups, or process isolation, is ultimately a way of constraining the space of possible interleavings until every remaining one is correct.
+Concurrency is the art of reasoning about orderings beyond direct control. Every mechanism in this document, whether locks, queues, event loops, futures, task groups, or process isolation, is ultimately a way of constraining the space of possible interleavings until every remaining one is correct.
 
 Python's history here is unusually instructive. It began with a pragmatic global lock that traded parallelism for simplicity. It developed rich workarounds in processes and async I/O. It is now, carefully, taking on true free-threaded parallelism along with the responsibilities that come with it.
 
-The vocabulary above is the shared language of that journey. It is also the language of concurrency everywhere else, from operating system kernels to distributed databases. Learn it here, and it transfers.
+The vocabulary above is the shared language of that journey. It is also the language of concurrency everywhere else, from operating system kernels to distributed databases. Once learned, it transfers.

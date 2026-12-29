@@ -11,7 +11,7 @@ Imagine that a shop's checkout service has slowed down.
 
 The first question is about the population. How many requests are arriving? How many are failing? How long do they take?
 
-These are natural questions for **metrics**: numerical observations recorded over time. Metrics let you see the afternoon as a whole and compare it with other afternoons.
+These are natural questions for **metrics**: numerical observations recorded over time. Metrics show the afternoon as a whole and allow comparison with other afternoons.
 
 The second question is about events. What did the payment service report when a particular attempt failed? Was there a timeout, a declined payment or a missing configuration value?
 
@@ -77,7 +77,7 @@ A beautiful server-side graph may omit precisely the experiences under investiga
 
 The dashboard has answered its assigned question. The assignment was inadequate.
 
-Look at the population being measured, the time window, the distinction between missing data and zero, and whether failures are included. A chart showing successful request latency can improve during an outage if the slower requests begin failing instead.
+The relevant checks are the population being measured, the time window, the distinction between missing data and zero, and whether failures are included. A chart showing successful request latency can improve during an outage if the slower requests begin failing instead.
 
 There is a certain professional achievement in producing a graph that becomes happier as the business deteriorates.
 
@@ -95,4 +95,4 @@ Preferentially retaining failures is excellent for studying failures. It also me
 
 A sensible investigation might begin with a metric showing a change in checkout outcomes, move to a representative slow trace, then examine correlated logs for the operation that consumed the time. Browser-side measurements may be needed to find experiences the server never saw.
 
-The goal is not a dashboard with enough panels to qualify as mission control. It is a system of evidence in which you know what each instrument observed, what it overlooked and where you can go when the customer and the graph disagree.
+The goal is not a dashboard with enough panels to qualify as mission control. It is a system of evidence in which what each instrument observed and what it overlooked are known, and there is somewhere to go when the customer and the graph disagree.

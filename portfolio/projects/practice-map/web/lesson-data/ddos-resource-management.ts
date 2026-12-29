@@ -237,4 +237,4 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"Для дальнейшего углубления полезны `RFC 4732 (https://www.rfc-editor.org/rfc/rfc4732)` об общих аспектах DoS, `RFC 4987 (https://www.rfc-editor.org/rfc/rfc4987)` о TCP SYN flooding и защитных механизмах, `RFC 2827 (https://www.rfc-editor.org/rfc/rfc2827)` и `RFC 3704 (https://www.rfc-editor.org/rfc/rfc3704)` о фильтрации подменённых адресов, `RFC 9000 (https://www.rfc-editor.org/rfc/rfc9000)` о QUIC и `RFC 8955 (https://www.rfc-editor.org/rfc/rfc8955)` о BGP FlowSpec. Для математической части фундамент дают теория очередей, сетевое управление, статистическая теория решений и архитектура устойчивых распределённых систем."},
     ],
   },
-];
+];;

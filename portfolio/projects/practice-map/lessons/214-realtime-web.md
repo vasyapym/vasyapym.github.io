@@ -3,15 +3,15 @@
 
 # Real-time without tears: WebSockets, SSE and long polling
 
-The departure board says your train is on platform six. Your phone says platform nine. Both are displaying information they received from the railway, and both have a perfectly good internet connection. Welcome to real-time software, where the difficult word is usually *time*.
+The departure board says the train is on platform six. The phone says platform nine. Both are displaying information they received from the railway, and both have a perfectly good internet connection. Welcome to real-time software, where the difficult word is usually *time*.
 
 ## The interval nobody sees
 
-Suppose you're building the departure board. There's a server that knows about platform changes, and a browser in the station that displays them.
+Suppose a team is building the departure board. There's a server that knows about platform changes, and a browser in the station that displays them.
 
 The simplest arrangement is for the browser to ask periodically for the latest departures. This is polling. A platform change just after one request has to wait almost a whole polling interval before the next request even goes out.
 
-You can shorten the interval. Eventually a great many computers will be asking whether anything has happened, and the railway will be running a modest information service devoted to saying no.
+The interval can be shortened. Eventually a great many computers will be asking whether anything has happened, and the railway will be running a modest information service devoted to saying no.
 
 Still, regular polling has a beautiful property. If the browser misses an update and the next response contains the complete current board, the mistake repairs itself. Nobody has to work out which announcement went missing.
 
@@ -47,7 +47,7 @@ For a departure board, a live sports score or progress on a long-running job, th
 
 The word *can* is doing work. The browser doesn't keep a secret spare copy of the railway's announcements. The server must understand the ID, retain enough history and have a plan for a browser that returns after the history has expired. Nor is the last received ID proof that the application successfully saved or displayed the event.
 
-There's another small indignity. An intermediary may buffer the response, carefully collecting the railway's urgent announcements into a nice substantial parcel before forwarding them. Check streaming and buffering settings along the entire route. A server log proving you sent something is not a photograph of the departure board.
+There's another small indignity. An intermediary may buffer the response, carefully collecting the railway's urgent announcements into a nice substantial parcel before forwarding them. Check streaming and buffering settings along the entire route. A server log proving something was sent is not a photograph of the departure board.
 
 ## WebSockets: both parties have the floor
 
@@ -55,9 +55,9 @@ Now imagine a dispatcher moving trains around on a shared planning screen. Sever
 
 A WebSocket gives both ends a channel on which they can send messages independently. This is *full duplex*. After a successful opening handshake, the parties can exchange text or binary messages without wrapping each one in a fresh HTTP request and response.
 
-It's a good fit for a busy conversation. It also leaves you with a pleasingly empty desk on which to design the rest of the conversation.
+It's a good fit for a busy conversation. It also leaves a pleasingly empty desk on which to design the rest of the conversation.
 
-What does an edit look like? How does the server reject one? Which updates is this dispatcher authorized to see? How do you notice a dead connection? What should happen to unsent edits when the browser reconnects?
+What does an edit look like? How does the server reject one? Which updates is this dispatcher authorized to see? How is a dead connection noticed? What should happen to unsent edits when the browser reconnects?
 
 The standard browser WebSocket interface doesn't automatically reconnect or replay missed messages. An application or library has to arrange that. It also needs a policy for a slow recipient. If messages arrive faster than the screen can process them, somewhere a queue is growing.
 
@@ -67,13 +67,13 @@ For train positions, throwing away superseded positions might be sensible. For i
 
 A WebSocket delivers messages in order in each direction on a live connection. An SSE stream likewise gives the browser an ordered sequence of events. This is genuinely useful. It is also a much smaller guarantee than it first appears.
 
-Suppose the railway issues revision 815, moving your train to platform nine. A moment later, the browser receives a complete board showing platform six. That board came from an ordinary HTTP request made earlier, before the change, whose response took the scenic route.
+Suppose the railway issues revision 815, moving the train to platform nine. A moment later, the browser receives a complete board showing platform six. That board came from an ordinary HTTP request made earlier, before the change, whose response took the scenic route.
 
 Both connections have behaved impeccably.
 
 The browser needs to know that the complete board represents revision 814, and that applying it now would move backwards. A revision number assigned by the authority responsible for the board makes that decision straightforward. The time shown on two different computers' clocks is a shakier basis for deciding.
 
-Even revision numbers need a scope. If each station numbers its own announcements, revision 815 at one station tells you nothing about revision 814 at another.
+Even revision numbers need a scope. If each station numbers its own announcements, revision 815 at one station says nothing about revision 814 at another.
 
 A sound design might give the browser a snapshot labeled with a revision, then supply changes after that revision from the same history. The browser ignores duplicates. If it detects a gap in a sequence that's supposed to be contiguous, or the server can't resume, it fetches a new snapshot.
 
@@ -89,5 +89,5 @@ And the screen needs an honest way to display uncertainty. A small last-confirme
 
 I'd choose periodic polling for a board that tolerates delay, long polling for occasional prompt updates over conventional request infrastructure, SSE for a steady feed to a browser, and WebSockets for a genuinely two-sided conversation. Check current browser limits, proxy timeouts and hosting support before committing; those deployment details can change, and my baseline is June 2024.
 
-Whatever you choose, disconnect the station in your design before you connect it. Decide what it knows when it comes back. That answer determines whether you've built a real-time system or merely a very fast way to display yesterday's news.
+Whatever the choice, disconnect the station in the design before connecting it. Decide what it knows when it comes back. That answer determines whether the result is a real-time system or merely a very fast way to display yesterday's news.
 

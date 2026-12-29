@@ -1,5 +1,5 @@
-<!-- lesson-meta: {"practicePrompt":"Rebuild the calculation for yourself: write the payout schedule, the infinite series, and where it breaks the expectation rule; then walk the five resolutions and name, for each, one game it fails to fix.","checkPrompt":"Be able, without notes, to derive the paradox in three lines; explain why diminishing marginal utility rescues intuition but not the bet; what the ensemble-vs-time-average argument actually claims; and why the paradox still matters."} -->
-<!-- lesson-theory: {"problem":"Expected value is the first tool of probability, and the paradox breaks it in front of your eyes — a game of no infinite price with a finite value everyone trusts.","model":"The lesson treats the paradox as a fidelity check on expectation: the game's value is infinite in theory, finite in every real casino, and the five resolutions each pick a different reason the theory misprices this real one.","mechanics":"Payout doubling becomes an infinite sum, so the mean exists but diverges. Utility thresholds convert money into feeling and fix prices for humans but not for the theory. A finite bank's cap makes the game finite and the price moderate. Time averages support a different decision rule than ensemble averages.","pitfalls":["Calling the paradox a trick of bad math: the calculation is right and still misprices the real game.","Assuming utility theory settles it for every agent.","Confusing the law of large numbers with a reason to bet infinitely long.","Ignoring that tiny probabilities are not the whole problem.","Believing modern decision theory has one resolution everyone accepts."],"whenNot":"This is a probability and decision-theory lesson; it does not cover the city's history beyond what the paradox needs."} -->
+<!-- lesson-meta: {"practicePrompt":"Rebuild the calculation from scratch: write the payout schedule, the infinite series, and where it breaks the expectation rule; then walk the five resolutions and name, for each, one game it fails to fix.","checkPrompt":"Be able, without notes, to derive the paradox in three lines; explain why diminishing marginal utility rescues intuition but not the bet; what the ensemble-vs-time-average argument actually claims; and why the paradox still matters."} -->
+<!-- lesson-theory: {"problem":"Expected value is the first tool of probability, and the paradox breaks it — a game of no infinite price with a finite value everyone trusts.","model":"The lesson treats the paradox as a fidelity check on expectation: the game's value is infinite in theory, finite in every real casino, and the five resolutions each pick a different reason the theory misprices this real one.","mechanics":"Payout doubling becomes an infinite sum, so the mean exists but diverges. Utility thresholds convert money into feeling and fix prices for humans but not for the theory. A finite bank's cap makes the game finite and the price moderate. Time averages support a different decision rule than ensemble averages.","pitfalls":["Calling the paradox a trick of bad math: the calculation is right and still misprices the real game.","Assuming utility theory settles it for every agent.","Confusing the law of large numbers with a reason to bet infinitely long.","Ignoring that tiny probabilities are not the whole problem.","Believing modern decision theory has one resolution everyone accepts."],"whenNot":"This is a probability and decision-theory lesson; it does not cover the city's history beyond what the paradox needs."} -->
 
 # The St. Petersburg Paradox: When Infinity Meets Common Sense
 
@@ -7,11 +7,11 @@
 
 ## The Game
 
-A casino offers you a game. A fair coin is flipped repeatedly until it lands heads. If heads appears on the first flip, you win $2. If it first appears on the second flip, you win $4. On the third, $8. Each additional tails doubles the pot, so if heads first appears on flip *k*, you win 2^*k* dollars.
+A casino offers a game. A fair coin is flipped repeatedly until it lands heads. If heads appears on the first flip, the payout is $2. If it first appears on the second flip, the payout is $4. On the third, $8. Each additional tails doubles the pot, so if heads first appears on flip *k*, the payout is 2^*k* dollars.
 
-The question is how much you should pay to play.
+The question is how much a player should be willing to pay to play.
 
-Most people, asked cold, name a figure between $5 and $25. That seems reasonable. You will usually win $2 or $4, and landing ten tails in a row happens only about once in a thousand tries.
+Most people, asked cold, name a figure between $5 and $25. That seems reasonable. The game usually pays $2 or $4, and landing ten tails in a row happens only about once in a thousand tries.
 
 ## The Calculation That Breaks Everything
 
@@ -26,7 +26,7 @@ Each term contributes exactly one dollar, because the halving probability cancel
 
 $$E = \sum_{k=1}^{\infty} \frac{1}{2^k} \cdot 2^k = 1 + 1 + 1 + \cdots = \infty$$
 
-The expected value is **infinite**. If expected value is the correct guide to rational choice, you should pay any finite price to play: your life savings, your house, a billion dollars. Nobody sane would do this, and it isn't clear the refusers are the ones making a mistake.
+The expected value is **infinite**. If expected value is the correct guide to rational choice, any finite price is justified: life savings, a house, a billion dollars. Nobody sane would do this, and it isn't clear the refusers are the ones making a mistake.
 
 That is the paradox. It is not a contradiction in the mathematics, which is airtight. It is a collision between a formal theory of rational choice and deep, robust intuition. Something has to give, and the interesting question is what.
 
@@ -38,17 +38,17 @@ The Swiss mathematician Gabriel Cramer had independently reached nearly the same
 
 ## Resolution 1: Diminishing Marginal Utility
 
-Daniel Bernoulli's key insight founded modern economics. **Money is not the same as value.** Winning $1,000 means a great deal to someone with nothing and almost nothing to a billionaire. Each additional dollar is worth a little less to you than the one before.
+Daniel Bernoulli's key insight founded modern economics. **Money is not the same as value.** Winning $1,000 means a great deal to someone with nothing and almost nothing to a billionaire. Each additional dollar is worth a little less than the one before.
 
-He proposed that people maximize expected **utility**, not expected money, and suggested utility grows roughly with the *logarithm* of wealth. Doubling your money always adds the same fixed amount of happiness, whether you go from $10 to $20 or from $10 million to $20 million.
+He proposed that people maximize expected **utility**, not expected money, and suggested utility grows roughly with the *logarithm* of wealth. Doubling a sum of money always adds the same fixed amount of happiness, whether it goes from $10 to $20 or from $10 million to $20 million.
 
 Apply this to the game. With log base 2 utility and ignoring existing wealth, the expected utility is
 
 $$E[U] = \sum_{k=1}^{\infty} \frac{1}{2^k} \cdot \log_2(2^k) = \sum_{k=1}^{\infty} \frac{k}{2^k} = 2$$
 
-That series converges. A utility of 2 corresponds to a sure payment of 2² = **$4**, so the game is worth about the same to you as four guaranteed dollars.
+That series converges. A utility of 2 corresponds to a sure payment of 2² = **$4**, so the game is worth about the same as four guaranteed dollars.
 
-A proper treatment accounts for your existing wealth *w*: you want the price *c* at which your expected log wealth is unchanged. Under that model, someone with $1,000 should pay about $11, and a millionaire about $21. Richer people rationally pay more, because losing the entry fee hurts them less. This matches intuition well.
+A proper treatment accounts for existing wealth *w*: the relevant price *c* is the one at which expected log wealth is unchanged. Under that model, someone with $1,000 should pay about $11, and a millionaire about $21. Richer people rationally pay more, because losing the entry fee hurts them less. This matches intuition well.
 
 **The concept to take away:** expected utility theory, which later became the axiomatic foundation of decision theory through von Neumann and Morgenstern (1944), was born from this paradox.
 
@@ -56,7 +56,7 @@ A proper treatment accounts for your existing wealth *w*: you want the price *c*
 
 In 1934 Karl Menger (son of the economist Carl Menger) pointed out that the log fix is a patch, not a cure. If utility is logarithmic, the casino simply changes the payoffs to 2^(2^*k*) dollars. The utility of each outcome becomes 2^*k*, and the expected utility diverges again.
 
-The general lesson is sharp. **For any unbounded utility function, you can construct a St. Petersburg–style game with infinite expected utility.** You have only two options:
+The general lesson is sharp. **For any unbounded utility function, a St. Petersburg–style game with infinite expected utility can be constructed.** Only two options remain:
 
 1. Accept that utility is **bounded**. There is some maximum level of goodness, so beyond a point more money adds almost nothing. Kenneth Arrow and others defended this view.
 2. Accept that some rational agents will pay absurd sums for certain gambles.
@@ -75,15 +75,15 @@ The logarithm is merciless:
 - A casino with $1 trillion (around 2^40): about **$41**
 - A casino holding all the wealth on Earth: still under **$50**
 
-The infinity was hiding entirely in outcomes that can never happen. This resolution is satisfying for real-world gambling but philosophically incomplete, since the idealized puzzle still asks what you *should* do in the infinite case.
+The infinity was hiding entirely in outcomes that can never happen. This resolution is satisfying for real-world gambling but philosophically incomplete, since the idealized puzzle still asks what a rational agent *should* do in the infinite case.
 
 ## Resolution 3: Repeated Play and the Law of Large Numbers
 
-Expected value is usually justified by the **law of large numbers**: play a game many times and your average winnings converge to its expected value. But this law requires a *finite* expectation. The St. Petersburg game is a textbook **heavy-tailed distribution**, and the usual guarantees collapse.
+Expected value is usually justified by the **law of large numbers**: play a game many times and the average winnings converge to its expected value. But this law requires a *finite* expectation. The St. Petersburg game is a textbook **heavy-tailed distribution**, and the usual guarantees collapse.
 
-William Feller showed in the 1940s what actually happens. If you play *n* games, your total winnings grow like *n* log₂ *n*. Your **average per game creeps upward like log₂ *n***. It grows without bound, but agonizingly slowly. A fair per-game price therefore depends on how many games you intend to play: around $10 for a thousand games and $20 for a million.
+William Feller showed in the 1940s what actually happens. If *n* games are played, total winnings grow like *n* log₂ *n*. The **average per game creeps upward like log₂ *n***. It grows without bound, but agonizingly slowly. A fair per-game price therefore depends on the number of games: around $10 for a thousand games and $20 for a million.
 
-You can see this yourself:
+A direct simulation shows this:
 
 ```python
 import random, math
@@ -103,7 +103,7 @@ Run it several times. The averages lurch around and are dominated by the occasio
 
 ## Resolution 4: Time Averages vs. Ensemble Averages
 
-A modern twist from physicist Ole Peters (2011) and the "ergodicity economics" movement reframes the problem. Expected value is an **ensemble average**: the mean outcome across infinitely many parallel versions of you. But you live one life, sequentially, and your wealth compounds. What matters for a single individual over time is the **time-average growth rate** of wealth. For multiplicative processes, that is the expected change in the *logarithm* of wealth.
+A modern twist from physicist Ole Peters (2011) and the "ergodicity economics" movement reframes the problem. Expected value is an **ensemble average**: the mean outcome across infinitely many parallel versions of the same individual. But an individual lives one life, sequentially, and wealth compounds. What matters for a single individual over time is the **time-average growth rate** of wealth. For multiplicative processes, that is the expected change in the *logarithm* of wealth.
 
 On this view, Bernoulli's logarithm is not a psychological assumption about happiness. It falls out of the mathematics of compounding. It is closely related to the **Kelly criterion** used by professional gamblers and some investors. The claim remains debated, but it offers a physically grounded rationale for log utility.
 
@@ -120,7 +120,7 @@ The paradox is not a dusty curiosity. Versions of it appear across modern thinki
 - **Finance.** David Durand (1957) noticed that valuing growth stocks whose earnings grow faster than the discount rate produces St. Petersburg–style infinite valuations. Analysts must impose growth caps or finite horizons, just as Buffon capped the casino.
 - **Heavy tails everywhere.** Venture capital returns, city sizes, earthquake energies, and viral content all follow power laws in which averages are dominated by rare extremes. Nassim Taleb's "Black Swan" writing is essentially about living in St. Petersburg–type distributions.
 - **Pascal's Mugging and AI.** Philosophers and AI-alignment researchers worry about agents that maximize expected value and can be manipulated by tiny-probability, astronomically large payoffs ("give me $5 or I'll use magic to harm 3↑↑↑3 people"). Designing decision procedures that resist this "fanaticism" is an open problem.
-- **Ill-defined expectations.** The **Pasadena game** (Nover and Hájek, 2004) goes further. Its payoffs alternate in sign so that the expected value is not infinite but *undefined*: a conditionally convergent series whose sum depends on the order you add the terms. Decision theory currently has no consensus way to value it.
+- **Ill-defined expectations.** The **Pasadena game** (Nover and Hájek, 2004) goes further. Its payoffs alternate in sign so that the expected value is not infinite but *undefined*: a conditionally convergent series whose sum depends on the order in which the terms are added. Decision theory currently has no consensus way to value it.
 
 ## The Big Picture
 
@@ -131,7 +131,7 @@ Each resolution captures a real truth, and none is universally accepted:
 - **Utility:** money isn't value.
 - **Bounded resources:** infinity isn't physical.
 - **Feller:** averages behave strangely under heavy tails.
-- **Ergodicity:** you live one timeline, not all of them.
+- **Ergodicity:** an individual lives one timeline, not all of them.
 - **Probability thresholds:** there may be a sane limit to how much the extremely unlikely should matter.
 
 Three centuries after a letter between two mathematicians, it remains one of the best puzzles for exposing the hidden assumptions in how we reason about risk.

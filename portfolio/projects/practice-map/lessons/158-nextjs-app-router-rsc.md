@@ -1,5 +1,5 @@
-<!-- lesson-meta: {"practicePrompt":"Take one existing page and rebuild it the App Router way: an async server component that awaits its data, one interactive leaf pushed down into the smallest 'use client' component, a Suspense boundary with a skeleton around the slow section, and a Server Action that authenticates, validates with a schema library, and invalidates by tag. Then break it on purpose: import a server-only module from a client component and read the build error.","checkPrompt":"Explain from memory what the RSC Payload is and what crosses the boundary (references and serializable props, never component code); why a client component cannot import a server component but can receive one as children; which of the four caches caused your staleness bug and which revalidate call fixes it; and why every Server Action is a public POST endpoint that needs its own authentication and validation."} -->
-<!-- lesson-theory: {"problem":"Most people meet the App Router as a pile of arbitrary rules — directives, four caches, async params — because the underlying premise never landed: by default a component runs only on the server and never ships to the browser. Until that premise is absorbed, every rule feels like a special case and staleness bugs are debugged by cargo cult.","model":"One premise generates the whole system: components are server programs whose output is a streamed, serialized description of UI, and the client is reserved for genuine interactivity at the leaves. The filesystem is the component tree; layouts persist across navigations; Suspense boundaries define what can stream independently; four caches decide what is stale. Server component code never reaches the browser — not its logic, not its imports — so data fetching collapses into await, and mutations become Server Actions that work without JavaScript.","mechanics":"RSC Payload: the server serializes the rendered tree with references to client modules and props, uses it to build first-load HTML, and patches client-side navigations with the payload alone — persistent layouts are never refetched. Boundaries: 'use client' marks an entry point into client territory and propagates down the import graph; props crossing must be serializable; the donut pattern passes rendered server components as children. Data: async components simply await, fetch with identical arguments is deduplicated per render, cache() memoizes non-fetch sources, and independent fetches start early in parallel. Streaming: Suspense boundaries placed around independently meaningful content send the shell first and fill holes later; loading.tsx is just a whole-segment boundary. Caches: request memoization per render, the Data Cache across requests (off by default since Next.js 15), the Full Route Cache for statically rendered routes, and the client-side Router Cache; revalidateTag purges exactly the fetches carrying a tag. Mutations: Server Actions are hidden POST endpoints bound to forms with progressive enhancement — authenticate and validate inside, since arguments are hostile and closures can be replayed.","pitfalls":["Putting 'use client' on a page or layout: the whole subtree ships to the browser.","Reading 'client component' as client-only: it is still server-rendered, so window at top level throws.","Importing a server component from a client file: once inside the boundary, everything is client code.","Passing secrets as props into a client component: the boundary protects code, not data.","Conflating the four caches: most staleness bugs are one cache you forgot to name.","Assuming fetch is cached by default in Next.js 15: the default flipped to no caching.","Skipping validation in a Server Action because the form validated in the UI: actions are public endpoints.","Trusting closed-over values for authorization: the caller can replay the action.","Awaiting independent fetches sequentially: parent-awaits-child builds a waterfall.","Rendering spinner fallbacks that shift layout: skeletons, not spinners."],"whenNot":"The lesson covers the App Router exclusively, not the Pages Router, and does not argue whether Next.js is the right choice for a given project. Partial Prerendering and 'use cache' are presented as the direction of travel, not shipped features to depend on."} -->
+<!-- lesson-meta: {"practicePrompt":"Take one existing page and rebuild it the App Router way: an async server component that awaits its data, one interactive leaf pushed down into the smallest 'use client' component, a Suspense boundary with a skeleton around the slow section, and a Server Action that authenticates, validates with a schema library, and invalidates by tag. Then break it on purpose: import a server-only module from a client component and read the build error.","checkPrompt":"Explain from memory what the RSC Payload is and what crosses the boundary (references and serializable props, never component code); why a client component cannot import a server component but can receive one as children; which of the four caches caused a staleness bug and which revalidate call fixes it; and why every Server Action is a public POST endpoint that needs its own authentication and validation."} -->
+<!-- lesson-theory: {"problem":"Most people meet the App Router as a pile of arbitrary rules — directives, four caches, async params — because the underlying premise never landed: by default a component runs only on the server and never ships to the browser. Until that premise is absorbed, every rule feels like a special case and staleness bugs are debugged by cargo cult.","model":"One premise generates the whole system: components are server programs whose output is a streamed, serialized description of UI, and the client is reserved for genuine interactivity at the leaves. The filesystem is the component tree; layouts persist across navigations; Suspense boundaries define what can stream independently; four caches decide what is stale. Server component code never reaches the browser — not its logic, not its imports — so data fetching collapses into await, and mutations become Server Actions that work without JavaScript.","mechanics":"RSC Payload: the server serializes the rendered tree with references to client modules and props, uses it to build first-load HTML, and patches client-side navigations with the payload alone — persistent layouts are never refetched. Boundaries: 'use client' marks an entry point into client territory and propagates down the import graph; props crossing must be serializable; the donut pattern passes rendered server components as children. Data: async components simply await, fetch with identical arguments is deduplicated per render, cache() memoizes non-fetch sources, and independent fetches start early in parallel. Streaming: Suspense boundaries placed around independently meaningful content send the shell first and fill holes later; loading.tsx is just a whole-segment boundary. Caches: request memoization per render, the Data Cache across requests (off by default since Next.js 15), the Full Route Cache for statically rendered routes, and the client-side Router Cache; revalidateTag purges exactly the fetches carrying a tag. Mutations: Server Actions are hidden POST endpoints bound to forms with progressive enhancement — authenticate and validate inside, since arguments are hostile and closures can be replayed.","pitfalls":["Putting 'use client' on a page or layout: the whole subtree ships to the browser.","Reading 'client component' as client-only: it is still server-rendered, so window at top level throws.","Importing a server component from a client file: once inside the boundary, everything is client code.","Passing secrets as props into a client component: the boundary protects code, not data.","Conflating the four caches: most staleness bugs are one cache that was never named.","Assuming fetch is cached by default in Next.js 15: the default flipped to no caching.","Skipping validation in a Server Action because the form validated in the UI: actions are public endpoints.","Trusting closed-over values for authorization: the caller can replay the action.","Awaiting independent fetches sequentially: parent-awaits-child builds a waterfall.","Rendering spinner fallbacks that shift layout: skeletons, not spinners."],"whenNot":"The lesson covers the App Router exclusively, not the Pages Router, and does not argue whether Next.js is the right choice for a given project. Partial Prerendering and 'use cache' are presented as the direction of travel, not shipped features to depend on."} -->
 
 # Next.js App Router, React Server Components, and the Patterns That Follow From Them
 
@@ -9,9 +9,9 @@
 
 ### Preface: Why This Is Harder Than It Looks
 
-Most frameworks ask you to learn an API. The Next.js App Router asks you to revise a mental model you probably didn't know you had. For roughly a decade, the dominant assumption in frontend engineering was that a React component is *a function that runs in the browser*. Server-side rendering complicated this slightly—the same function might run once on the server to produce initial HTML—but the component was still fundamentally a client-side artifact, merely pre-executed.
+Most frameworks ask for an API to be learned. The Next.js App Router asks for a mental model to be revised—one most developers probably didn't know they had. For roughly a decade, the dominant assumption in frontend engineering was that a React component is *a function that runs in the browser*. Server-side rendering complicated this slightly—the same function might run once on the server to produce initial HTML—but the component was still fundamentally a client-side artifact, merely pre-executed.
 
-React Server Components (RSC) break that assumption at the root. In the App Router, a component is, by default, a function that runs *only* on the server, never ships to the browser, and whose output is not HTML but a serialized description of UI that the client reconstitutes. Once you absorb this, almost everything else in the App Router becomes derivable rather than memorized. Until you absorb it, the framework will feel like a collection of arbitrary rules.
+React Server Components (RSC) break that assumption at the root. In the App Router, a component is, by default, a function that runs *only* on the server, never ships to the browser, and whose output is not HTML but a serialized description of UI that the client reconstitutes. Once this is absorbed, almost everything else in the App Router becomes derivable rather than memorized. Until then, the framework feels like a collection of arbitrary rules.
 
 So we'll proceed in that spirit: first principles, then consequences, then patterns. Code will appear where it clarifies, but the goal is understanding, not transcription.
 
@@ -23,7 +23,7 @@ So we'll proceed in that spirit: first principles, then consequences, then patte
 
 Next.js currently ships two routing systems. The **Pages Router** (`pages/` directory) is the original: file-based routing, `getServerSideProps`, `getStaticProps`, and a model where every page component is a client component that may receive server-fetched props. It is stable, mature, and not deprecated—but it is no longer where the framework's intellectual energy lives.
 
-The **App Router** (`app/` directory), stable since Next.js 13.4, is built on React's concurrent features and Server Components. It is not a cosmetic refresh. The data-fetching primitives, caching semantics, layout composition, and streaming behavior are all different, because the underlying rendering model is different. You can run both routers in a single project during migration, but you should think of them as distinct paradigms, not versions of the same thing.
+The **App Router** (`app/` directory), stable since Next.js 13.4, is built on React's concurrent features and Server Components. It is not a cosmetic refresh. The data-fetching primitives, caching semantics, layout composition, and streaming behavior are all different, because the underlying rendering model is different. Both routers can run in a single project during migration, but they should be thought of as distinct paradigms, not versions of the same thing.
 
 This lesson concerns the App Router exclusively.
 
@@ -33,17 +33,17 @@ In the App Router, the `app/` directory is the route tree. Each folder is a URL 
 
 But folders can contain more than pages. Next.js reserves several filenames, each with a specific role in the rendering pipeline:
 
-- **`layout.tsx`** wraps its segment and all nested segments. Crucially, layouts *persist* across navigations within their subtree—they do not re-render or lose state when you move between sibling pages. The root `app/layout.tsx` is mandatory and must render `<html>` and `<body>`.
-- **`template.tsx`** is like a layout but *does* remount on navigation. Use it when you want per-page effects, animations, or state resets.
+- **`layout.tsx`** wraps its segment and all nested segments. Crucially, layouts *persist* across navigations within their subtree—they do not re-render or lose state when moving between sibling pages. The root `app/layout.tsx` is mandatory and must render `<html>` and `<body>`.
+- **`template.tsx`** is like a layout but *does* remount on navigation. Use it when per-page effects, animations, or state resets are wanted.
 - **`loading.tsx`** defines a Suspense fallback for the segment. Its mere presence wraps the page in a `<Suspense>` boundary, enabling streaming (more on this shortly).
 - **`error.tsx`** is an error boundary for the segment. It must be a client component because error boundaries rely on class component lifecycle methods, which only exist on the client.
 - **`not-found.tsx`** renders when `notFound()` is called or a route doesn't match.
 - **`route.ts`** defines an API endpoint (a Route Handler) for the segment. A folder can have `page.tsx` or `route.ts`, not both.
 - **`default.tsx`** provides a fallback for parallel routes (covered later).
 
-The composition is hierarchical and automatic. A request to `/dashboard/settings` renders `app/layout.tsx`, which contains `app/dashboard/layout.tsx`, which contains `app/dashboard/settings/page.tsx`. You don't wire this up; the filesystem *is* the component tree.
+The composition is hierarchical and automatic. A request to `/dashboard/settings` renders `app/layout.tsx`, which contains `app/dashboard/layout.tsx`, which contains `app/dashboard/settings/page.tsx`. Nothing wires this up; the filesystem *is* the component tree.
 
-**Route groups**—folders wrapped in parentheses like `(marketing)`—let you organize files and share layouts without affecting the URL. `app/(marketing)/about/page.tsx` still serves `/about`. This is how you give your landing pages one layout and your authenticated app another, without a URL prefix.
+**Route groups**—folders wrapped in parentheses like `(marketing)`—let files be organized and layouts shared without affecting the URL. `app/(marketing)/about/page.tsx` still serves `/about`. This is how landing pages get one layout and the authenticated app another, without a URL prefix.
 
 **Dynamic segments** use square brackets: `app/posts/[slug]/page.tsx` matches `/posts/anything`. Catch-all segments use `[...slug]`; optional catch-all uses `[[...slug]]`. The matched values arrive in the page's `params` prop.
 
@@ -59,13 +59,13 @@ The server then does two things with this payload. For the initial page load, it
 
 For subsequent client-side navigations, no HTML is generated at all. The client fetches just the RSC payload for the new route, and React patches the tree in place. Layouts that persist aren't refetched. This is why App Router navigations feel like an SPA while still being server-rendered.
 
-The critical insight: **server component code never reaches the browser.** Not the component logic, not its imports, not its dependencies. If a server component imports a 2MB markdown parser, a database client, and your ORM, none of that affects the client bundle. The server runs the code, serializes the *result*, and the client receives only output.
+The critical insight: **server component code never reaches the browser.** Not the component logic, not its imports, not its dependencies. If a server component imports a 2MB markdown parser, a database client, and an ORM, none of that affects the client bundle. The server runs the code, serializes the *result*, and the client receives only output.
 
 ### 4. Server Components vs. Client Components
 
-In the App Router, every component is a **Server Component** by default. To opt a component into the client, you place the string directive `'use client'` at the top of its file.
+In the App Router, every component is a **Server Component** by default. To opt a component into the client, the string directive `'use client'` is placed at the top of its file.
 
-This creates a boundary. Everything imported by a `'use client'` file is also treated as client code—the directive propagates down the import graph. You don't need to mark every client component; you mark the *entry points* into client territory.
+This creates a boundary. Everything imported by a `'use client'` file is also treated as client code—the directive propagates down the import graph. Not every client component needs the directive; only the *entry points* into client territory do.
 
 What can each kind do?
 
@@ -81,9 +81,9 @@ What can each kind do?
 - Access browser APIs (`window`, `localStorage`)
 - Use React context providers in a meaningful way (they can *render* a client provider, but can't consume context themselves)
 
-**Client Components** are regular React as you know it—with one important caveat: they are *still pre-rendered on the server* for the initial HTML. "Client component" does not mean "client-only." It means "this code ships to the browser and can be interactive." If you access `window` at the top level of a client component, it will throw during server rendering. Guard browser-only code in `useEffect` or use dynamic imports with `ssr: false`.
+**Client Components** are regular React—with one important caveat: they are *still pre-rendered on the server* for the initial HTML. "Client component" does not mean "client-only." It means "this code ships to the browser and can be interactive." Accessing `window` at the top level of a client component throws during server rendering. Guard browser-only code in `useEffect` or use dynamic imports with `ssr: false`.
 
-A subtlety that trips up nearly everyone: **a client component cannot import a server component.** Once you're inside the client boundary, everything you import is client code. But a client component *can* receive server components as props—most commonly as `children`. This is the "donut" or "slot" pattern:
+A subtlety that trips up nearly everyone: **a client component cannot import a server component.** Once inside the client boundary, everything imported is client code. But a client component *can* receive server components as props—most commonly as `children`. This is the "donut" or "slot" pattern:
 
 ```tsx
 // ThemeProvider.tsx
@@ -109,7 +109,7 @@ export default function Layout({ children }) {
 
 The server component tree is composed on the server; the client component receives already-rendered server output as a prop. The hole in the donut is server; the ring is client.
 
-**Props crossing the boundary must be serializable.** You can pass strings, numbers, plain objects, arrays, Dates, and—notably—Server Actions (functions marked `'use server'`). You cannot pass arbitrary functions, class instances, or anything React can't serialize into the RSC payload.
+**Props crossing the boundary must be serializable.** Strings, numbers, plain objects, arrays, Dates, and—notably—Server Actions (functions marked `'use server'`) can be passed. Arbitrary functions, class instances, and anything React can't serialize into the RSC payload cannot.
 
 ### 5. Data Fetching: Just `await`
 
@@ -130,7 +130,7 @@ No `getServerSideProps`, no `useEffect` with loading state, no client-side fetch
 
 This model enables **colocation**: each component fetches what it needs, where it needs it. The old pattern of hoisting all fetches to a page-level function and prop-drilling down disappears. A `<UserAvatar>` deep in the tree can query the user table itself.
 
-The obvious concern is duplication—if five components each fetch the current user, do you hit the database five times? Next.js addresses this in two ways. Calls to `fetch()` with identical URLs and options are automatically deduplicated within a single render pass. For non-`fetch` data sources (ORMs, direct DB calls), React provides `cache()`:
+The obvious concern is duplication—if five components each fetch the current user, does that mean five database hits? Next.js addresses this in two ways. Calls to `fetch()` with identical URLs and options are automatically deduplicated within a single render pass. For non-`fetch` data sources (ORMs, direct DB calls), React provides `cache()`:
 
 ```tsx
 import { cache } from 'react'
@@ -155,7 +155,7 @@ Or better, don't await at all in the parent—pass the promise down and let a ch
 
 ### 6. Why Streaming Matters
 
-Traditional SSR has a fundamental latency problem: the server can't send *any* HTML until *all* data is ready. If your page needs a fast user query and a slow analytics query, the user waits for the slow one before seeing anything.
+Traditional SSR has a fundamental latency problem: the server can't send *any* HTML until *all* data is ready. If a page needs a fast user query and a slow analytics query, the user waits for the slow one before seeing anything.
 
 Streaming fixes this. The server sends HTML in chunks as parts of the tree resolve. The shell—navigation, layout, static content—arrives immediately. Slow sections render placeholders that are later replaced inline when their data arrives, all over the same HTTP response.
 
@@ -177,7 +177,7 @@ export default function Dashboard() {
 }
 ```
 
-The design question becomes: *where do you place Suspense boundaries?* Too few, and one slow query blocks the whole page. Too many, and the UI pops in piecemeal with jarring layout shifts. The practical heuristic is to place boundaries around units of content that are *independently meaningful*—a chart, a comment section, a recommendations panel—and to make fallbacks structurally similar to the final content (skeletons, not spinners) to minimize shift.
+The design question becomes: *where should Suspense boundaries be placed?* Too few, and one slow query blocks the whole page. Too many, and the UI pops in piecemeal with jarring layout shifts. The practical heuristic is to place boundaries around units of content that are *independently meaningful*—a chart, a comment section, a recommendations panel—and to make fallbacks structurally similar to the final content (skeletons, not spinners) to minimize shift.
 
 ### 7. The `use()` Hook and Promise Passing
 
@@ -202,7 +202,7 @@ export function Comments({ promise }) {
 }
 ```
 
-The fetch begins on the server at render time, the promise streams across the RSC boundary, and the client component resolves it—gaining interactivity without having to initiate the fetch itself. This is how you get server-initiated data into an interactive component without a client-side waterfall.
+The fetch begins on the server at render time, the promise streams across the RSC boundary, and the client component resolves it—gaining interactivity without having to initiate the fetch itself. This is how server-initiated data reaches an interactive component without a client-side waterfall.
 
 ---
 
@@ -212,9 +212,9 @@ The fetch begins on the server at render time, the promise streams across the RS
 
 Next.js caching has a reputation for complexity, and the reputation is deserved. There are four distinct caching layers, each with its own scope, lifetime, and invalidation story. Conflating them is the source of most "why is my data stale" bugs.
 
-**Request Memoization** (discussed above): deduplicates identical `fetch` calls or `cache()`-wrapped functions within a single render. Scope: one request. Lifetime: until the response is sent. You cannot opt out, and you wouldn't want to.
+**Request Memoization** (discussed above): deduplicates identical `fetch` calls or `cache()`-wrapped functions within a single render. Scope: one request. Lifetime: until the response is sent. There is no opting out, and no reason to want one.
 
-**Data Cache**: persists the results of `fetch` calls across requests and deployments. This is the one that controls whether your data is fresh. Configured per-fetch via `cache: 'force-cache' | 'no-store'` or `next: { revalidate: seconds, tags: [...] }`. In Next.js 14, `fetch` was cached by default; in Next.js 15, it is *not* cached by default—a significant and deliberate reversal in response to developer confusion.
+**Data Cache**: persists the results of `fetch` calls across requests and deployments. This is the one that controls whether data is fresh. Configured per-fetch via `cache: 'force-cache' | 'no-store'` or `next: { revalidate: seconds, tags: [...] }`. In Next.js 14, `fetch` was cached by default; in Next.js 15, it is *not* cached by default—a significant and deliberate reversal in response to developer confusion.
 
 **Full Route Cache**: caches the rendered HTML and RSC payload for *static* routes at build time. A route is static if it uses no dynamic functions (`cookies()`, `headers()`, `searchParams`, uncached fetches). Static routes are served from this cache like a CDN; dynamic routes bypass it and render per-request.
 
@@ -224,7 +224,7 @@ Next.js caching has a reputation for complexity, and the reputation is deserved.
 
 At build time, Next.js classifies every route. If rendering the route requires no request-specific information, it's **statically rendered**: executed once at build, cached, served as pre-generated output. If the route reads cookies, headers, or search params, or performs an uncached fetch, it becomes **dynamically rendered**: executed fresh on every request.
 
-This classification is automatic but can be forced. Exporting `export const dynamic = 'force-dynamic'` from a page makes it always dynamic; `'force-static'` does the opposite. `export const revalidate = 60` makes a static route regenerate at most every 60 seconds—this is Incremental Static Regeneration (ISR), which gives you static performance with periodic freshness.
+This classification is automatic but can be forced. Exporting `export const dynamic = 'force-dynamic'` from a page makes it always dynamic; `'force-static'` does the opposite. `export const revalidate = 60` makes a static route regenerate at most every 60 seconds—this is Incremental Static Regeneration (ISR), which gives static performance with periodic freshness.
 
 For dynamic segments like `[slug]`, `generateStaticParams` tells Next.js which values to prerender:
 
@@ -239,14 +239,14 @@ Routes not in the list are rendered on-demand and then cached (unless `dynamicPa
 
 ### 10. Invalidation: Tags and Paths
 
-When data changes, you need to purge caches. Next.js provides two surgical tools, typically called from Server Actions or Route Handlers:
+When data changes, caches need to be purged. Next.js provides two surgical tools, typically called from Server Actions or Route Handlers:
 
 - `revalidatePath('/posts')` purges the Full Route Cache and Data Cache for a path.
 - `revalidateTag('posts')` purges every fetch tagged with `'posts'`, wherever it was used.
 
-Tag-based invalidation is the more powerful model. Tag your fetches by resource type (`next: { tags: ['post', `post-${id}`] }`), and when a post is edited, call `revalidateTag(`post-${id}`)` to invalidate exactly the pages that depend on it. This is the closest thing to automatic dependency tracking that a cache can offer.
+Tag-based invalidation is the more powerful model. Fetches are tagged by resource type (`next: { tags: ['post', `post-${id}`] }`), and when a post is edited, calling `revalidateTag(`post-${id}`)` invalidates exactly the pages that depend on it. This is the closest thing to automatic dependency tracking that a cache can offer.
 
-Next.js 15 also introduced an experimental `'use cache'` directive that lets you mark functions or components as cacheable regardless of whether they use `fetch`, with `cacheTag()` and `cacheLife()` for configuration. This is the direction the caching story is heading: explicit, opt-in, and uniform across data sources. It's worth watching even if you don't adopt it immediately.
+Next.js 15 also introduced an experimental `'use cache'` directive that lets functions or components be marked as cacheable regardless of whether they use `fetch`, with `cacheTag()` and `cacheLife()` for configuration. This is the direction the caching story is heading: explicit, opt-in, and uniform across data sources. It's worth watching even without immediate adoption.
 
 ---
 
@@ -254,7 +254,7 @@ Next.js 15 also introduced an experimental `'use cache'` directive that lets you
 
 ### 11. What Server Actions Are
 
-A **Server Action** is an async function marked with `'use server'` that runs on the server but can be invoked from the client. Under the hood, Next.js creates a hidden POST endpoint for each action; when called from a client component, the arguments are serialized, sent to the server, and the return value is sent back. From your perspective, it's just a function call.
+A **Server Action** is an async function marked with `'use server'` that runs on the server but can be invoked from the client. Under the hood, Next.js creates a hidden POST endpoint for each action; when called from a client component, the arguments are serialized, sent to the server, and the return value is sent back. From the caller's perspective, it's just a function call.
 
 ```tsx
 // actions.ts
@@ -288,10 +288,10 @@ Notice that this form works *without JavaScript*. The `action` attribute binds t
 React 19 provides hooks for the client side of actions:
 
 - `useActionState(action, initialState)` returns `[state, formAction, isPending]`—the action's return value (for validation errors, success messages), a wrapped action to bind to the form, and a pending flag.
-- `useFormStatus()` gives a child of a form access to its pending state, which is how you build a submit button that disables itself.
-- `useOptimistic(state, updateFn)` lets you show an expected result immediately and reconcile when the server responds.
+- `useFormStatus()` gives a child of a form access to its pending state, which is how a submit button that disables itself is built.
+- `useOptimistic(state, updateFn)` lets an expected result be shown immediately and reconciled when the server responds.
 
-The optimistic pattern deserves emphasis because it's where the model shines. Suppose a user likes a post. Rather than waiting for the round-trip, you update the UI instantly, dispatch the action, and let the server's response (and the subsequent revalidation) confirm or correct. If the action fails, React rolls back the optimistic state automatically.
+The optimistic pattern deserves emphasis because it's where the model shines. Suppose a user likes a post. Rather than waiting for the round-trip, the UI updates instantly, the action is dispatched, and the server's response (and the subsequent revalidation) confirms or corrects. If the action fails, React rolls back the optimistic state automatically.
 
 ### 13. Security Considerations
 
@@ -337,7 +337,7 @@ export default function Layout({ children, analytics, team }) {
 }
 ```
 
-Each slot streams independently, suspends independently, and errors independently. This is composition at the routing level, and it's how you build complex dashboards without a single monolithic page.
+Each slot streams independently, suspends independently, and errors independently. This is composition at the routing level, and it's how complex dashboards are built without a single monolithic page.
 
 Slots also enable **conditional routing**: the layout can choose to render different slots based on auth state or feature flags, and each slot has its own file tree. A `default.tsx` in each slot provides the fallback when the slot has no matching route for the current URL (which happens on hard navigation to a nested path).
 
@@ -360,11 +360,11 @@ Combined with parallel routes (the `@modal` slot), this is the canonical way to 
 
 `middleware.ts` at the project root runs before every matched request, on the Edge runtime. It can rewrite, redirect, set headers, or short-circuit the response. Common uses: auth redirects, A/B bucketing, geolocation routing, bot detection.
 
-Middleware runs *before* routing resolves, so it has no access to page data or React context. It should be fast and stateless. The `matcher` config restricts which paths it runs on—always set it to avoid intercepting static assets. The Edge runtime also lacks Node APIs; if you need them, do the work in a Route Handler or Server Component instead.
+Middleware runs *before* routing resolves, so it has no access to page data or React context. It should be fast and stateless. The `matcher` config restricts which paths it runs on—always set it to avoid intercepting static assets. The Edge runtime also lacks Node APIs; when they are needed, the work belongs in a Route Handler or Server Component instead.
 
 ### 17. Route Handlers
 
-A `route.ts` file exports functions named after HTTP methods—`GET`, `POST`, `PATCH`, etc.—each receiving a `Request` and returning a `Response` (Web standard APIs, not Express-style). Use them for webhooks, public APIs, file downloads, and anything a third party calls. For mutations triggered by your own UI, prefer Server Actions; they're type-safe, colocated, and progressively enhanced in ways a raw endpoint isn't.
+A `route.ts` file exports functions named after HTTP methods—`GET`, `POST`, `PATCH`, etc.—each receiving a `Request` and returning a `Response` (Web standard APIs, not Express-style). Use them for webhooks, public APIs, file downloads, and anything a third party calls. For mutations triggered by the application's own UI, prefer Server Actions; they're type-safe, colocated, and progressively enhanced in ways a raw endpoint isn't.
 
 ---
 
@@ -384,11 +384,11 @@ This is cheap insurance and should be reflexive for any module that reads `proce
 
 ### 20. Environment Variables and the Bundle
 
-Only variables prefixed `NEXT_PUBLIC_` are inlined into the client bundle. Everything else is server-only. This is not a security boundary you should rely on carelessly—a server component that passes `process.env.SECRET` as a prop to a client component *will* serialize it into the RSC payload. The boundary protects the *code*, not the *data*. Be deliberate about what crosses.
+Only variables prefixed `NEXT_PUBLIC_` are inlined into the client bundle. Everything else is server-only. This is not a security boundary to rely on carelessly—a server component that passes `process.env.SECRET` as a prop to a client component *will* serialize it into the RSC payload. The boundary protects the *code*, not the *data*. Be deliberate about what crosses.
 
 ### 21. Error Handling Topology
 
-`error.tsx` catches errors in its segment and below, but *not* in the layout at the same level (because the error boundary is rendered *inside* the layout). To catch layout errors, you need an `error.tsx` in the parent segment. For the root layout, use `global-error.tsx`, which must render its own `<html>` and `<body>`.
+`error.tsx` catches errors in its segment and below, but *not* in the layout at the same level (because the error boundary is rendered *inside* the layout). Catching layout errors requires an `error.tsx` in the parent segment. For the root layout, use `global-error.tsx`, which must render its own `<html>` and `<body>`.
 
 Expected errors—validation failures, not-found resources—should not throw. Return them as values from server actions, or call `notFound()` / `redirect()`, which are implemented as thrown exceptions that Next.js intercepts specifically. Reserve error boundaries for genuinely unexpected failures.
 
@@ -403,7 +403,7 @@ export async function generateMetadata({ params }) {
 }
 ```
 
-Metadata merges down the tree; a page's title overrides its layout's. The fetch inside `generateMetadata` is deduplicated with the page's fetch if you use `cache()` or identical `fetch` calls, so there's no double-query penalty. File-based conventions (`opengraph-image.tsx`, `sitemap.ts`, `robots.ts`) handle the rest.
+Metadata merges down the tree; a page's title overrides its layout's. The fetch inside `generateMetadata` is deduplicated with the page's fetch when `cache()` or identical `fetch` calls are used, so there's no double-query penalty. File-based conventions (`opengraph-image.tsx`, `sitemap.ts`, `robots.ts`) handle the rest.
 
 ---
 
@@ -413,13 +413,13 @@ Metadata merges down the tree; a page's title overrides its layout's. The fetch 
 
 The most significant forthcoming feature is **Partial Prerendering (PPR)**. Today, a route is either static or dynamic in its entirety. PPR lets a single route have a static shell served instantly from the edge, with dynamic holes—marked by Suspense boundaries—streamed in from the origin. The user sees the layout and static content at CDN speed; personalized content arrives moments later over the same connection.
 
-This collapses the static/dynamic dichotomy. It's why `params` became a Promise, why `'use cache'` exists, and why Suspense boundary placement matters more than ever. When PPR stabilizes, the boundaries you draw will determine not just loading UX but caching topology.
+This collapses the static/dynamic dichotomy. It's why `params` became a Promise, why `'use cache'` exists, and why Suspense boundary placement matters more than ever. When PPR stabilizes, the boundaries drawn will determine not just loading UX but caching topology.
 
 ### 24. The Direction of Travel
 
 The App Router represents a bet that the server is the right place to do most rendering work, with the client reserved for genuine interactivity. This runs against the SPA orthodoxy of the 2010s but aligns with how the web originally worked—and with hard-won lessons about bundle size, time-to-interactive, and the cost of shipping business logic to devices.
 
-Whether you agree with the bet, understanding it clarifies the framework. Every convention—the directive, the serializability constraint, the cache layers, the file-based Suspense boundaries—follows from the premise that *components are server programs whose output is streamed to a thin, interactive client*. Hold that premise firmly, and the App Router stops being a rulebook and becomes a coherent system.
+Whether or not the bet is accepted, understanding it clarifies the framework. Every convention—the directive, the serializability constraint, the cache layers, the file-based Suspense boundaries—follows from the premise that *components are server programs whose output is streamed to a thin, interactive client*. Hold that premise firmly, and the App Router stops being a rulebook and becomes a coherent system.
 
 ---
 
@@ -428,10 +428,10 @@ Whether you agree with the bet, understanding it clarifies the framework. Every 
 - Default to server components; add `'use client'` only at interactive leaves.
 - Fetch data in the component that needs it; dedupe with `cache()`; parallelize independent fetches.
 - Place Suspense boundaries around independently meaningful content; use skeletons, not spinners.
-- Understand which of the four caches you're fighting before debugging staleness.
-- Tag your fetches; invalidate by tag from Server Actions.
+- Identify which of the four caches is at play before debugging staleness.
+- Tag fetches; invalidate by tag from Server Actions.
 - Authenticate and validate inside every Server Action.
 - Use `server-only` on modules that touch secrets.
 - Pass server components to client components as `children`, never import them.
-- Prefer Server Actions for your own mutations; Route Handlers for external callers.
+- Prefer Server Actions for the application's own mutations; Route Handlers for external callers.
 - Await `params` and `searchParams` in Next.js 15+.

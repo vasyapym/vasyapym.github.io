@@ -3,13 +3,13 @@
 
 # From commit to deploy: Git, GitHub Actions and Make
 
-A colleague asks which version of the application is running in production. You say, “The latest one.” Your colleague looks at the three commits made during lunch, the deployment that failed yesterday and the laptop from which somebody once fixed an emergency. It becomes apparent that “latest” is a surprisingly ambitious theory of time.
+A colleague asks which version of the application is running in production. The answer is, “The latest one.” The colleague looks at the three commits made during lunch, the deployment that failed yesterday and the laptop from which somebody once fixed an emergency. It becomes apparent that “latest” is a surprisingly ambitious theory of time.
 
 ## Give the work an identity
 
 Imagine saving a project by copying its entire directory each evening. Monday's directory contains Monday's project. Tuesday's contains Tuesday's.
 
-It's wasteful, but there's a wonderful property to this arrangement: to understand Tuesday's project, you don't need to know which edits were made on Monday night.
+It's wasteful, but there's a wonderful property to this arrangement: understanding Tuesday's project does not require knowing which edits were made on Monday night.
 
 Git's underlying model is closer to these snapshots than to a diary of line-by-line edits.
 
@@ -21,17 +21,17 @@ So Tuesday's snapshot needn't duplicate every unchanged file. A new commit can r
 
 The distinction becomes useful when something goes wrong. A commit identifies a particular recorded state and its place in history. It doesn't merely mean “apply these edits to whatever happens to be lying around.”
 
-There is one important limitation: it identifies what Git recorded. Your uncommitted changes, a database on your laptop and today's response from a package server are not magically included.
+There is one important limitation: it identifies what Git recorded. Uncommitted changes, a database on a laptop and today's response from a package server are not magically included.
 
 ## A branch weighs almost nothing
 
-If you picture a branch as a second copy of the project, making twenty branches sounds extravagant.
+Picturing a branch as a second copy of the project makes twenty branches sound extravagant.
 
-A Git branch is essentially a movable name pointing to a commit. Make a new commit on your current branch and the name normally moves forward. The older commit remains in the history through the new commit's parent reference.
+A Git branch is essentially a movable name pointing to a commit. A new commit on the current branch normally moves the name forward. The older commit remains in the history through the new commit's parent reference.
 
-Suppose you and a colleague branch from the same commit. You fix the checkout page. Your colleague changes how prices are calculated. There are now two lines of development.
+Suppose two colleagues branch from the same commit. One fixes the checkout page. The other changes how prices are calculated. There are now two lines of development.
 
-A merge can bring them together in a commit with both histories as parents. A rebase can instead replay your changes onto another starting point, creating new commits with new identities.
+A merge can bring them together in a commit with both histories as parents. A rebase can instead replay the changes onto another starting point, creating new commits with new identities.
 
 This is why rebasing a shared branch needs coordination. Other people's work may still refer to the old history. Making the diagram tidier has social consequences.
 
@@ -41,7 +41,7 @@ Long-lived feature branches let people work independently for a while. They can 
 
 Neither arrangement makes incompatible changes compatible. It moves the meeting at which the incompatibility is introduced to its authors.
 
-## A command you can agree on
+## A command a team can agree on
 
 Now suppose the checkout change is ready for review. How should someone establish that it works?
 
@@ -53,7 +53,7 @@ A project might define a target called `check`, so a developer can type `make ch
 
 Make was designed around a more interesting idea than command shortcuts. If an output file depends on some input files, Make can ordinarily decide whether to rebuild the output by comparing their modification times. Independent prerequisites may also be built in parallel when requested.
 
-A test run, however, isn't usually a file you want to keep up to date. Targets such as `check` and `test` are commonly declared `.PHONY` in GNU Make, so an unfortunate file named `test` doesn't persuade Make that the testing has already happened.
+A test run, however, isn't usually a file that needs keeping up to date. Targets such as `check` and `test` are commonly declared `.PHONY` in GNU Make, so an unfortunate file named `test` doesn't persuade Make that the testing has already happened.
 
 The project now has a vocabulary for its own maintenance.
 
@@ -87,11 +87,11 @@ Even with the same commit, differences in compilers, dependencies or build-time 
 
 Where practical, build a deployable artifact once, test that artifact and promote it through environments. Record its identity, such as a content digest, alongside the source revision and deployment record. Keep environment-specific configuration explicit.
 
-This doesn't guarantee a successful deployment. Production has real traffic, real data and a talent for finding things you didn't think to simulate. But it removes one uncomfortable uncertainty: whether the thing you shipped was the thing you examined.
+This doesn't guarantee a successful deployment. Production has real traffic, real data and a talent for finding things nobody thought to simulate. But it removes one uncomfortable uncertainty: whether the thing shipped was the thing examined.
 
 Now revisit the colleague's question.
 
-You can name the source commit, the checks it passed, the artifact those sources produced and the deployment that installed it. You can also say which parts, such as configuration, may have changed independently.
+The source commit can be named, along with the checks it passed, the artifact those sources produced and the deployment that installed it. It is also possible to say which parts, such as configuration, may have changed independently.
 
 That's the journey from commit to deploy. Git remembers the work. Make names the procedure. CI enforces the chosen checks. Deployment records connect the result to a running system.
 

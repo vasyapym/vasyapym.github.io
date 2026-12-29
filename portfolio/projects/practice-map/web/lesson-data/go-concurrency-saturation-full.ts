@@ -4,7 +4,7 @@ export const sections: readonly LessonSection[] = [
   {
     heading: null,
     blocks: [
-      {"kind":"p","text":"*A rigorous, beginner-accessible lesson in concurrency, latency, memory, and production engineering.*"},
+      {"kind":"p","text":"*A rigorous lesson in concurrency, latency, memory, and production engineering.*"},
       {"kind":"p","text":"Go is attractive for cloud services because it combines native compilation, lightweight concurrency, garbage collection, and a capable networking library. But these features do not automatically produce fast systems."},
       {"kind":"p","text":"The central distinction is this:"},
       {"kind":"callout","variant":"key","text":"**Go makes concurrency inexpensive to express. Good systems design makes concurrency safe to sustain.**"},
@@ -60,7 +60,7 @@ export const sections: readonly LessonSection[] = [
     blocks: [
       {"kind":"p","text":"For CPU-bound work, useful parallelism is constrained by available CPU capacity. Creating a thousand runnable goroutines does not manufacture additional cores."},
       {"kind":"p","text":"For I/O-bound work, higher concurrency can hide waiting time—but only until some other resource saturates."},
-      {"kind":"p","text":"In containers, verify the effective `GOMAXPROCS` and actual CPU quota behavior of your deployed Go version. A runtime configuration that looks reasonable on a developer workstation may behave differently under CPU throttling."},
+      {"kind":"p","text":"In containers, verify the effective `GOMAXPROCS` and actual CPU quota behavior of the deployed Go version. A runtime configuration that looks reasonable on a developer workstation may behave differently under CPU throttling."},
     ],
   },
   {

@@ -1,16 +1,16 @@
-<!-- lesson-meta: {"id":"go-first-principles-internals","title":"Go: From First Principles to Deep Internals","summary":"A layered guide to Go's concepts and vocabulary, each section ending in internals: why Go looks the way it does (simplicity, three lineages, Go 1 promise, gofmt); packages and modules with Minimal Version Selection; values, zero values, untyped constants and iota; slices and their headers, maps, strings and structs; pointers, escape analysis and value semantics; functions, closures, defer and panic; methods, receivers and method sets; implicit interfaces and their two-word representation, including the nil-interface gotcha; embedding without inheritance; errors as values with wrapping and the errors.Is/As chain; control flow; generics as type sets with GC shape stenciling; goroutines, the GMP scheduler, channels, select and the happens-before memory model; the runtime and tri-color GC; the toolchain; sharp tools; idioms; and a field guide to classic gotchas.","concepts":[],"tier":1,"complexity":4,"practicePrompt":"Write a small Go module (go.mod with go 1.24+) and exercise three mechanisms from the guide: (1) a slice whose append is forced to copy via the full slice expression, printed before and after; (2) the typed-nil-interface gotcha, an error return of a nil *MyError read through err != nil; (3) go build -gcflags=-m on a function that escapes a pointer and one that does not. Then run the same code with go test -race against a concurrent map write. No Go toolchain was run in this environment — run and verify it yourself.","checkPrompt":"Without a compiler, explain precisely: what a slice header contains and why append must always be reassigned; the difference between a type definition and an alias; why an interface holding a nil pointer is not nil, and what the two-word interface representation has to do with it; the method set difference between T and *T and why it decides interface satisfaction; how the GMP scheduler schedules, steals work and parks network-blocked goroutines; what happens-before buys you and what a torn multi-word race can do; how the tri-color concurrent GC stays correct with write barriers and what GOGC and GOMEMLIMIT tune; how MVS differs from newest-wins resolution and why major versions change the import path.","references":["The Go Programming Language Specification — https://go.dev/ref/spec","Effective Go — https://go.dev/doc/effective_go","Go 1.22 release notes (loop variables) — https://go.dev/doc/go1.22","Go 1.23: range-over-func iterators (iter package) — https://go.dev/doc/go1.23","Go 1.24: Swiss-table maps, tool directive, b.Loop — https://go.dev/doc/go1.24","Go 1.25: GOMAXPROCS container awareness, Green Tea GC experiment — https://go.dev/doc/go1.25","Rob Pike, Go Proverbs (2015) — https://go-proverbs.github.io/","The Go Memory Model — https://go.dev/ref/mem","Minimal Version Selection, Russ Cox — https://research.swtch.com/vgo-mvs"]} -->
+<!-- lesson-meta: {"id":"go-first-principles-internals","title":"Go: From First Principles to Deep Internals","summary":"A layered guide to Go's concepts and vocabulary, each section ending in internals: why Go looks the way it does (simplicity, three lineages, Go 1 promise, gofmt); packages and modules with Minimal Version Selection; values, zero values, untyped constants and iota; slices and their headers, maps, strings and structs; pointers, escape analysis and value semantics; functions, closures, defer and panic; methods, receivers and method sets; implicit interfaces and their two-word representation, including the nil-interface gotcha; embedding without inheritance; errors as values with wrapping and the errors.Is/As chain; control flow; generics as type sets with GC shape stenciling; goroutines, the GMP scheduler, channels, select and the happens-before memory model; the runtime and tri-color GC; the toolchain; sharp tools; idioms; and a field guide to classic gotchas.","concepts":[],"tier":1,"complexity":4,"practicePrompt":"A small Go module (go.mod with go 1.24+) exercising three mechanisms from the guide: (1) a slice whose append is forced to copy via the full slice expression, printed before and after; (2) the typed-nil-interface gotcha, an error return of a nil *MyError read through err != nil; (3) go build -gcflags=-m on a function that escapes a pointer and one that does not. Then run the same code with go test -race against a concurrent map write. No Go toolchain was run in this environment, so results must be verified by running the code.","checkPrompt":"Without a compiler, state precisely: what a slice header contains and why append must always be reassigned; the difference between a type definition and an alias; why an interface holding a nil pointer is not nil, and what the two-word interface representation has to do with it; the method set difference between T and *T and why it decides interface satisfaction; how the GMP scheduler schedules, steals work and parks network-blocked goroutines; what happens-before guarantees and what a torn multi-word race can do; how the tri-color concurrent GC stays correct with write barriers and what GOGC and GOMEMLIMIT tune; how MVS differs from newest-wins resolution and why major versions change the import path.","references":["The Go Programming Language Specification — https://go.dev/ref/spec","Effective Go — https://go.dev/doc/effective_go","Go 1.22 release notes (loop variables) — https://go.dev/doc/go1.22","Go 1.23: range-over-func iterators (iter package) — https://go.dev/doc/go1.23","Go 1.24: Swiss-table maps, tool directive, b.Loop — https://go.dev/doc/go1.24","Go 1.25: GOMAXPROCS container awareness, Green Tea GC experiment — https://go.dev/doc/go1.25","Rob Pike, Go Proverbs (2015) — https://go-proverbs.github.io/","The Go Memory Model — https://go.dev/ref/mem","Minimal Version Selection, Russ Cox — https://research.swtch.com/vgo-mvs"]} -->
 
 # Go: From First Principles to Deep Internals
 
-*A layered guide to the concepts and vocabulary of the Go programming language. Each section starts simple and ends deep, so beginners can read the first half of a section and move on, while experienced readers can dig into the internals.*
+*A layered guide to the concepts and vocabulary of the Go programming language. Each section starts simple and ends deep: the first half of a section gives the working model, while the second half digs into the internals.*
 
 ---
 
 ## 1. The Philosophy: Why Go Looks the Way It Does
 
-Go was designed at Google around 2007 by Robert Griesemer, Rob Pike, and Ken Thompson. It was released publicly in 2009 and reached version 1.0 in 2012. To understand Go, you have to understand what it was reacting against: slow C++ builds, sprawling class hierarchies, and the difficulty of writing concurrent network servers at scale. Go's designers did not try to invent new ideas. They selected old, proven ideas and removed almost everything else.
+Go was designed at Google around 2007 by Robert Griesemer, Rob Pike, and Ken Thompson. It was released publicly in 2009 and reached version 1.0 in 2012. Understanding Go requires understanding what it was reacting against: slow C++ builds, sprawling class hierarchies, and the difficulty of writing concurrent network servers at scale. Go's designers did not try to invent new ideas. They selected old, proven ideas and removed almost everything else.
 
-The central value is **simplicity**, which in Go does not mean "easy for the language designer." It means that the language is small enough to hold in your head. The whole specification can be read in an afternoon. The deliberate omissions include classical inheritance, exceptions, operator overloading, implicit numeric conversions, default arguments, and (until 2022) generics. Each omission is a trade-off: a little more typing in exchange for code whose behavior is obvious to anyone reading it. The Go community often puts it this way: code is read far more often than it is written, so optimize for the reader.
+The central value is **simplicity**, which in Go does not mean "easy for the language designer." It means that the language is small enough to keep in mind as a whole. The whole specification can be read in an afternoon. The deliberate omissions include classical inheritance, exceptions, operator overloading, implicit numeric conversions, default arguments, and (until 2022) generics. Each omission is a trade-off: a little more typing in exchange for code whose behavior is obvious to anyone reading it. The Go community often puts it this way: code is read far more often than it is written, so optimize for the reader.
 
 Three intellectual lineages meet in Go. From **C** it takes its syntax, its value semantics, and its "close to the machine" mindset. From **Pascal, Modula, and Oberon** (Griesemer's heritage) it takes packages, declaration syntax that reads left to right, and fast single-pass compilation. From **Tony Hoare's Communicating Sequential Processes (CSP)**, filtered through Pike's earlier languages Newsqueak, Alef, and Limbo, it takes goroutines and channels.
 
@@ -29,13 +29,13 @@ An executable program must contain a package named `main` with a function `func 
 3. Each package's `init()` functions run. A package may have several, and they take no arguments.
 4. Finally, `main` runs.
 
-When `main` returns, the program exits immediately. It does not wait for other goroutines to finish, which surprises almost every beginner.
+When `main` returns, the program exits immediately. It does not wait for other goroutines to finish, which is a common surprise.
 
 **Visibility** is controlled by capitalization, not by keywords. An identifier that begins with an uppercase letter (`Println`, `Reader`) is **exported**, meaning visible outside its package. A lowercase identifier (`buffer`, `parse`) is **unexported**, meaning private to the package. There is no `public`, `private`, or `protected`. The unit of encapsulation is the package, not the type. A related convention reinforces this: a directory named `internal` can only be imported by code rooted at the parent of that directory. This gives library authors a way to share code between their own packages without exposing it as public API.
 
 A **module** is a collection of packages versioned together. It is defined by a `go.mod` file declaring the module path (for example `github.com/alice/tool`), the minimum Go version, and its dependencies. The companion file `go.sum` records cryptographic hashes of dependency contents so builds are verifiable and reproducible. Modules replaced the older **GOPATH** workspace model. They arrived in Go 1.11 and became the default in 1.16.
 
-Under the hood, Go resolves dependency versions with **Minimal Version Selection (MVS)**, an algorithm designed by Russ Cox. Most package managers pick the *newest* version that satisfies all constraints. MVS instead picks the *oldest* version that satisfies every stated minimum. The result is deterministic and requires no SAT solver, and your build doesn't silently change just because someone published a new release. MVS relies on **semantic import versioning**: a breaking major version must change the import path, so v2 and later live at paths like `example.com/lib/v2`. This lets v1 and v2 coexist in a single build. Downloads go through a module proxy (by default `proxy.golang.org`) and are checked against a global transparency log called the checksum database (`sum.golang.org`). Newer features include **workspaces** (`go.work`, 1.18) for developing several modules together, the **toolchain directive** (1.21), which lets a module request a specific Go toolchain that the `go` command can fetch automatically, and the **tool directive** (1.24), which tracks developer tools as module dependencies.
+Under the hood, Go resolves dependency versions with **Minimal Version Selection (MVS)**, an algorithm designed by Russ Cox. Most package managers pick the *newest* version that satisfies all constraints. MVS instead picks the *oldest* version that satisfies every stated minimum. The result is deterministic and requires no SAT solver, and a build does not silently change just because someone published a new release. MVS relies on **semantic import versioning**: a breaking major version must change the import path, so v2 and later live at paths like `example.com/lib/v2`. This lets v1 and v2 coexist in a single build. Downloads go through a module proxy (by default `proxy.golang.org`) and are checked against a global transparency log called the checksum database (`sum.golang.org`). Newer features include **workspaces** (`go.work`, 1.18) for developing several modules together, the **toolchain directive** (1.21), which lets a module request a specific Go toolchain that the `go` command can fetch automatically, and the **tool directive** (1.24), which tracks developer tools as module dependencies.
 
 ---
 
@@ -45,20 +45,20 @@ Go is **statically typed**: every expression has a type known at compile time. I
 
 ### Declaring variables
 
-You can declare variables with `var`:
+Variables are declared with `var`:
 
 ```go
 var count int
 var name = "gopher"
 ```
 
-Inside functions, you can use the **short variable declaration**:
+Inside functions, the **short variable declaration** is available:
 
 ```go
 n := 42
 ```
 
-The `:=` form declares *and* initializes, and the compiler infers the type. It only works inside functions. It has a subtle rule: in a multi-variable form like `a, err := f()`, at least one variable on the left must be new, and any existing ones in the *same scope* are simply assigned. If you use `:=` inside a nested block, you create a *new* variable that **shadows** the outer one. Accidental shadowing of `err` is a classic source of bugs.
+The `:=` form declares *and* initializes, and the compiler infers the type. It only works inside functions. It has a subtle rule: in a multi-variable form like `a, err := f()`, at least one variable on the left must be new, and any existing ones in the *same scope* are simply assigned. Using `:=` inside a nested block creates a *new* variable that **shadows** the outer one. Accidental shadowing of `err` is a classic source of bugs.
 
 ### Zero values
 
@@ -86,7 +86,7 @@ This is more than a safety feature. It is a design principle. Idiomatic Go types
 
 ### Constants and iota
 
-**Constants** are declared with `const`, and Go's treatment of them is quietly sophisticated. Constants are frequently **untyped**. The literal `1 << 100` is a perfectly valid constant expression, because the compiler represents untyped constants with arbitrary precision (the spec requires at least 256 bits for integers). An untyped constant takes on a concrete type only when it is used in a context that demands one. That is why `const big = 1 << 100; fmt.Println(big >> 98)` compiles and prints 4. Untyped constants give you the convenience of implicit conversion without the dangers of implicit conversion between variables.
+**Constants** are declared with `const`, and Go's treatment of them is quietly sophisticated. Constants are frequently **untyped**. The literal `1 << 100` is a perfectly valid constant expression, because the compiler represents untyped constants with arbitrary precision (the spec requires at least 256 bits for integers). An untyped constant takes on a concrete type only when it is used in a context that demands one. That is why `const big = 1 << 100; fmt.Println(big >> 98)` compiles and prints 4. Untyped constants provide the convenience of implicit conversion without the dangers of implicit conversion between variables.
 
 **iota** is a counter usable in constant declarations. It starts at 0 in each `const` block and increments on each line, which makes it the idiomatic way to create enumerations and bit flags:
 
@@ -116,7 +116,7 @@ A **type definition** creates a brand-new, distinct type:
 type Celsius float64
 ```
 
-`Celsius` shares its **underlying type** with `float64` but is not interchangeable with it. You cannot add a `Celsius` to a `Fahrenheit` by accident, and you can attach methods to `Celsius`.
+`Celsius` shares its **underlying type** with `float64` but is not interchangeable with it. A `Celsius` cannot be added to a `Fahrenheit` by accident, and methods can be attached to `Celsius`.
 
 A **type alias** creates another name for the *same* type:
 
@@ -126,7 +126,7 @@ type MyFloat = float64
 
 Aliases exist mainly to support gradual code migration across packages.
 
-The distinction between a type and its underlying type becomes central once you get to generics.
+The distinction between a type and its underlying type becomes central once generics enter the picture.
 
 ---
 
@@ -138,7 +138,7 @@ An **array** has a fixed length that is part of its type. `[4]int` and `[5]int` 
 
 ### Slices
 
-A **slice** is Go's workhorse sequence type, and understanding it precisely separates novices from experts.
+A **slice** is Go's workhorse sequence type, and understanding it precisely is foundational to working with Go.
 
 A slice is a small descriptor, often called the **slice header**, with three fields:
 
@@ -148,11 +148,11 @@ A slice is a small descriptor, often called the **slice header**, with three fie
 
 The header is passed by value, but the array it points to is shared. Slicing an existing slice or array with `s[low:high]` creates a new header over the *same* memory, with no copying involved.
 
-The built-in `append` adds elements. If there is spare capacity, `append` writes into the existing array and returns a header with a larger length. If there isn't, it allocates a new, larger array, copies the elements over, and returns a header pointing to the new array. Growth is roughly doubling for small slices, tapering toward about 1.25× for large ones. Because the new header may or may not point to the same array, you must always use the result: `s = append(s, x)`.
+The built-in `append` adds elements. If there is spare capacity, `append` writes into the existing array and returns a header with a larger length. If there isn't, it allocates a new, larger array, copies the elements over, and returns a header pointing to the new array. Growth is roughly doubling for small slices, tapering toward about 1.25× for large ones. Because the new header may or may not point to the same array, the result must always be used: `s = append(s, x)`.
 
-This design produces the famous **aliasing gotcha**. Two slices can share an array, so appending to one can silently overwrite data visible through the other, but only when spare capacity existed. The **full slice expression** `s[low:high:max]` limits capacity so that a later append is forced to copy. Experts reach for it when handing sub-slices to code they don't control.
+This design produces the famous **aliasing gotcha**. Two slices can share an array, so appending to one can silently overwrite data visible through the other, but only when spare capacity existed. The **full slice expression** `s[low:high:max]` limits capacity so that a later append is forced to copy. This is the standard tool when handing sub-slices to code outside one's control.
 
-Slices are created with a composite literal (`[]int{1, 2, 3}`), by slicing, or with `make([]T, length, capacity)`. A **nil slice** has no underlying array. It is fully usable: its length is zero, you can range over it, and you can append to it.
+Slices are created with a composite literal (`[]int{1, 2, 3}`), by slicing, or with `make([]T, length, capacity)`. A **nil slice** has no underlying array. It is fully usable: its length is zero, it supports range and append.
 
 ### Maps
 
@@ -185,7 +185,7 @@ A **struct** is a typed collection of named fields. Structs are values, and assi
 
 A **pointer** holds the address of a value. `&x` takes the address of `x`, and `*p` dereferences `p`. Unlike C, Go has **no pointer arithmetic** outside the `unsafe` package, and the garbage collector manages memory, so dangling pointers are impossible in safe code. It is perfectly legal, and idiomatic, to return a pointer to a local variable. The compiler notices that the value outlives the function and places it on the heap.
 
-That decision is made by **escape analysis**. At compile time, the compiler determines whether each value's lifetime is provably confined to its function. If it is, the value lives on the goroutine's stack, where it is essentially free. If it "escapes" (by being returned via pointer, stored in a longer-lived structure, captured by certain closures, or passed through an interface in ways the compiler can't see through), it is heap-allocated and later collected. You can inspect these decisions with `go build -gcflags=-m`. Performance-oriented Go is largely the art of avoiding unnecessary escapes.
+That decision is made by **escape analysis**. At compile time, the compiler determines whether each value's lifetime is provably confined to its function. If it is, the value lives on the goroutine's stack, where it is essentially free. If it "escapes" (by being returned via pointer, stored in a longer-lived structure, captured by certain closures, or passed through an interface in ways the compiler can't see through), it is heap-allocated and later collected. These decisions can be inspected with `go build -gcflags=-m`. Performance-oriented Go is largely the art of avoiding unnecessary escapes.
 
 The cardinal rule is that **Go passes everything by value**. Assignment, function arguments, and method receivers all make copies. What varies is *what* gets copied:
 
@@ -205,7 +205,7 @@ In practice, composite literals like `&Config{Port: 80}` are more common than `n
 
 ## 6. Functions, Closures, Defer, Panic, and Recover
 
-Functions are first-class values. They can be assigned to variables, passed as arguments, and returned from other functions. Functions can return **multiple values**, which is the foundation of Go's error handling: `result, err := doThing()`. Results can be **named**, in which case they act as pre-declared variables and a bare `return` returns their current values. Use this sparingly, because bare returns hurt readability in long functions. **Variadic** functions accept a variable number of trailing arguments (`func sum(nums ...int)`). You can spread a slice into them with `sum(values...)`.
+Functions are first-class values. They can be assigned to variables, passed as arguments, and returned from other functions. Functions can return **multiple values**, which is the foundation of Go's error handling: `result, err := doThing()`. Results can be **named**, in which case they act as pre-declared variables and a bare `return` returns their current values. Use this sparingly, because bare returns hurt readability in long functions. **Variadic** functions accept a variable number of trailing arguments (`func sum(nums ...int)`). A slice can be spread into them with `sum(values...)`.
 
 A **closure** is a function literal that captures variables from its surrounding scope *by reference*: the closure and the enclosing function share the same variable. For over a decade, this interacted badly with loops. The loop variable was a single variable reused across iterations, so goroutines or closures launched inside a loop often all saw its final value. Go 1.22 changed the semantics so that each iteration of a `for` loop has its own fresh variable, for modules declaring `go 1.22` or later. Older codebases still contain the defensive idiom `v := v` from before the fix.
 
@@ -229,7 +229,7 @@ Historically, `defer` carried measurable overhead. Since Go 1.14, most defers ar
 
 ## 7. Methods and Receivers
 
-A **method** is a function with a **receiver**, a special parameter that binds it to a type: `func (c Celsius) String() string`. You can define methods on any named type declared in the same package, not just on structs. That includes named slices, maps, and function types.
+A **method** is a function with a **receiver**, a special parameter that binds it to a type: `func (c Celsius) String() string`. Methods can be defined on any named type declared in the same package, not just on structs. That includes named slices, maps, and function types.
 
 Receivers come in two forms:
 
@@ -287,7 +287,7 @@ case string:
 }
 ```
 
-Assertions can also target *interfaces*, which lets you check for optional capabilities. For example, `if wt, ok := r.(io.Writer); ok { ... }` is how `io.Copy` opportunistically uses fast paths.
+Assertions can also target *interfaces*, which allows checking for optional capabilities. For example, `if wt, ok := r.(io.Writer); ok { ... }` is how `io.Copy` opportunistically uses fast paths.
 
 ### What an interface value really is
 
@@ -295,7 +295,7 @@ An interface value is a **two-word pair: (dynamic type, dynamic value)**. For no
 
 This representation explains Go's most notorious gotcha, the **nil interface versus interface holding a nil pointer**. An interface is `nil` only when *both* words are nil. If a function returns a `*MyError` that happens to be nil, but its declared return type is `error`, the caller receives an interface whose type word is `*MyError` and whose value word is nil. That interface is **not** equal to `nil`, so `err != nil` evaluates to true. The rule of thumb: return a literal `nil` for "no error," never a typed nil pointer.
 
-A small idiom lets you assert at compile time that a type satisfies an interface:
+A small idiom asserts at compile time that a type satisfies an interface:
 
 ```go
 var _ io.Writer = (*MyWriter)(nil)
@@ -335,7 +335,7 @@ if err != nil {
 }
 ```
 
-Critics call this verbose. Proponents argue it makes every failure path explicit and visible in the code, with no invisible control flow jumping across stack frames. Pike's essay "Errors are values" makes the deeper point: because errors are ordinary values, you can program with them. You can store them, aggregate them, and design APIs, like `bufio.Scanner`, that defer error checks until the end.
+Critics call this verbose. Proponents argue it makes every failure path explicit and visible in the code, with no invisible control flow jumping across stack frames. Pike's essay "Errors are values" makes the deeper point: because errors are ordinary values, they can be programmed with — stored, aggregated, and used to design APIs, like `bufio.Scanner`, that defer error checks until the end.
 
 Errors come in several vocabulary-defining flavors:
 
@@ -348,7 +348,7 @@ Since Go 1.13, the `%w` verb in `fmt.Errorf` wraps an error. Two functions then 
 - `errors.Is(err, target)` searches the chain for a matching value.
 - `errors.As(err, &target)` searches for a matching type and extracts it.
 
-Go 1.20 added `errors.Join` and support for multiple `%w` verbs, so an error chain became an error *tree*. A good discipline is to wrap errors with context at each layer ("reading config: opening file: permission denied") and to decide deliberately whether a wrapped error is part of your API. Wrapping exposes the underlying cause to callers, which is a compatibility commitment.
+Go 1.20 added `errors.Join` and support for multiple `%w` verbs, so an error chain became an error *tree*. A good discipline is to wrap errors with context at each layer ("reading config: opening file: permission denied") and to decide deliberately whether a wrapped error is part of the public API. Wrapping exposes the underlying cause to callers, which is a compatibility commitment.
 
 ---
 
@@ -391,7 +391,7 @@ Each type parameter has a **constraint**, and constraints are simply interfaces,
 
 - A traditional method-only interface has the type set "all types with these methods."
 - Interfaces used as constraints may also contain **union elements** such as `int | float64 | string`, which restrict the type set explicitly.
-- The **tilde** operator `~T` means "any type whose *underlying* type is `T`." So `~int` admits both `int` and your own `type UserID int`.
+- The **tilde** operator `~T` means "any type whose *underlying* type is `T`." So `~int` admits both `int` and any defined type like `type UserID int`.
 - The predeclared constraint **`comparable`** admits types supporting `==`.
 - The package `cmp` provides `cmp.Ordered` for types supporting `<`.
 
@@ -419,17 +419,17 @@ Generics unlocked several standard library additions:
 - The built-ins **`min`**, **`max`**, and **`clear`** (1.21).
 - **Range-over-func iterators** (1.23), standardized as `iter.Seq[V]` and `iter.Seq2[K, V]`.
 
-An `iter.Seq[V]` is simply a function of the form `func(yield func(V) bool)`. The range loop calls it, passing a synthesized `yield` function that runs the loop body. If `yield` returns false, the loop has broken early and the iterator should stop. This is a "push" iterator. `iter.Pull` converts it into a "pull" iterator when you need to step through values manually.
+An `iter.Seq[V]` is simply a function of the form `func(yield func(V) bool)`. The range loop calls it, passing a synthesized `yield` function that runs the loop body. If `yield` returns false, the loop has broken early and the iterator should stop. This is a "push" iterator. `iter.Pull` converts it into a "pull" iterator when values need to be stepped through manually.
 
 ---
 
 ## 13. Concurrency: Goroutines, Channels, and Select
 
-Concurrency is Go's signature feature, and its design reflects a precise distinction Pike emphasizes. **Concurrency** is the *composition* of independently executing processes, a way of structuring a program. **Parallelism** is the *simultaneous execution* of computations, a property of how the program runs. Go gives you tools for concurrency, and parallelism follows when hardware permits.
+Concurrency is Go's signature feature, and its design reflects a precise distinction Pike emphasizes. **Concurrency** is the *composition* of independently executing processes, a way of structuring a program. **Parallelism** is the *simultaneous execution* of computations, a property of how the program runs. Go provides tools for concurrency, and parallelism follows when hardware permits.
 
 ### Goroutines
 
-A **goroutine** is a function executing concurrently with other goroutines in the same address space. You start one by prefixing a call with `go`:
+A **goroutine** is a function executing concurrently with other goroutines in the same address space. A goroutine is started by prefixing a call with `go`:
 
 ```go
 go handle(conn)
@@ -449,7 +449,7 @@ The number of Ps equals `GOMAXPROCS`, which defaults to the number of available 
 
 When a P's local queue empties, it checks the global run queue and the network poller, and it **steals** half the work from another P's queue. This technique, **work stealing**, keeps all cores busy without central coordination.
 
-When a goroutine makes a blocking system call, its M detaches from its P, and the P is handed to another M so other goroutines keep running. Network I/O, by contrast, doesn't block threads at all. The **netpoller** integrates with epoll, kqueue, or IOCP, so a goroutine "blocked" on a socket is simply parked until the OS reports readiness. This is why straightforward, synchronous-looking Go network code scales like hand-written event-loop code. You get the performance of asynchronous I/O without "function coloring" or async/await.
+When a goroutine makes a blocking system call, its M detaches from its P, and the P is handed to another M so other goroutines keep running. Network I/O, by contrast, doesn't block threads at all. The **netpoller** integrates with epoll, kqueue, or IOCP, so a goroutine "blocked" on a socket is simply parked until the OS reports readiness. This is why straightforward, synchronous-looking Go network code scales like hand-written event-loop code: it yields the performance of asynchronous I/O without "function coloring" or async/await.
 
 Preemption was originally cooperative, happening at function calls. Since Go 1.14, the runtime also uses **asynchronous preemption** via OS signals, so a tight loop without function calls can no longer starve the scheduler or the garbage collector.
 
@@ -534,7 +534,7 @@ The canonical patterns have names worth knowing:
 - **Semaphores:** often built from a buffered channel.
 - **errgroup** (`golang.org/x/sync/errgroup`): run goroutines, collect the first error, and cancel the rest.
 
-The dominant pitfall is the **goroutine leak**: a goroutine blocked forever on a channel nobody will ever service. It is invisible to the garbage collector, which cannot collect running goroutines. Every goroutine you start should have a clear answer to the question "how does this stop?" `testing/synctest` (stable in 1.25) helps test concurrent code deterministically by running goroutines in an isolated "bubble" with a fake clock.
+The dominant pitfall is the **goroutine leak**: a goroutine blocked forever on a channel nobody will ever service. It is invisible to the garbage collector, which cannot collect running goroutines. Every goroutine started should have a clear answer to the question "how does this stop?" `testing/synctest` (stable in 1.25) helps test concurrent code deterministically by running goroutines in an isolated "bubble" with a fake clock.
 
 ---
 
@@ -547,7 +547,7 @@ The **allocator** descends from TCMalloc. It uses per-P caches (`mcache`) and si
 The **garbage collector** is a **concurrent, tri-color, mark-and-sweep** collector that is **non-generational** and **non-moving**:
 
 - **Tri-color** refers to the classic abstraction. Objects are white (not yet seen), grey (seen, but their references haven't been scanned), or black (fully scanned). Marking proceeds until no grey objects remain, and the remaining white objects are garbage.
-- **Concurrent** means marking happens while your goroutines keep running. To stay correct while the program mutates pointers mid-mark, the compiler inserts **write barriers**. Go uses a hybrid Yuasa/Dijkstra-style barrier (since 1.8) that eliminated stack rescanning and reduced stop-the-world pauses typically to well under a millisecond.
+- **Concurrent** means marking happens while the program's goroutines keep running. To stay correct while the program mutates pointers mid-mark, the compiler inserts **write barriers**. Go uses a hybrid Yuasa/Dijkstra-style barrier (since 1.8) that eliminated stack rescanning and reduced stop-the-world pauses typically to well under a millisecond.
 - **Non-moving** means objects are never relocated. This simplifies interoperation with C.
 - **Non-generational** reflects the fact that escape analysis already keeps many short-lived values off the heap, which weakens the generational hypothesis's payoff for Go.
 
@@ -570,10 +570,10 @@ Go's tooling is unusually integrated and opinionated, and much of the ecosystem'
 - **`go test`** runs tests.
 - **`go vet`** runs static checks for suspicious code, such as mismatched `Printf` arguments or accidentally copied mutexes.
 - **`go fmt`** / `gofmt` formats code.
-- **`go mod tidy`** reconciles dependencies with your imports.
+- **`go mod tidy`** reconciles dependencies with the module's imports.
 - **`go generate`** runs code generators declared in `//go:generate` comments.
 - **`gopls`** is the official language server that powers editor features.
-- **`govulncheck`** reports known vulnerabilities that your code actually calls into.
+- **`govulncheck`** reports known vulnerabilities that the code actually calls into.
 - **`staticcheck`** is a widely used third-party linter.
 
 ### Testing
@@ -656,9 +656,9 @@ Collected in one place, these are the traps that catch even experienced engineer
 
 1. **Typed nil in an interface.** A nil pointer stored in an interface makes the interface non-nil.
 2. **Slice aliasing.** `append` may or may not share memory with the original slice, depending on spare capacity.
-3. **Retained memory.** A small sub-slice of a huge array keeps the entire array alive. Copy the data out if you only need a little of it.
+3. **Retained memory.** A small sub-slice of a huge array keeps the entire array alive. Copy the data out when only a small part of it is needed.
 4. **Concurrent map writes.** These cause fatal, unrecoverable crashes.
-5. **Range copies.** `for _, v := range` gives you copies, so mutating `v` changes nothing in the collection.
+5. **Range copies.** `for _, v := range` yields copies, so mutating `v` changes nothing in the collection.
 6. **`:=` shadowing.** Using `:=` in an inner scope can silently shadow an outer `err`.
 7. **Defer in loops.** Deferred calls accumulate until the *function* returns, not until the iteration ends.
 8. **Early-evaluated defer arguments.** `defer fmt.Println(x)` captures `x`'s value now, not later.
@@ -672,6 +672,6 @@ Collected in one place, these are the traps that catch even experienced engineer
 
 ## 20. The Unifying Mental Model
 
-If you compress Go into a single picture, it looks like this. **Everything is a value, and everything is copied.** Some values are small headers pointing to shared data: slices, maps, channels, strings, and interfaces. **Behavior is decoupled from data**: structs hold state, methods attach behavior, and interfaces describe behavior implicitly, so components connect without knowing each other. **Composition replaces inheritance**: types are built by embedding parts, and polymorphism comes only from interfaces. **Failure is ordinary**: errors are values returned and handled explicitly, and panics are reserved for the truly broken. **Concurrency is structural**: cheap goroutines scheduled across cores by a work-stealing runtime, coordinated through channels, context, and occasionally locks, all governed by a precise happens-before memory model. **The runtime is a silent partner**: it grows stacks, schedules goroutines, integrates with the OS's I/O readiness mechanisms, and collects garbage concurrently with short pauses. **The toolchain enforces the culture**: one format, built-in testing, race detection, profiling, trivial cross-compilation, and a compatibility promise that lets code written a decade ago build today.
+Compressed into a single picture, Go looks like this. **Everything is a value, and everything is copied.** Some values are small headers pointing to shared data: slices, maps, channels, strings, and interfaces. **Behavior is decoupled from data**: structs hold state, methods attach behavior, and interfaces describe behavior implicitly, so components connect without knowing each other. **Composition replaces inheritance**: types are built by embedding parts, and polymorphism comes only from interfaces. **Failure is ordinary**: errors are values returned and handled explicitly, and panics are reserved for the truly broken. **Concurrency is structural**: cheap goroutines scheduled across cores by a work-stealing runtime, coordinated through channels, context, and occasionally locks, all governed by a precise happens-before memory model. **The runtime is a silent partner**: it grows stacks, schedules goroutines, integrates with the OS's I/O readiness mechanisms, and collects garbage concurrently with short pauses. **The toolchain enforces the culture**: one format, built-in testing, race detection, profiling, trivial cross-compilation, and a compatibility promise that lets code written a decade ago build today.
 
 Go's deepest idea is that most of software engineering's difficulty is social and temporal: many people maintaining code over many years. A language can help most by being small, explicit, uniform, and fast to build. The features Go lacks are as deliberate as the ones it has. Mastery of Go means understanding its mechanisms precisely, as described above, and also internalizing that restraint: writing the plain, obvious code the language was designed to make natural.

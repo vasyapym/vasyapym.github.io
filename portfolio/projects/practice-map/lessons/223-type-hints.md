@@ -13,11 +13,11 @@ Static type checking belongs to the first life. It examines descriptions of poss
 
 Suppose a TypeScript function declares that its argument is a `number`. A checker can object when another function passes it a string. In ordinary TypeScript compilation, the annotation itself disappears from the resulting JavaScript. There is no little official stationed at the entrance to the function inspecting numbers.
 
-Python takes a slightly different route. Its type annotations can be available to programs at runtime. Libraries use them for purposes such as building data models. But Python itself does not generally enforce function annotations when you call the function.
+Python takes a slightly different route. Its type annotations can be available to programs at runtime. Libraries use them for purposes such as building data models. But Python itself does not generally enforce function annotations when the function is called.
 
 Write a Python function expecting an `int`, give it a string, and the function can quite happily begin work. Whether it finishes is another matter.
 
-The distinction matters because checking your own program and inspecting the world outside it are two different jobs.
+The distinction matters because checking a program and inspecting the world outside it are two different jobs.
 
 ## The remarkably useful art of guessing
 
@@ -25,7 +25,7 @@ People sometimes imagine that adopting types means writing down everything the c
 
 Fortunately, computers can be persuaded to do some of the paperwork.
 
-If you write `const quantity = 12` in TypeScript, the checker can infer a type from the value. In this case it can even retain the specific literal type `12`. A changeable variable initialized with the same value will ordinarily get the broader type `number`.
+If `const quantity = 12` is written in TypeScript, the checker can infer a type from the value. In this case it can even retain the specific literal type `12`. A changeable variable initialized with the same value will ordinarily get the broader type `number`.
 
 A Python checker can likewise work out that a local variable initialized with an integer contains an integer, without an explicit annotation.
 
@@ -35,7 +35,7 @@ Inference is especially pleasant inside short functions. At the boundaries betwe
 
 Imagine a function that calculates a delivery fee and happens to return a whole number today. Is that because delivery fees must be whole numbers, or because nobody has introduced a fractional fee yet?
 
-The implementation tells you what happens. A thoughtfully chosen interface tells you what other people are entitled to depend on.
+The implementation shows what happens. A thoughtfully chosen interface shows what other people are entitled to depend on.
 
 ## Does a duck need a certificate?
 
@@ -65,11 +65,11 @@ Now the order arrives over the network.
 
 The server receives some JSON. There might be a quantity. It might be a number. It might be negative. It might be a perfectly respectable number of pizzas for a wedding and a deeply unreasonable number for a bicycle courier.
 
-Writing a TypeScript assertion such as `data as Order` does not inspect any of this. Neither does Python's `typing.cast`. Both can persuade a checker to accept a description you supply. Neither makes the description true.
+Writing a TypeScript assertion such as `data as Order` does not inspect any of this. Neither does Python's `typing.cast`. Both can persuade a checker to accept a supplied description. Neither makes the description true.
 
 A runtime validator does a different job. It examines the actual value, checks the required fields and their contents, and rejects or deliberately converts unsuitable input.
 
-In TypeScript, `unknown` is a useful starting point for uncertain data because it generally requires you to establish something about a value before using it. In Python, `object` can serve a similar purpose in checked code. Both languages also have escape hatches called `any` or `Any`, which allow much more to pass unchecked.
+In TypeScript, `unknown` is a useful starting point for uncertain data because it generally requires establishing something about a value before using it. In Python, `object` can serve a similar purpose in checked code. Both languages also have escape hatches called `any` or `Any`, which allow much more to pass unchecked.
 
 The difference is roughly the difference between an unopened parcel and a parcel someone has already signed for.
 
@@ -79,7 +79,7 @@ Even a validated order still needs business checks. A valid customer ID does not
 
 ## When types pay rent
 
-Gradual typing lets checked and less-checked code coexist. You can start with the functions that handle orders, leave an old reporting script alone, and improve coverage over time. The exact guarantees depend on checker settings and on how much unchecked information crosses into checked code.
+Gradual typing lets checked and less-checked code coexist. A project can start with the functions that handle orders, leave an old reporting script alone, and improve coverage over time. The exact guarantees depend on checker settings and on how much unchecked information crosses into checked code.
 
 The best investment is often a distinction that travels far.
 
@@ -89,4 +89,4 @@ Less attractive is a type so clever that six colleagues must convene to understa
 
 The useful question is not how much of the program has annotations. It is how many mistakes a future change would have to announce before reaching a customer.
 
-A type earns its rent when it remembers something important on your behalf, particularly on a Friday afternoon when you have quite reasonably stopped wanting to remember anything at all.
+A type earns its rent when it remembers something important on someone's behalf, particularly on a Friday afternoon when everyone has quite reasonably stopped wanting to remember anything at all.

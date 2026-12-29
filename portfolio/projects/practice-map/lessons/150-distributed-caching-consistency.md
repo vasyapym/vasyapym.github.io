@@ -1,11 +1,11 @@
 <!--
-lesson-meta: {"practicePrompt":"Take a read path in a project you know and name its pattern (cache-aside, read-through, write-through, write-behind), then write down per key what staleness is acceptable and which consistency model your invalidation actually delivers. Finish by reproducing on paper the cache-aside race that installs a stale value and naming which mechanism — leases, single-flight, or a TTL — would stop it.","checkPrompt":"Without notes, reproduce the model spectrum — linearizability, sequential, causal, session guarantees, eventual — with one anomaly each rules out; re-derive the cache-aside race interleaving; and explain why PACELC, not CAP, is the right frame for a cache."}
+lesson-meta: {"practicePrompt":"Take a familiar read path in a project and name its pattern (cache-aside, read-through, write-through, write-behind), then write down per key what staleness is acceptable and which consistency model the invalidation actually delivers. Finish by reproducing on paper the cache-aside race that installs a stale value and naming which mechanism — leases, single-flight, or a TTL — would stop it.","checkPrompt":"Without notes, reproduce the model spectrum — linearizability, sequential, causal, session guarantees, eventual — with one anomaly each rules out; re-derive the cache-aside race interleaving; and explain why PACELC, not CAP, is the right frame for a cache."}
 -->
-<!-- lesson-theory: {"problem":"Without this vocabulary, teams argue about cache correctness in vague words like 'fresh' and 'eventually right', then get burned by races and stampedes they had no name for. The pain surfaces as user-visible weirdness — your own write not appearing, a value moving backward — that nobody can trace to a cause.","model":"A cache is a deliberate, controlled inconsistency: a copy allowed to disagree with the source of truth in exchange for speed. Consistency models form a contract spectrum — linearizability, sequential, causal, session guarantees, eventual — that specifies which read results are allowed given the write history. Because a cache exists to cut latency, it lives on the weak end of PACELC; the real work is choosing which specific anomalies to rule out, not demanding 'strong consistency' everywhere.","mechanics":"Partitioning spreads the keyspace with consistent hashing and virtual nodes so only about 1/N of keys move when a node joins or leaves, while Redis Cluster instead reassigns 16,384 fixed hash slots; replication adds copies of the data for availability and read throughput; cache-source patterns — cache-aside with invalidate-on-write, read-through, write-through, write-behind, refresh-ahead — trade latency, durability, and freshness differently, and on writes you invalidate rather than update because deletes are idempotent and order-insensitive; stampede defenses are request coalescing (Facebook's leases), probabilistic early expiration (XFetch), TTL jitter, and stale-while-revalidate; session guarantees (read-your-writes, monotonic reads and writes, writes-follow-reads) come cheap via sticky sessions or client version tokens; the operating rule is explicit invalidation with a TTL as a safety net, because invalidation messages eventually get lost.","pitfalls":["Reading CAP as 'pick two of three' — partitions are not optional; the choice is what happens during one","Expecting a normal cache to be linearizable; coordinating every read defeats the purpose of caching","Treating a TTL as the freshness strategy instead of a safety net behind explicit invalidation","Updating the cache on writes instead of deleting; order-dependent updates can permanently install a stale value","Missing the cache-aside race where a slow reader re-installs an old value after the writer's invalidation","Assuming eventual consistency says anything about what you can read in the meantime; it is only a liveness promise","Believing consistent hashing balances load; it balances keys, and a hot key still overloads one shard","Conflating sequential consistency with linearizability; sequential allows reads behind wall-clock time","Using write-behind and then treating the cache as if it had database-grade durability","Setting one consistency policy for all data instead of per-key decisions based on the cost of staleness"],"whenNot":"This lesson is about data caches in front of a source of truth; it does not cover CPU hardware caches, CDN edge configuration, or database replication protocols in depth. It also does not claim any single pattern is best — the choice belongs to the data and the business, key by key."} -->
+<!-- lesson-theory: {"problem":"Without this vocabulary, teams argue about cache correctness in vague words like 'fresh' and 'eventually right', then get burned by races and stampedes they had no name for. The pain surfaces as user-visible weirdness — a client's own write not appearing, a value moving backward — that nobody can trace to a cause.","model":"A cache is a deliberate, controlled inconsistency: a copy allowed to disagree with the source of truth in exchange for speed. Consistency models form a contract spectrum — linearizability, sequential, causal, session guarantees, eventual — that specifies which read results are allowed given the write history. Because a cache exists to cut latency, it lives on the weak end of PACELC; the real work is choosing which specific anomalies to rule out, not demanding 'strong consistency' everywhere.","mechanics":"Partitioning spreads the keyspace with consistent hashing and virtual nodes so only about 1/N of keys move when a node joins or leaves, while Redis Cluster instead reassigns 16,384 fixed hash slots; replication adds copies of the data for availability and read throughput; cache-source patterns — cache-aside with invalidate-on-write, read-through, write-through, write-behind, refresh-ahead — trade latency, durability, and freshness differently, and writes invalidate rather than update because deletes are idempotent and order-insensitive; stampede defenses are request coalescing (Facebook's leases), probabilistic early expiration (XFetch), TTL jitter, and stale-while-revalidate; session guarantees (read-your-writes, monotonic reads and writes, writes-follow-reads) come cheap via sticky sessions or client version tokens; the operating rule is explicit invalidation with a TTL as a safety net, because invalidation messages eventually get lost.","pitfalls":["Reading CAP as 'pick two of three' — partitions are not optional; the choice is what happens during one","Expecting a normal cache to be linearizable; coordinating every read defeats the purpose of caching","Treating a TTL as the freshness strategy instead of a safety net behind explicit invalidation","Updating the cache on writes instead of deleting; order-dependent updates can permanently install a stale value","Missing the cache-aside race where a slow reader re-installs an old value after the writer's invalidation","Assuming eventual consistency says anything about what a reader can see in the meantime; it is only a liveness promise","Believing consistent hashing balances load; it balances keys, and a hot key still overloads one shard","Conflating sequential consistency with linearizability; sequential allows reads behind wall-clock time","Using write-behind and then treating the cache as if it had database-grade durability","Setting one consistency policy for all data instead of per-key decisions based on the cost of staleness"],"whenNot":"This lesson is about data caches in front of a source of truth; it does not cover CPU hardware caches, CDN edge configuration, or database replication protocols in depth. It also does not claim any single pattern is best — the choice belongs to the data and the business, key by key."} -->
 
 # Distributed Caching and Consistency Models
 
-*A lesson in how fast systems lie to you, and how to choose which lies are acceptable*
+*A lesson in how fast systems lie, and how to choose which lies are acceptable*
 
 ---
 
@@ -15,7 +15,7 @@ Every computer system is shaped by a basic fact: fast storage is small and expen
 
 A **cache** is the engineering answer to this gap. It keeps a copy of some data in a faster place, betting that the data will be asked for again soon. The bet usually pays off because real workloads are skewed. A small fraction of the data (the popular user profiles, the trending product, the current session) receives most of the requests. This is often described with Zipfian distributions, and it is the empirical fact that makes caching worthwhile. If access were uniformly random across a huge dataset, caches would hardly help.
 
-The most important idea in this lesson is this: **a cache is a copy, and a copy can disagree with the original.** Once you have two places holding "the same" data, you have to answer an awkward question: *when they disagree, what is the truth, and what is a reader allowed to see?*
+The most important idea in this lesson is this: **a cache is a copy, and a copy can disagree with the original.** Once two places hold "the same" data, an awkward question has to be answered: *when they disagree, what is the truth, and what is a reader allowed to see?*
 
 That question is what **consistency models** exist to answer. Phil Karlton's well-known line, "There are only two hard things in computer science: cache invalidation and naming things," is a joke about exactly this.
 
@@ -23,15 +23,15 @@ That question is what **consistency models** exist to answer. Phil Karlton's wel
 
 ## Part II: From One Cache to Many
 
-Consider a single application server with an in-memory hash map holding recent database results. This is a **local cache**. It is very fast, with no network hop, but it has two weaknesses. Its capacity is limited to one machine's memory, and when you run twenty application servers you have twenty independent caches. Each warms up separately, each holds its own copy, and each can disagree with the others.
+Consider a single application server with an in-memory hash map holding recent database results. This is a **local cache**. It is very fast, with no network hop, but it has two weaknesses. Its capacity is limited to one machine's memory, and running twenty application servers produces twenty independent caches. Each warms up separately, each holds its own copy, and each can disagree with the others.
 
-A **distributed cache** such as Memcached, Redis Cluster, Hazelcast, or Apache Ignite moves the cached data into a dedicated tier of machines that every application server shares. This gives you pooled memory across many nodes and a single logical cache that all clients see. In exchange, you now have a distributed system, and distributed systems bring their own problems.
+A **distributed cache** such as Memcached, Redis Cluster, Hazelcast, or Apache Ignite moves the cached data into a dedicated tier of machines that every application server shares. This provides pooled memory across many nodes and a single logical cache that all clients see. In exchange, there is now a distributed system, and distributed systems bring their own problems.
 
 Two mechanisms make a cache tier "distributed," and they serve different purposes.
 
 ### Partitioning (sharding): spreading the data
 
-If you have a terabyte of cached data and machines with 64 GB of RAM each, you need to split the keyspace across nodes. The naive method is `node = hash(key) mod N`. It works until you add or remove a node. When N changes, nearly every key maps to a different node. Your hit rate collapses, and every request falls through to the database at once.
+With a terabyte of cached data and machines with 64 GB of RAM each, the keyspace has to be split across nodes. The naive method is `node = hash(key) mod N`. It works until a node is added or removed. When N changes, nearly every key maps to a different node. The hit rate collapses, and every request falls through to the database at once.
 
 **Consistent hashing**, introduced by Karger et al. in 1997, fixes this. Picture the hash space as a ring. Each node is hashed to one or more points on the ring, and each key belongs to the first node found clockwise from the key's own hash. When a node joins or leaves, only the keys in its arc of the ring move, which on average is about 1/N of the data. Real implementations place each physical node at many points on the ring, called **virtual nodes**, so that load evens out and a departing node's keys are scattered across many survivors instead of landing on one neighbor.
 
@@ -39,9 +39,9 @@ If you have a terabyte of cached data and machines with 64 GB of RAM each, you n
 
 ### Replication: copying the data
 
-Partitioning gives you capacity. **Replication** gives you availability and read throughput by storing each piece of data on more than one node. If the primary for a key dies, a replica can take over.
+Partitioning provides capacity. **Replication** provides availability and read throughput by storing each piece of data on more than one node. If the primary for a key dies, a replica can take over.
 
-Replication also means you now have copies of copies. The database is the source of truth, the cache primary holds a copy, and the cache replicas hold copies of that. Each of these links can lag.
+Replication also means copies of copies exist. The database is the source of truth, the cache primary holds a copy, and the cache replicas hold copies of that. Each of these links can lag.
 
 ---
 
@@ -53,9 +53,9 @@ Before discussing consistency in the abstract, it helps to see the concrete patt
 
 **Read-through.** This is like cache-aside, except the cache does the loading. On a miss, the cache fetches from the database through a configured loader. Application code is cleaner, and the consistency properties are about the same.
 
-**Write-through.** Writes go to the cache, and the cache synchronously writes them to the database before acknowledging. The cache stays fresh, but every write pays two latencies, and you cache data that may never be read.
+**Write-through.** Writes go to the cache, and the cache synchronously writes them to the database before acknowledging. The cache stays fresh, but every write pays two latencies, and the cache holds data that may never be read.
 
-**Write-behind (write-back).** Writes go to the cache and are acknowledged right away. The cache flushes them to the database asynchronously, often in batches. Write performance is excellent. The risk is that if a cache node dies before flushing, acknowledged writes are lost. You have effectively made the cache a database, without the durability guarantees a database provides.
+**Write-behind (write-back).** Writes go to the cache and are acknowledged right away. The cache flushes them to the database asynchronously, often in batches. Write performance is excellent. The risk is that if a cache node dies before flushing, acknowledged writes are lost. The cache has effectively become a database, without the durability guarantees a database provides.
 
 **Refresh-ahead.** The cache proactively reloads popular entries shortly before they expire, so readers seldom see a miss.
 
@@ -79,7 +79,7 @@ This model is the most intuitive, because it matches how we imagine a single var
 
 ### Sequential consistency: one order, not necessarily real time
 
-**Sequential consistency** (Lamport, 1979) relaxes the real-time requirement. All clients must agree on *some* single total order of operations, and each client's own operations must appear in the order that client issued them. That agreed order does not have to match wall-clock time. If you write at 12:00:00 and I read at 12:00:01, I may still see the old value, as long as everyone sees the same overall sequence.
+**Sequential consistency** (Lamport, 1979) relaxes the real-time requirement. All clients must agree on *some* single total order of operations, and each client's own operations must appear in the order that client issued them. That agreed order does not have to match wall-clock time. A write at 12:00:00 and a read at 12:00:01 may still return the old value, as long as everyone sees the same overall sequence.
 
 ### Causal consistency: respecting cause and effect
 
@@ -93,10 +93,10 @@ Causal consistency is interesting theoretically because it is close to the stron
 
 Many real systems don't promise anything global. Instead they promise things from *a single client's point of view*. These **session guarantees** were formalized by Terry et al. in 1994 for the Bayou system:
 
-- **Read-your-writes.** After you write something, your later reads will reflect it. This is the guarantee people notice most when it's missing: you update your profile picture, refresh, and see the old one.
-- **Monotonic reads.** Once you've seen a value, you won't later see an older one. Without this, refreshing a page can make a comment appear, vanish, and reappear as your requests hit replicas at different lag.
-- **Monotonic writes.** Your writes are applied in the order you issued them.
-- **Writes-follow-reads.** If you read a value and then write, your write is ordered after the value you read.
+- **Read-own-writes.** After a client writes something, its later reads will reflect it. This is the guarantee people notice most when it's missing: a user updates a profile picture, refreshes, and sees the old one.
+- **Monotonic reads.** Once a client has seen a value, it will not later see an older one. Without this, refreshing a page can make a comment appear, vanish, and reappear as requests hit replicas at different lag.
+- **Monotonic writes.** A client's writes are applied in the order it issued them.
+- **Writes-follow-reads.** If a client reads a value and then writes, its write is ordered after the value it read.
 
 These are cheap to provide, often by keeping a user "sticky" to one replica or by tracking a version token on the client, and they remove a large share of user-visible weirdness.
 
@@ -104,7 +104,7 @@ These are cheap to provide, often by keeping a user "sticky" to one replica or b
 
 At the weak end is **eventual consistency**, popularized in Werner Vogels' 2008 writing about Amazon's systems. Its only promise is that if writes stop, all replicas will *eventually* converge to the same value.
 
-The guarantee is very weak. It does not say how long convergence takes, and it says nothing about what you might read in the meantime: stale values, values that move backward, or different values from different replicas. It is a *liveness* property (something good eventually happens) with no *safety* property (nothing bad happens along the way).
+The guarantee is very weak. It does not say how long convergence takes, and it says nothing about what a reader might see in the meantime: stale values, values that move backward, or different values from different replicas. It is a *liveness* property (something good eventually happens) with no *safety* property (nothing bad happens along the way).
 
 Even so, eventual consistency is extremely useful. It allows maximum availability and minimum latency, and for a large class of data, such as like counts, recommendation lists, and product view counters, brief staleness doesn't matter.
 
@@ -112,15 +112,15 @@ A stronger variant, **strong eventual consistency**, guarantees that any two rep
 
 ---
 
-## Part V: Why You Can't Have Everything (CAP and PACELC)
+## Part V: Why Not Everything Can Be Had (CAP and PACELC)
 
 Why not choose linearizability everywhere and be done? Because of a theorem.
 
-The **CAP theorem**, conjectured by Eric Brewer in 2000 and proven by Gilbert and Lynch in 2002, says that when a network **P**artition occurs, a distributed system must choose between **C**onsistency (in the linearizable sense) and **A**vailability (every request to a non-failed node gets a response). If two halves of your cluster can't communicate and a client writes to one half, the other half can either refuse requests, giving up availability, or serve possibly stale data, giving up consistency.
+The **CAP theorem**, conjectured by Eric Brewer in 2000 and proven by Gilbert and Lynch in 2002, says that when a network **P**artition occurs, a distributed system must choose between **C**onsistency (in the linearizable sense) and **A**vailability (every request to a non-failed node gets a response). If two halves of a cluster can't communicate and a client writes to one half, the other half can either refuse requests, giving up availability, or serve possibly stale data, giving up consistency.
 
-CAP is often misread as "pick two of three." That framing is wrong, because partitions are not optional. Networks fail, and you don't get to opt out. The real choice is what you do *when* a partition happens.
+CAP is often misread as "pick two of three." That framing is wrong, because partitions are not optional. Networks fail, and there is no opting out. The real choice is what happens *when* a partition occurs.
 
-Daniel Abadi's **PACELC** formulation (2012) adds the part CAP leaves out: *if* there is a **P**artition, choose **A** or **C**; **E**lse, in normal operation, choose between **L**atency and **C**onsistency. This is the tradeoff you face every day, not just during rare failures. Strong consistency requires coordination, coordination requires round trips, and round trips add latency even when the network is healthy.
+Daniel Abadi's **PACELC** formulation (2012) adds the part CAP leaves out: *if* there is a **P**artition, choose **A** or **C**; **E**lse, in normal operation, choose between **L**atency and **C**onsistency. This is the tradeoff faced every day, not just during rare failures. Strong consistency requires coordination, coordination requires round trips, and round trips add latency even when the network is healthy.
 
 This matters a great deal for caches. **A cache exists to reduce latency.** Its purpose is to sit firmly on the "L" side of PACELC. A cache that coordinates on every read to guarantee linearizability usually defeats its own purpose. This is why most production caches are eventually consistent with respect to their source of truth, and why the real engineering work is in limiting how stale they get and in which ways.
 
@@ -175,7 +175,7 @@ When caches are replicated across regions, invalidations have to cross oceans. F
 
 ## Part VII: Thinking Like a Practitioner
 
-How do you turn all this into decisions? Experienced engineers tend to ask a few questions about each piece of cached data.
+How does all this turn into decisions? A few questions apply to each piece of cached data.
 
 **What is the cost of staleness?** A like count that is ten seconds behind costs nothing. An account balance that is ten seconds behind could allow a double-spend. A permission revocation that is ten seconds behind is a security incident. Consistency requirements belong to *the data and the business*, not to the infrastructure. Many systems sensibly use different strategies for different keys.
 
@@ -183,23 +183,23 @@ How do you turn all this into decisions? Experienced engineers tend to ask a few
 
 **What bounds the staleness?** A TTL is a safety net, not a strategy. Explicit invalidation gives freshness in the normal case, and the TTL limits the damage when invalidation fails, which it eventually will because messages get lost. Having both is the norm.
 
-**What happens when the cache disappears?** If losing the cache tier would overwhelm your database, then the cache is no longer an optimization. It has become critical infrastructure and should be engineered and monitored that way. Facebook's "gutter pools," spare cache servers that absorb load from failed ones, exist for this reason.
+**What happens when the cache disappears?** If losing the cache tier would overwhelm the database, then the cache is no longer an optimization. It has become critical infrastructure and should be engineered and monitored that way. Facebook's "gutter pools," spare cache servers that absorb load from failed ones, exist for this reason.
 
-**Is the cache a source of truth?** If you use write-behind, or if data exists only in the cache, then the cache is a database, and you need to think about durability, replication, and consistency with the rigor that a database requires.
+**Is the cache a source of truth?** With write-behind, or when data exists only in the cache, the cache is a database, and durability, replication, and consistency need to be treated with the rigor that a database requires.
 
 ---
 
 ## Summary
 
-A cache is a deliberate, controlled inconsistency that you accept in exchange for speed. Consistency models give you precise vocabulary for describing that inconsistency:
+A cache is a deliberate, controlled inconsistency accepted in exchange for speed. Consistency models give precise vocabulary for describing that inconsistency:
 
 - **Linearizable:** the system behaves like a single copy.
 - **Sequential:** everyone sees the same order, though not necessarily real-time order.
 - **Causal:** causes are always seen before their effects.
-- **Session guarantees:** you see your own writes, and your view never moves backward.
+- **Session guarantees:** a client sees its own writes, and its view never moves backward.
 - **Eventual:** replicas converge once writes stop.
 
-CAP and PACELC explain why you can't simply choose the strongest model: consistency requires coordination, and coordination costs latency and availability. Since a cache's whole purpose is low latency, it will almost always operate in weaker territory. The skill lies in deciding *which* anomalies to rule out (stale overwrites, backward reads, missing your own writes) and choosing mechanisms (leases, invalidation, versioning, session affinity, stampede protection) that rule them out without giving up the speed the cache was added for.
+CAP and PACELC explain why the strongest model cannot simply be chosen: consistency requires coordination, and coordination costs latency and availability. Since a cache's whole purpose is low latency, it will almost always operate in weaker territory. The skill lies in deciding *which* anomalies to rule out (stale overwrites, backward reads, missing a client's own writes) and choosing mechanisms (leases, invalidation, versioning, session affinity, stampede protection) that rule them out without giving up the speed the cache was added for.
 
 ---
 

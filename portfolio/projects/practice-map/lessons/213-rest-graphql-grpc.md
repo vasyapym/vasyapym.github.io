@@ -3,7 +3,7 @@
 
 # Three ways to ask a server: REST, GraphQL and gRPC
 
-A bookshop wants to show you a book, its author and three other books by the same author. The information is sitting quite comfortably in a database. Getting it onto your screen raises a surprisingly political question: who gets to decide what constitutes a reasonably sized answer?
+A bookshop wants to display a book, its author and three other books by the same author. The information is sitting quite comfortably in a database. Getting it onto a screen raises a surprisingly political question: who gets to decide what constitutes a reasonably sized answer?
 
 ## A small constitutional dispute
 
@@ -11,17 +11,17 @@ The bookshop has a website, a phone app and a little terminal near the entrance 
 
 The terminal would like a title and a shelf number. The website would like practically a biography. The phone app would like whatever fits on a screen without making the customer wait on a railway platform.
 
-Someone has to design the interface between these customers of the data and the server that supplies it. That interface is an API: an agreement about what you can ask for and what the answer means.
+Someone has to design the interface between these customers of the data and the server that supplies it. That interface is an API: an agreement about what a client can ask for and what the answer means.
 
 REST, GraphQL and gRPC offer three useful starting points for that agreement. They aren't quite the same kind of invention. REST is an architectural style, GraphQL a query language and execution specification, and gRPC a framework for calling procedures across a network. But each encourages a different way of carving up the work.
 
-You can hear the difference in the questions they make natural.
+The difference shows in the questions each makes natural.
 
-## REST: what would you like a copy of?
+## REST: a copy of what?
 
 Imagine asking for `GET /books/42`.
 
-The address identifies a resource: in this case, a particular book in the shop's catalogue. The verb `GET` says you want to retrieve a representation of it. The answer might be a JSON document containing the title, price and a link to the author.
+The address identifies a resource: in this case, a particular book in the shop's catalogue. The verb `GET` expresses a request for a representation of it. The answer might be a JSON document containing the title, price and a link to the author.
 
 That word *representation* earns its keep. The book isn't a JSON document. The shop can offer different representations of the same resource, just as a restaurant can print its menu in large type without acquiring a second kitchen.
 
@@ -31,13 +31,13 @@ Consider the second person today to look up book 42. If the server has said that
 
 There's an economy here. The shop gets to take advantage of machinery built for the rest of the web.
 
-It must cooperate, though. An answer containing your personal discount needs appropriate cache controls. And putting nouns in URLs doesn't make an API fully RESTful; the architectural style includes other constraints, among them using links and other controls in responses to guide clients through available actions. Many everyday REST APIs borrow selectively.
+It must cooperate, though. An answer containing a personal discount needs appropriate cache controls. And putting nouns in URLs doesn't make an API fully RESTful; the architectural style includes other constraints, among them using links and other controls in responses to guide clients through available actions. Many everyday REST APIs borrow selectively.
 
 Back to the website. It has the book, but now it may need to fetch the author, then the author's books. Each dependent trip waits for the previous one to finish.
 
 The shop can offer a richer book representation or a special endpoint for the page. That's often an excellent solution. Trouble begins when every new screen on every device requires a small act of legislation by the server team.
 
-## GraphQL: which part of the picture do you want?
+## GraphQL: selecting part of the picture
 
 Imagine the shop publishes a description of its world. A Book has a title and an author. An Author has a name and a collection of books. A book also has a price, which the terminal has been heroically ignoring.
 
@@ -45,9 +45,9 @@ This description is a *schema*. It declares the available types, fields and oper
 
 The answer follows the requested shape. The website can ask for its biography; the terminal can remain a terminal. Neither needs to know whether the shop keeps authors and books in the same database.
 
-The graph is the set of relationships the API exposes. You don't need a graph database.
+The graph is the set of relationships the API exposes. No graph database is needed.
 
-You do need a way to produce the answers. Server-side functions called *resolvers* supply field values. One resolver might fetch a list of books. A less fortunate implementation then makes a separate database query for the author of every book on that list. This is the notorious N+1 problem: one query to get the list, N more to fill it in.
+A way to produce the answers is still required. Server-side functions called *resolvers* supply field values. One resolver might fetch a list of books. A less fortunate implementation then makes a separate database query for the author of every book on that list. This is the notorious N+1 problem: one query to get the list, N more to fill it in.
 
 The phone has made one lovely economical request. The database would like a word.
 
@@ -57,7 +57,7 @@ Caching changes, too. Many GraphQL deployments send different queries by `POST` 
 
 GraphQL buys the client freedom to compose answers. The server inherits the job of making that freedom affordable.
 
-## gRPC: would you do this for me?
+## gRPC: requesting a procedure
 
 Downstairs, the warehouse has a different problem. It wants to reserve two copies of a book for an order.
 

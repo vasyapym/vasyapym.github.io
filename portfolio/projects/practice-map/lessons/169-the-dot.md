@@ -20,7 +20,7 @@ A second later the timer calls the function it was given. There is no dot in tha
 
 The method did not forget which clock it belonged to. It never knew. Every other name in its body means what it meant where the body was written; this is the one that waits for the call.
 
-Call it yourself with nothing on the left — const tick = clock.tick; and then tick() — and this is undefined. A class body is strict code, and strict code declines to invent a receiver, so undefined.seconds throws at once instead of counting on the window for an hour. In non-strict code the engine substitutes the global object, which is how a generation of detached methods wrote their fields onto the window without a sound.
+Called with nothing on the left — const tick = clock.tick; and then tick() — this is undefined. A class body is strict code, and strict code declines to invent a receiver, so undefined.seconds throws at once instead of counting on the window for an hour. In non-strict code the engine substitutes the global object, which is how a generation of detached methods wrote their fields onto the window without a sound.
 
 The repair keeps the dot: setInterval(() => clock.tick(), 1000). The arrow is a function whose whole body is the dotted call, so the dot does both its jobs inside it, once a second. An arrow also has no this of its own — inside one, the word means whatever it meant in the surrounding code, settled where the arrow was written like any other name — which is why an arrow can be handed to a timer and lose nothing; it had nothing to lose. The older repair was clock.tick.bind(clock), a new function that always puts the clock on the left.
 

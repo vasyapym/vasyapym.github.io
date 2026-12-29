@@ -92,7 +92,7 @@ Human history in Hokkaido does not follow mainland Japan's familiar sequence of 
 
 Traditional Ainu religion centers on *kamuy*, spiritual beings present in animals, plants, fire, and natural phenomena. Its best-known ritual is the *iyomante*, often translated as "bear-sending." In this ceremony, a bear is raised and then ritually killed so that its spirit can return to the world of the *kamuy*, bearing gifts and gratitude. Oral literature, especially long sung epics called *yukar*, preserved Ainu history and cosmology.
 
-The deepest imprint the Ainu left on the island is its map. Hundreds of Hokkaido place names come from Ainu words, written phonetically with Japanese characters. Once you know two Ainu words, you can decode much of the map:
+The deepest imprint the Ainu left on the island is its map. Hundreds of Hokkaido place names come from Ainu words, written phonetically with Japanese characters. Knowing two Ainu words decodes much of the map:
 
 - ***pet*** (river) appears as *-betsu*: **Noboribetsu**, **Monbetsu**.
 - ***nay*** (stream) appears as *-nai*: **Wakkanai**, from *yam wakka nay*, "cold-water stream."
@@ -177,7 +177,7 @@ Today, tourism is a major engine. Key draws include the **Sapporo Snow Festival*
 
 ### Synthesis: The Concepts to Carry Away
 
-If you remember nothing else, remember the chain of cause and effect.
+The chain of cause and effect is the one thing to carry away.
 
 - **Geography** set the stage. The deep Tsugaru Strait created the Blakiston Line, giving Hokkaido northern Asian wildlife. Tectonics produced its volcanoes and calderas. The Siberian winter and the Okhotsk Sea produced its powder snow and drift ice.
 - **Climate** blocked premodern rice farming. That kept Hokkaido outside the rice-based Japanese state for centuries and left space for a distinct Indigenous civilization, the Ainu, whose language survives in the island's place names.
@@ -193,4 +193,4 @@ Hokkaido is therefore best understood not as a colder version of Japan, but as *
 1. Why might naming the island a *dō*, in the style of ancient circuits, have been politically useful in 1869?
 2. How does the Amur River, which flows through Russia and China, help explain Japan's sea ice?
 3. In what ways did the Kaitakushi's American model transfer not only techniques but also attitudes toward Indigenous land?
-4. Compare Yūbari's collapse with a deindustrialized city elsewhere. Which factors are universal, and which are specific to Hokkaido?
+4. How does Yūbari's collapse compare with a deindustrialized city elsewhere? Which factors are universal, and which are specific to Hokkaido?

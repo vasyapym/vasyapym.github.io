@@ -21,7 +21,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"The brothers’ opening night brings together people whose relationships are already strained or unfinished: Smoke and Annie (Wunmi Mosaku), whose infant daughter died; Stack and his former lover Mary (Hailee Steinfeld); and Sammie, a preacher’s son drawn powerfully toward blues music despite his father’s objections."},
       {"kind":"p","text":"An Irish vampire named Remmick (Jack O’Connell) hears Sammie play and becomes intent on reaching him. Remmick’s followers cannot simply cross the club’s threshold: they need to be invited in. What follows is a siege in which intimacy and trust become weapons. People who leave the safety of the club are turned; among them are Mary and Stack. Remmick presents vampirism as an invitation into a lasting family, but the offer rests on coercion. He covets Sammie’s extraordinary musical gift."},
       {"kind":"p","text":"Smoke and Sammie survive the vampire assault until morning. Daylight does not, however, end the danger. Local Ku Klux Klan members arrive, and Smoke fights them at the cost of his life. As he dies, he sees Annie and their lost child. Coogler makes a harsh point with this sequence: the supernatural predators can be driven away by sunrise; organized racist violence remains."},
-      {"kind":"p","text":"Decades later, an elderly Sammie—played by the real blues guitarist Buddy Guy—performs in Chicago. The still-vampiric Stack and Mary visit and offer him immortality. He declines. He has lived a human life and made music that will outlast him. **Stay after the credits begin:** this epilogue is essential to the ending."},
+      {"kind":"p","text":"Decades later, an elderly Sammie—played by the real blues guitarist Buddy Guy—performs in Chicago. The still-vampiric Stack and Mary visit and offer him immortality. He declines. He has lived a human life and made music that will outlast him. **The epilogue after the credits is essential to the ending.**"},
     ],
   },
   {
@@ -47,7 +47,7 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "How the filmmaking makes those ideas felt",
     blocks: [
-      {"kind":"p","text":"Much of the music is **diegetic**: the characters are playing and hearing it within the story. Coogler then lets performance exceed ordinary realism. In “I Lied to You,” the club seems to hold ancestors and future musicians at once. Instead of pausing for a lecture on musical history, the film lets the room *become* an argument about continuity."},
+      {"kind":"p","text":"Much of the music is **diegetic**: the characters are playing and hearing it within the story. Coogler then lets performance exceed ordinary realism. In the film’s performance sequence, the club seems to hold ancestors and future musicians at once. Instead of pausing for a lecture on musical history, the film lets the room *become* an argument about continuity."},
       {"kind":"p","text":"The images matter, too. *Sinners* was shot using IMAX 65mm and Ultra Panavision 70; in compatible presentations, its changing frame can make communal performance feel expansive and the siege feel newly constricted. The film’s genre shifts follow a similar pattern: the daylight work of assembling a business becomes a night of musical possibility, then a battle to defend the people inside it."},
       {"kind":"p","text":"For a film geek, the premise may recall *From Dusk Till Dawn*: criminals, a club, and an abrupt turn toward vampires. What distinguishes Coogler’s film is the attention it gives to the club *before* the attack—to its labor, relationships, music, and place in a segregated economy."},
     ],
@@ -60,4 +60,4 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"**The film’s deepest contrast is between two ways of lasting.** A vampire lives on by taking and holding. Sammie chooses a finite life in which a song can leave its maker, change in other hands, and still be heard."},
     ],
   },
-];
+];;

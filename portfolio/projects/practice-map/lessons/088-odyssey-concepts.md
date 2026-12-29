@@ -1,11 +1,11 @@
-<!-- lesson-meta: {"practicePrompt":"Take one episode you know (the Cyclops, Nausicaa, the bow test) and run the lesson's concept set on it: nostos, kleos, xenia, oikos, metis; write what each concept predicts the episode will reward or punish.","checkPrompt":"Be able, without notes, to say what the Homeric Question asks; why starting in the middle matters; define xenia and metis with one scene each; and explain the ending problem — whether Odysseus changes by the last book."} -->
+<!-- lesson-meta: {"practicePrompt":"Take one episode (the Cyclops, Nausicaa, the bow test) and run the lesson's concept set on it: nostos, kleos, xenia, oikos, metis; write what each concept predicts the episode will reward or punish.","checkPrompt":"Be able, without notes, to say what the Homeric Question asks; why starting in the middle matters; define xenia and metis with one scene each; and explain the ending problem — whether Odysseus changes by the last book."} -->
 <!-- lesson-theory: {"problem":"The Odyssey is read as adventures without a grammar, and then its concepts (recognition, hospitality, cunning) look like decoration instead of the engine of the plot.","model":"The lesson treats the poem as a concept machine: five working ideas (nostos, kleos, xenia, oikos, metis) organize every episode and its ends, and the non-linear start is the poem's own instrument.","mechanics":"Nostos orders the homecoming as the plot's spine. Xenia tests strangers and is the poem's biggest crime-and-punishment grid. Metis explains why the weak hero wins: the plot rewards pranking leaders. Recognition runs the second half: scars, beds, and names.","pitfalls":["Reading the poem chronologically by filmed flashbacks.","Mixing Odysseus the storyteller with Odysseus the character.","Assuming the gods are plot hacks instead of social operators.","Treating the last book as closure when the poem leaves it cut short.","Skipping the poem's own irony: it knows its hero is unreliable."],"whenNot":"This is a reading-frame lesson, not a translation comparison, and it does not settle the authorship debate."} -->
 
 # The Odyssey: A Lesson in Concepts
 
-## I. What You're Actually Holding
+## I. What This Poem Actually Is
 
-The *Odyssey* is an epic poem in ancient Greek, about 12,000 lines long, divided into twenty-four "books." It is traditionally attributed to Homer and was probably composed in roughly its present form somewhere between the late eighth and seventh centuries BCE. It is the second-oldest surviving work of Western literature, the younger sibling of the *Iliad*. It is also the direct ancestor of the adventure story, the heist, the revenge thriller, the unreliable narrator, and arguably the quest structure that every RPG you've played still runs on.
+The *Odyssey* is an epic poem in ancient Greek, about 12,000 lines long, divided into twenty-four "books." It is traditionally attributed to Homer and was probably composed in roughly its present form somewhere between the late eighth and seventh centuries BCE. It is the second-oldest surviving work of Western literature, the younger sibling of the *Iliad*. It is also the direct ancestor of the adventure story, the heist, the revenge thriller, the unreliable narrator, and arguably the quest structure that every RPG still runs on.
 
 The premise is simple. Odysseus, king of the small island of Ithaca, fought for ten years at Troy. It then takes him another ten years to get home. Meanwhile, back in Ithaca, over a hundred young noblemen have moved into his house. They assume he is dead, they court his wife Penelope, and they eat his estate into ruin. His son Telemachus, now about twenty, is powerless to stop them. The poem is about getting home, and about what "home" and "self" even mean after twenty years of absence.
 
@@ -19,7 +19,7 @@ Parry, and later his student Albert Lord, went to Yugoslavia and recorded illite
 
 The geek-friendly way to think about it: the Homeric poet wasn't writing code from scratch. He was working with a mature, centuries-old library of reusable functions. Epithets are modular components that snap into the meter. Type-scenes are templates. The tradition itself is the framework, and "Homer" may be the name we give to a particularly brilliant build of it, perhaps the moment when a master performer's version was fixed in writing.
 
-Whether "Homer" was one person, two (many suspect the *Iliad* and *Odyssey* had different authors), or a tradition personified remains unresolved. That debate is the **Homeric Question**. For a beginner, the useful takeaway is this: read the repetitions not as lazy writing but as the fingerprints of performance. They are the poem's rhythm section.
+Whether "Homer" was one person, two (many suspect the *Iliad* and *Odyssey* had different authors), or a tradition personified remains unresolved. That debate is the **Homeric Question**. The useful takeaway is this: read the repetitions not as lazy writing but as the fingerprints of performance. They are the poem's rhythm section.
 
 ## III. The Architecture: Starting in the Middle
 
@@ -45,12 +45,12 @@ The poem constantly contrasts Odysseus's return with Agamemnon's. Agamemnon came
 
 ### 2. *Xenia*: Guest-Friendship
 
-If you want one key to unlock the *Odyssey*'s moral universe, it's *xenia* (ξενία), the sacred code of hospitality between host and guest. In a world without hotels, police, or international law, a traveler's survival depended on strangers. So *xenia* was protected by Zeus himself, under the title *Zeus Xenios*. The protocol is elaborate: welcome the stranger, bathe them, feed them, and only *then* ask their name. Give them gifts and help them on their way. The guest, in turn, must not abuse the host.
+One key unlocks the *Odyssey*'s moral universe: *xenia* (ξενία), the sacred code of hospitality between host and guest. In a world without hotels, police, or international law, a traveler's survival depended on strangers. So *xenia* was protected by Zeus himself, under the title *Zeus Xenios*. The protocol is elaborate: welcome the stranger, bathe them, feed them, and only *then* ask their name. Give them gifts and help them on their way. The guest, in turn, must not abuse the host.
 
-Once you see it, you realize **almost every episode in the poem is a test case in *xenia***:
+Once *xenia* is visible, **almost every episode in the poem is a test case in *xenia***:
 
 - The **Phaeacians** are perfect hosts, almost excessively so.
-- **Calypso** and **Circe** are hosts who won't let you leave: hospitality as captivity.
+- **Calypso** and **Circe** are hosts who won't let a guest leave: hospitality as captivity.
 - The **Cyclops** Polyphemus is the anti-host. He asks the guests' names first, gives no gifts, and eats them.
 - The **suitors** are the anti-guests. They consume a host's property without invitation or end, and abuse a beggar (Odysseus in disguise) who should be sacred to Zeus.
 
@@ -58,13 +58,13 @@ This is why the poem treats the suitors' slaughter as justice rather than mere r
 
 ### 3. *Kleos* vs. *Mētis*: Glory vs. Cunning
 
-The *Iliad* is the poem of *kleos* (κλέος), glory, literally "what is heard," the fame that outlives you in song. Its hero, Achilles, chooses a short, glorious life over a long, obscure one.
+The *Iliad* is the poem of *kleos* (κλέος), glory, literally "what is heard," the fame that outlives a person in song. Its hero, Achilles, chooses a short, glorious life over a long, obscure one.
 
 The *Odyssey* champions a different value: *mētis* (μῆτις), cunning intelligence, strategic cleverness, the ability to improvise under pressure. Odysseus is the great hero of *mētis*. It was his idea, remember, to build the Trojan Horse.
 
 The poem dramatizes the tension between these values in its most brilliant scene. Trapped in the Cyclops's cave, Odysseus tells Polyphemus his name is *Outis*, "Nobody." When Odysseus blinds him, Polyphemus screams to his fellow Cyclopes that "Nobody is killing me!" They reasonably conclude he's fine and go back to bed. But there's a deeper pun: in certain grammatical constructions, "no one" in Greek becomes *mē tis*, which sounds exactly like *mētis*. Odysseus escapes by cunning, by becoming *nobody*.
 
-Then, sailing away, he cannot resist shouting back his real name, his lineage, and his home address. It's a bid for *kleos*: he wants credit. This is precisely what allows Polyphemus to curse him by name to his father Poseidon, which causes the next decade of suffering. The poem's lesson is sharp: **anonymity saves you; the ego of glory costs you.** To survive, the hero must learn to be nobody. Much of the second half of the poem shows Odysseus doing exactly that, living as a nameless beggar in his own house.
+Then, sailing away, he cannot resist shouting back his real name, his lineage, and his home address. It's a bid for *kleos*: he wants credit. This is precisely what allows Polyphemus to curse him by name to his father Poseidon, which causes the next decade of suffering. The poem's lesson is sharp: **anonymity saves the hero; the ego of glory costs him.** To survive, the hero must learn to be nobody. Much of the second half of the poem shows Odysseus doing exactly that, living as a nameless beggar in his own house.
 
 The poem also revisits the *Iliad*'s values directly. In the Underworld (Book 11), Odysseus meets the ghost of Achilles, the ultimate glory-hero, and praises his eternal fame. Achilles replies that he'd rather be a hired laborer for a poor farmer on earth than king of all the dead. It is one of the most devastating moments in ancient literature: the *Odyssey* interrogating its predecessor's entire value system.
 
@@ -105,9 +105,9 @@ The second half of the poem is structured as a sequence of recognition scenes, e
 - **Penelope** recognizes him through the secret of the bed.
 - **Laertes**, his aged father, recognizes him through the scar and through Odysseus naming the fruit trees he was given as a boy in the family orchard.
 
-Each recognition relies on a different "authentication token": instinct, word, body, secret knowledge, shared memory. Identity in the *Odyssey* is not a fixed internal essence. It is **confirmed relationally**, by the people and places that know you.
+Each recognition relies on a different "authentication token": instinct, word, body, secret knowledge, shared memory. Identity in the *Odyssey* is not a fixed internal essence. It is **confirmed relationally**, by the people and places that know a person.
 
-The scar scene is also the subject of one of the most influential essays in literary criticism, Erich Auerbach's "Odysseus' Scar," the first chapter of his *Mimesis* (1946). At the exact moment of suspense, as Eurycleia touches the scar, Homer pauses for a long digression about how Odysseus got it as a boy on a boar hunt, and how his grandfather Autolycus named him. Auerbach argued that Homeric style brings everything into a fully illuminated foreground, leaving nothing in shadow. He contrasted it with the terse, background-heavy style of the Hebrew Bible. Whether or not you accept his thesis, the digression rewards attention. It is a lesson in the *origin* of Odysseus's name, connected to the Greek verb *odyssasthai*, "to be angry at" or "to cause pain." Odysseus is, etymologically, the man of odium, the one who gives and receives trouble.
+The scar scene is also the subject of one of the most influential essays in literary criticism, Erich Auerbach's "Odysseus' Scar," the first chapter of his *Mimesis* (1946). At the exact moment of suspense, as Eurycleia touches the scar, Homer pauses for a long digression about how Odysseus got it as a boy on a boar hunt, and how his grandfather Autolycus named him. Auerbach argued that Homeric style brings everything into a fully illuminated foreground, leaving nothing in shadow. He contrasted it with the terse, background-heavy style of the Hebrew Bible. Whether or not his thesis is accepted, the digression rewards attention. It is a lesson in the *origin* of Odysseus's name, connected to the Greek verb *odyssasthai*, "to be angry at" or "to cause pain." Odysseus is, etymologically, the man of odium, the one who gives and receives trouble.
 
 ### 8. Divine Justice and Human Responsibility
 
@@ -123,7 +123,7 @@ Here's a scholarly nugget. The Alexandrian critics Aristarchus and Aristophanes 
 
 ## VI. Why It Still Runs
 
-The *Odyssey* persists because it is the template for a question we never stop asking: *after everything that has happened to you, are you still the same person, and can you ever truly go back?*
+The *Odyssey* persists because it is the template for a question we never stop asking: *after everything that has happened, is a person still the same, and can they ever truly go back?*
 
 Its descendants are everywhere. James Joyce's *Ulysses* compresses the whole epic into one Dublin day. The Coen brothers' *O Brother, Where Art Thou?* is a loose adaptation. Tennyson's "Ulysses" imagines the hero bored at home, itching to sail again. C. P. Cavafy's "Ithaca" argues that the journey matters more than the arrival. Margaret Atwood's *The Penelopiad* retells it from Penelope's side and that of her hanged maids. Madeline Miller's *Circe* gives the witch her own epic. Every open-world game with side quests, every heist film with a disguised infiltrator, and every "hero returns home unrecognized" story is running a patch of Homer's source code.
 
@@ -131,7 +131,7 @@ Its descendants are everywhere. James Joyce's *Ulysses* compresses the whole epi
 
 For a first read, pick a modern translation. **Emily Wilson** (2017) is lean, fast, and line-for-line with the Greek, and it's the best starting point for most readers. **Robert Fagles** (1996) is grand and muscular. **Richmond Lattimore** (1967) is closer to the Greek's texture but stiffer. **Robert Fitzgerald** (1961) is a beloved poet's version.
 
-Read it aloud when you can. It was made for the ear. Don't skip the Telemachy even though it's slow; it sets up everything. When you hit the Ithaca books, resist the urge to rush to the bloodbath. The slow, tense scenes of disguise and testing are where the poem does its deepest thinking.
+Read it aloud when possible. It was made for the ear. Don't skip the Telemachy even though it's slow; it sets up everything. On reaching the Ithaca books, resist the urge to rush to the bloodbath. The slow, tense scenes of disguise and testing are where the poem does its deepest thinking.
 
 And keep asking the question the poem itself keeps asking: *Who is telling this story, and why?* That question is what separates reading the *Odyssey* from merely knowing it.
 

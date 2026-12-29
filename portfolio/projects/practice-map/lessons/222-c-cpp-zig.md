@@ -1,19 +1,19 @@
-<!-- lesson-meta: {"practicePrompt":"Trace the lifetime of a dynamically allocated buffer through creation, use, an early error and successful return. Describe how you would assign cleanup responsibility in C, express it with an owning C++ type and select an allocator and cleanup scope in Zig.","checkPrompt":"Explain why copying a pointer does not copy ownership or storage, what undefined behaviour means and how RAII differs from explicit scope-based cleanup. Give a workload where an arena allocator is appropriate and one where its lifetime would be a problem."} -->
+<!-- lesson-meta: {"practicePrompt":"Trace the lifetime of a dynamically allocated buffer through creation, use, an early error and successful return. Describe how cleanup responsibility would be assigned in C, express it with an owning C++ type and select an allocator and cleanup scope in Zig.","checkPrompt":"Explain why copying a pointer does not copy ownership or storage, what undefined behaviour means and how RAII differs from explicit scope-based cleanup. Give a workload where an arena allocator is appropriate and one where its lifetime would be a problem."} -->
 <!-- lesson-theory: {"problem":"Low-level programming is often reduced to remembering when to free memory, obscuring the separate questions of valid access, ownership, object lifetime, allocation policy and error handling.","model":"A pointer provides a means of access under language-specific rules, not an automatic guarantee of ownership or validity. C commonly leaves resource discipline to explicit conventions, C++ can tie cleanup to object lifetime and Zig emphasises visible allocation policy and scope-based cleanup. All three require designs that respect the lifetimes of outstanding references.","mechanics":"Allocation provides storage that must be used within its bounds and lifetime. Undefined behaviour removes language-level guarantees for affected executions. C++ constructors and destructors pair resource acquisition with release. Smart pointers encode selected ownership policies. Allocators provide different storage and reclamation strategies. Zig defer and errdefer arrange cleanup on relevant scope exits.","pitfalls":["Treating a pointer as proof that an object still exists","Reading uninitialised storage","Assuming a freed allocation remains safe until overwritten","Expecting undefined behaviour to produce a reliable crash","Confusing unsigned wraparound with correct size calculation","Assuming RAII protects every non-owning reference","Creating cycles of owning reference-counted pointers","Returning data backed by an arena that is about to be destroyed","Assuming scope-based cleanup proves memory safety"],"whenNot":"This lesson is not a complete language-lawyer account of pointer provenance, object representation, exceptions or platform-specific allocation. Zig details use a June 2024 baseline and require verification against the chosen compiler version; C and C++ code should likewise be reviewed against its selected standard and implementation."} -->
 
 # C, C++ and Zig: manual memory without the folklore
 
-A program asks for a hundred bytes of memory. The computer supplies them. This sounds like a completed transaction until you ask who must return them, what happens if somebody keeps their address and whether the hundred bytes contain anything worth reading. C, C++ and Zig tell three different stories about how much of that conversation belongs in the language.
+A program asks for a hundred bytes of memory. The computer supplies them. This sounds like a completed transaction until the questions arise: who must return them, what happens if somebody keeps their address and whether the hundred bytes contain anything worth reading. C, C++ and Zig tell three different stories about how much of that conversation belongs in the language.
 
 ## An address is not a property deed
 
 Imagine a row of numbered lockers.
 
-A pointer is a little like a note containing a locker number. The note is small. Whatever lives in the locker might be enormous. Copy the note and you have two ways to find the same locker, not two copies of its contents.
+A pointer is a little like a note containing a locker number. The note is small. Whatever lives in the locker might be enormous. Copying the note gives two ways to find the same locker, not two copies of its contents.
 
 This gives pointers their extraordinary usefulness. A function can receive access to a large data structure without copying the whole thing.
 
-It also gives them their difficulties. The note doesn't necessarily tell you whether the locker still belongs to you, whether you're authorised to change its contents or how many neighbouring lockers form part of the same reservation.
+It also gives them their difficulties. The note doesn't necessarily say whether the locker still belongs to the holder, whether changes to its contents are authorised or how many neighbouring lockers form part of the same reservation.
 
 Real pointers have language rules beyond the numerical address, including rules concerning which objects they may access and how arithmetic on them works. Treating them as ordinary integers with better public relations will eventually cause trouble.
 
@@ -29,7 +29,7 @@ The second pointer is no longer a valid way to access that object. The physical 
 
 What happens if the program reads through that stale pointer?
 
-A popular answer is that it reads whatever happens to be there. Another is that the program crashes. Both describe things you might observe.
+A popular answer is that it reads whatever happens to be there. Another is that the program crashes. Both describe things that might be observed.
 
 Neither describes the language rule.
 
@@ -39,11 +39,11 @@ This is more consequential than receiving an unpredictable value.
 
 A compiler is allowed to optimise on the assumption that defined executions respect the language's rules. If a particular circumstance could only arise through undefined behaviour, the compiler may conclude that it needn't preserve behaviour for that circumstance.
 
-As a result, apparent safeguards can sometimes disappear during optimisation, and symptoms can change when you add logging. The machine executing the final instructions doesn't know that the original source code looked reassuring.
+As a result, apparent safeguards can sometimes disappear during optimisation, and symptoms can change when logging is added. The machine executing the final instructions doesn't know that the original source code looked reassuring.
 
 Signed integer overflow is another classic example in C and C++: ordinary signed arithmetic that produces an unrepresentable result has undefined behaviour. Unsigned arithmetic, by contrast, has defined modular behaviour, though that doesn't automatically make a wrapped-around allocation size correct.
 
-Undefined behaviour isn't a special runtime event that the processor must announce. It's a hole in the contract between your program and the language implementation.
+Undefined behaviour isn't a special runtime event that the processor must announce. It's a hole in the contract between the program and the language implementation.
 
 Warnings, static analysis and runtime sanitizers are valuable precisely because the ordinary execution environment may make no announcement at all. They find many mistakes, not every possible one.
 
@@ -57,7 +57,7 @@ Put responsibility for a resource inside an object. Establish its usable state t
 
 A local `std::vector` can own a dynamically allocated collection. Exit its scope normally or through ordinary exception unwinding, and its destructor arranges the necessary cleanup.
 
-You can return early from five different places in a function without writing five separate reminders to release the vector's storage.
+A function can return early from five different places without writing five separate reminders to release the vector's storage.
 
 The same technique applies to files, locks and network connections. A lock guard can acquire a mutex when constructed and release it when destroyed. The deadline for remembering to unlock has moved from every exit path to the design of one small class.
 
@@ -97,7 +97,7 @@ All three languages can use sophisticated allocation strategies. C programs can 
 
 The interesting difference is which habits each language makes convenient, conventional or automatic.
 
-C gives you a relatively direct language for describing storage and operations on it, with substantial responsibility left to the programmer and the surrounding libraries.
+C offers a relatively direct language for describing storage and operations on it, with substantial responsibility left to the programmer and the surrounding libraries.
 
 Modern C++ encourages resource-owning types that perform cleanup as part of their normal lifetimes.
 
@@ -109,4 +109,4 @@ When reviewing a piece of low-level code, try following one allocation through i
 
 If the answers are easy to find, the design is doing useful work.
 
-If the answers depend on remembering what a colleague said near the coffee machine in February, you have discovered a fourth memory-management strategy. It has a rather short effective lifetime.
+If the answers depend on remembering what a colleague said near the coffee machine in February, that is a fourth memory-management strategy. It has a rather short effective lifetime.

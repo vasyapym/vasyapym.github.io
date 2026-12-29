@@ -20,7 +20,7 @@ export const sections: readonly LessonSection[] = [
     heading: "Density becomes etiquette",
     blocks: [
       {"kind":"p","text":"One of the most useful concepts for understanding New York is **density**: large numbers of people and activities occupying limited space."},
-      {"kind":"p","text":"Density changes the social cost of small actions. Stopping at the top of a subway staircase is not merely a private decision; it interrupts a stream of other people. Taking a loud call in a crowded train imposes your conversation on strangers. Consequently, much local etiquette concerns keeping shared systems usable: move aside before checking your phone, let passengers exit before boarding, and have your order reasonably ready when a line is moving."},
+      {"kind":"p","text":"Density changes the social cost of small actions. Stopping at the top of a subway staircase is not merely a private decision; it interrupts a stream of other people. Taking a loud call in a crowded train imposes a conversation on strangers. Consequently, much local etiquette concerns keeping shared systems usable: moving aside before checking a phone, letting passengers exit before boarding, and having an order reasonably ready when a line is moving."},
       {"kind":"p","text":"This helps explain the city’s reputation for directness. In crowded, time-sensitive situations, brevity can communicate consideration rather than hostility. A quick “Does this train stop at Union Square?” may fit the situation better than an elaborate introduction. Someone can answer brusquely and still be genuinely helpful."},
       {"kind":"p","text":"Another useful concept is sociologist Erving Goffman’s **civil inattention**: acknowledging another person’s presence without demanding interaction. On a subway, people often maintain a small zone of psychological privacy despite being physically close. Not looking closely at strangers can therefore be a form of courtesy, not indifference."},
       {"kind":"p","text":"These are tendencies, not universal rules. A residential block, a family gathering, and a trading floor operate at different speeds. Density helps explain behavior; it does not excuse actual cruelty or make every New Yorker impatient."},
@@ -44,7 +44,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"This helps explain New York’s professional intensity. People often discuss what they make, study, organize, or work on because projects are a common way of locating someone socially. An acquaintance can connect otherwise separate circles, creating opportunities neither person could generate alone."},
       {"kind":"p","text":"Yet New York does not have one universal status ladder. Wealth matters enormously, but so do expertise, reputation, taste, institutional credentials, community service, and local knowledge."},
       {"kind":"p","text":"Sociologists call socially valued knowledge, skills, and dispositions **cultural capital**. Knowing how to discuss contemporary art may carry weight in a gallery. Knowing how a neighborhood organization actually gets things done may matter more at a community meeting. Technical excellence can earn respect in one setting while being nearly invisible in another."},
-      {"kind":"p","text":"The beginner’s mistake is to assume that everyone is playing the same game. Much of New York culture consists of multiple status systems occupying the same small territory."},
+      {"kind":"p","text":"A common mistake is to assume that everyone is playing the same game. Much of New York culture consists of multiple status systems occupying the same small territory."},
     ],
   },
   {
@@ -60,7 +60,7 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "Authenticity is an argument about belonging",
     blocks: [
-      {"kind":"p","text":"New Yorkers frequently debate what counts as “real New York”: an old diner, a particular accent, a music venue, a neighborhood institution, or an attitude toward newcomers."},
+      {"kind":"p","text":"New Yorkers frequently debate what counts as “real New York”: an old diner, a particular accent, a music venue, a neighborhood institution, or an attitude toward recent arrivals."},
       {"kind":"p","text":"**Authenticity** sounds like an objective property, but it often functions as a claim about belonging. Calling a place authentic can mean that it preserves a tradition, serves an established community, resists commercial standardization, or represents someone’s personal memory."},
       {"kind":"p","text":"The complication is that New York has always changed. An immigrant business now regarded as a beloved local institution may once have represented a disruptive new arrival. “Old New York” depends partly on when the speaker began paying attention."},
       {"kind":"p","text":"Still, change is not automatically harmless. **Gentrification** generally involves reinvestment and an influx of higher-income residents into a lower-income area, often accompanied by rising housing costs and commercial change. It can bring new amenities while also contributing to displacement or making established residents feel that their neighborhood increasingly caters to someone else."},
@@ -73,7 +73,7 @@ export const sections: readonly LessonSection[] = [
     blocks: [
       {"kind":"p","text":"New York’s public image emphasizes ambition, nightlife, fashion, wealth, and creative reinvention. Those things are real, but they are selectively visible. The city also consists of school pickups, religious services, grocery shopping, shift work, family obligations, and quiet routines."},
       {"kind":"p","text":"Local identity often develops through repeated, ordinary encounters: recognizing the person behind a deli counter, following a neighborhood basketball game, defending a favorite pizza place, or arguing about the Mets and Yankees. Such practices turn an enormous city into a set of smaller, familiar worlds."},
-      {"kind":"p","text":"This produces an important tension: **New York offers anonymity at the metropolitan scale and recognition at the neighborhood or scene level.** You can disappear into the crowd while being well known on your block, in your professional field, or at a particular venue."},
+      {"kind":"p","text":"This produces an important tension: **New York offers anonymity at the metropolitan scale and recognition at the neighborhood or scene level.** Someone can disappear into the crowd while being well known on a block, in a professional field, or at a particular venue."},
       {"kind":"p","text":"That combination helps explain why the city can feel both liberating and lonely. It offers many possible communities without guaranteeing entry into any of them."},
     ],
   },

@@ -7,9 +7,9 @@ A program wakes up on a computer. It looks around and finds a handful of files, 
 
 ## Ask the operating system
 
-Suppose you're writing a program and want to know what files exist on the computer. You don't examine the electrical state of the storage device. You ask the operating system to open a directory and tell you what's in it.
+Suppose a program needs to know what files exist on the computer. It doesn't examine the electrical state of the storage device. It asks the operating system to open a directory and tell it what's in it.
 
-The same goes for finding your process ID, opening a network connection or requesting more memory. Somewhere beneath your programming language's friendly functions are requests to the operating system's kernel, the part responsible for managing the machine's resources.
+The same goes for finding a process ID, opening a network connection or requesting more memory. Somewhere beneath a programming language's friendly functions are requests to the operating system's kernel, the part responsible for managing the machine's resources.
 
 This puts the kernel in an interesting position. If nearly everything a process knows about its surroundings comes through the kernel, the kernel can give different processes different surroundings.
 
@@ -29,7 +29,7 @@ Give a process an immaculate private view of the world and it can still spend th
 
 Isolation of *names* is different from control of *resources*.
 
-Linux control groups, usually called **cgroups**, let the kernel account for and control resources used by groups of processes. Depending on the controller and configuration, you can limit memory consumption, restrict CPU time, assign relative shares of CPU capacity or limit the number of tasks a group can create.
+Linux control groups, usually called **cgroups**, let the kernel account for and control resources used by groups of processes. Depending on the controller and configuration, the kernel can limit memory consumption, restrict CPU time, assign relative shares of CPU capacity or limit the number of tasks a group can create.
 
 Suppose a photo-processing service receives an unusually large photograph. A memory limit can help prevent its enthusiasm from taking down neighbouring services. It may also result in a process being killed when the group runs out of available memory.
 
@@ -41,7 +41,7 @@ Namespaces influence what a process can see. Cgroups influence what it can consu
 
 ## Where did the little filesystem come from?
 
-Imagine a Python application that needs a particular interpreter, some libraries and a directory of templates. You could send a colleague an installation guide. Or you could give them a description of a filesystem in which those things are already installed.
+Imagine a Python application that needs a particular interpreter, some libraries and a directory of templates. Sending a colleague an installation guide is one option. Another is a description of a filesystem in which those things are already installed.
 
 That's much of the appeal of a **container image**.
 
@@ -53,7 +53,7 @@ Delete and recreate the container, and changes confined to its writable layer ar
 
 An image containing Ubuntu files doesn't necessarily contain a running Ubuntu kernel. A Linux container ordinarily uses the kernel of the Linux system hosting it. Its files might supply different versions of the programs and libraries that talk to that kernel.
 
-The distinction is subtle until you need a kernel feature your host doesn't have. Installing a nicer assortment of files won't conjure it into existence.
+The distinction is subtle until a kernel feature is needed that the host doesn't have. Installing a nicer assortment of files won't conjure it into existence.
 
 ## Docker, Podman and the agreement underneath
 
@@ -83,4 +83,4 @@ There's one final wrinkle for laptop users. Running Linux containers on macOS or
 
 A useful way to review any container is to ask four separate questions. What does the process see? What can it consume? What is it permitted to do? And which parts of its world will survive its replacement?
 
-The little box in the architecture diagram answers none of them. Fortunately, now you know where to look.
+The little box in the architecture diagram answers none of them. Fortunately, it is now clear where to look.

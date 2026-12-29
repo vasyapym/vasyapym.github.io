@@ -3,11 +3,11 @@
 
 # Reactivity as a philosophy: React, Vue and Svelte
 
-A shopping basket contains three apples. You press the plus button. The little number changes, the subtotal changes, the delivery offer might change, and a screen reader may need to announce the new result. React, Vue and Svelte are three influential answers to a surprisingly deep question: once a fact changes, how does the rest of the screen find out?
+A shopping basket contains three apples. A shopper presses the plus button. The little number changes, the subtotal changes, the delivery offer might change, and a screen reader may need to announce the new result. React, Vue and Svelte are three influential answers to a surprisingly deep question: once a fact changes, how does the rest of the screen find out?
 
 ## The expensive part of remembering
 
-You could write the entire interaction yourself. Find the quantity element in the browser's document, change its text, calculate the subtotal, find that element, update it, reconsider the delivery offer and continue until everything agrees.
+The entire interaction could be written by hand: find the quantity element in the browser's document, change its text, calculate the subtotal, find that element, update it, reconsider the delivery offer and continue until everything agrees.
 
 This works beautifully while everything fits on a napkin.
 
@@ -15,9 +15,9 @@ Then somebody adds a discount. Somebody else adds a second way to change quantit
 
 The browser's representation of the document is called the DOM. Updating the DOM is useful work. Remembering every place that needs updating is the particularly treacherous work.
 
-Reactive user-interface frameworks let you describe relationships instead. The subtotal depends on the items. The delivery offer depends on the subtotal. The screen depends on all three.
+Reactive user-interface frameworks instead describe relationships. The subtotal depends on the items. The delivery offer depends on the subtotal. The screen depends on all three.
 
-The frameworks differ in how they discover those relationships, what they repeat when something changes, and which details they allow you to forget.
+The frameworks differ in how they discover those relationships, what they repeat when something changes, and which details they allow to be forgotten.
 
 ## React: describe the screen again
 
@@ -25,15 +25,15 @@ In React, a component is often a function that takes information and returns a d
 
 Imagine a basket component whose state contains the items. At one particular render, the component sees those items and calculates what the basket should look like. Its buttons also receive event handlers created with that render's view of the world.
 
-When you request a state update, React schedules work. It can call components again to obtain fresh descriptions, work out how those descriptions relate to what was there before, and commit the necessary changes to the actual DOM.
+When a state update is requested, React schedules work. It can call components again to obtain fresh descriptions, work out how those descriptions relate to what was there before, and commit the necessary changes to the actual DOM.
 
 The lightweight descriptions involved in this process are often discussed under the label *virtual DOM*.
 
-An important pleasure of React is that you can write the subtotal calculation as ordinary code. If the component renders again, it can calculate the subtotal again. No separate instruction is needed announcing that apples affect arithmetic.
+An important pleasure of React is that the subtotal calculation can be written as ordinary code. If the component renders again, it can calculate the subtotal again. No separate instruction is needed announcing that apples affect arithmetic.
 
 An important surprise is that a state variable behaves like a snapshot for a particular render.
 
-Suppose the quantity is three. Inside one event handler, you request `setQuantity(quantity + 1)` twice. Both expressions calculate four from the same three. You have not expressed two successive increments.
+Suppose the quantity is three. Inside one event handler, requesting `setQuantity(quantity + 1)` twice makes both expressions calculate four from the same three. That does not express two successive increments.
 
 The alternative, `setQuantity(q => q + 1)`, describes a transformation of pending state. Queue that transformation twice and the two increments can compose.
 
@@ -71,11 +71,11 @@ In classic Svelte, assignments to component variables play an important role in 
 
 That approach has a revealing limitation. If an important dependency is hidden inside a function, a purely static analysis of the surrounding declaration may not see it.
 
-As of June 2024, Svelte 5 was developing a newer model called runes, including `$state` and `$derived`, with runtime dependency tracking for derived computations. Check the documentation for the Svelte version in front of you before borrowing syntax from a tutorial. The compiler is central to both approaches; what it arranges for the runtime to discover has changed.
+As of June 2024, Svelte 5 was developing a newer model called runes, including `$state` and `$derived`, with runtime dependency tracking for derived computations. Check the documentation for the Svelte version actually in use before borrowing syntax from a tutorial. The compiler is central to both approaches; what it arranges for the runtime to discover has changed.
 
 Compiler magic, in other words, is a division of labour. Some decisions can be made once when building the application. Others require knowledge of what the user just did.
 
-## The fact you should probably delete
+## The fact that is probably best deleted
 
 Suppose the basket stores its items, its subtotal and whether the customer qualifies for free delivery.
 
@@ -83,12 +83,12 @@ That sounds reasonable. It may also be two facts too many.
 
 If the subtotal follows entirely from the items, and the delivery offer follows entirely from the subtotal and a known policy, storing all three independently creates opportunities for disagreement.
 
-React can calculate derived values while rendering. Vue can express them as computed values. Svelte can express reactive derivations. Whichever tool you use, consider keeping the independent facts and deriving the consequences.
+React can calculate derived values while rendering. Vue can express them as computed values. Svelte can express reactive derivations. Whatever the tool, the design worth considering keeps the independent facts and derives the consequences.
 
-There are exceptions. The price a customer accepted yesterday is a historical fact, even if you could calculate a different price from today's catalogue.
+There are exceptions. The price a customer accepted yesterday is a historical fact, even if a different price could be calculated from today's catalogue.
 
 And there are genuine effects: saving a basket to a server, subscribing to notifications, controlling a video player. Those involve systems outside the neat little world of derived values. They need decisions about timing, cleanup and obsolete work.
 
-The most useful architectural question is therefore one you can ask before choosing a framework: which facts can change independently, and which are merely other ways of looking at them?
+The most useful architectural question is therefore one that can be asked before choosing a framework: which facts can change independently, and which are merely other ways of looking at them?
 
 Answer it well and the framework gets a much smaller mystery to solve every time somebody buys another apple.

@@ -1,14 +1,14 @@
-<!-- lesson-meta: {"id": "erykah-badu-analog-priestess", "title": "Erykah Badu: A Field Guide to the Analog Priestess", "summary": "A layered introduction to Erykah Badu's career and ideas: the renaming as manifesto, the Soulquarian sound and Dilla time, the New Amerykah politics, the doula model of art, the trickster humor, and the neo-soul label she kept escaping.", "tier": 1, "complexity": 3, "practicePrompt": "Read the guide, then listen to the ten-song beginner sequence in order ('On & On' through 'Hello'). Write a 600–900-word note for each of the three tracks that moved you most, naming one concrete musical choice (phrasing behind the beat, Dilla's off-grid drums, harmonic texture, structure) and one idea from the guide (self-authorship, healing as accompaniment, the trickster, the phone as mediation) that the track carries. Verify release years and featured artists against your own listening.", "checkPrompt": "Your notes should: (1) tie each chosen track to a specific musical mechanism rather than a mood adjective; (2) connect it to at least one of the guide's big ideas with a concrete lyric or production detail; (3) keep facts straight — 'stay woke' was popularized, not coined, by 'Master Teacher'; 'Tyrone' is a live-album song; Dilla produced 'Didn't Cha Know'; the 'Window Seat' video ends with the word GROUPTHINK; (4) distinguish documented events (Grammys, doula work, the fine for the Dealey Plaza shoot) from interpretation offered as reading. The recordings were not played in this environment; verify track details against your own listening.", "references": ["Dan Charnas, Dilla Time (2022) — J Dilla's rhythmic innovation and the Soulquarian world", "Questlove, Mo' Meta Blues (2013) — insider perspective on the Soulquarian era", "Emily J. Lordi, The Meaning of Soul (2020) — soul as aesthetic and philosophy", "Mark Anthony Neal, Songs in the Key of Black Life (2003) — neo-soul era criticism", "Ytasha Womack, Afrofuturism (2013) — the tradition Badu works within", "Merriam-Webster on 'woke' — Lead Belly 1938 through Badu's 'Master Teacher' (2008)", "Erykah Badu — official discography and Grammy records (Baduizm, 'On & On', 'You Got Me', 'Love of My Life')"]} -->
+<!-- lesson-meta: {"id": "erykah-badu-analog-priestess", "title": "Erykah Badu: A Field Guide to the Analog Priestess", "summary": "A layered introduction to Erykah Badu's career and ideas: the renaming as manifesto, the Soulquarian sound and Dilla time, the New Amerykah politics, the doula model of art, the trickster humor, and the neo-soul label she kept escaping.", "tier": 1, "complexity": 3, "practicePrompt": "Read the guide, then listen to the ten-song starter sequence in order ('On & On' through 'Hello'). Write a 600–900-word note for each of the three tracks that stand out most, naming one concrete musical choice (phrasing behind the beat, Dilla's off-grid drums, harmonic texture, structure) and one idea from the guide (self-authorship, healing as accompaniment, the trickster, the phone as mediation) that the track carries. Verify release years and featured artists against the recordings.", "checkPrompt": "Notes should: (1) tie each chosen track to a specific musical mechanism rather than a mood adjective; (2) connect it to at least one of the guide's big ideas with a concrete lyric or production detail; (3) keep facts straight — 'stay woke' was popularized, not coined, by 'Master Teacher'; 'Tyrone' is a live-album song; Dilla produced 'Didn't Cha Know'; the 'Window Seat' video ends with the word GROUPTHINK; (4) distinguish documented events (Grammys, doula work, the fine for the Dealey Plaza shoot) from interpretation offered as reading. The recordings were not played in this environment; verify track details against the recordings.", "references": ["Dan Charnas, Dilla Time (2022) — J Dilla's rhythmic innovation and the Soulquarian world", "Questlove, Mo' Meta Blues (2013) — insider perspective on the Soulquarian era", "Emily J. Lordi, The Meaning of Soul (2020) — soul as aesthetic and philosophy", "Mark Anthony Neal, Songs in the Key of Black Life (2003) — neo-soul era criticism", "Ytasha Womack, Afrofuturism (2013) — the tradition Badu works within", "Merriam-Webster on 'woke' — Lead Belly 1938 through Badu's 'Master Teacher' (2008)", "Erykah Badu — official discography and Grammy records (Baduizm, 'On & On', 'You Got Me', 'Love of My Life')"]} -->
 
 # Erykah Badu: A Field Guide to the Analog Priestess
 
-*An essay-length introduction for newcomers, and a map for the devoted.*
+*An essay-length introduction to the work, and a map for the devoted.*
 
 ---
 
 ## How to Read This
 
-This guide works in layers. Each section opens with the essentials, then goes deeper. If you're new, read the bolded ideas and the listening guide at the end. If you already know which J Dilla drum pattern lives under "Didn't Cha Know," the later paragraphs in each section are for you.
+This guide works in layers. Each section opens with the essentials, then goes deeper. A first pass can read the bolded ideas and the listening guide at the end. A reader who already knows which J Dilla drum pattern lives under "Didn't Cha Know" will find the later paragraphs in each section more rewarding.
 
 ---
 
@@ -20,7 +20,7 @@ Her 1997 debut, *Baduizm*, won two Grammys and made her an instant icon: the hea
 
 She has four Grammys. Her album catalog is small, but her cultural footprint is enormous. She has worked as a birth doula and an end-of-life doula, run a community arts nonprofit in South Dallas, DJed under the alias "Lo Down Loretta Brown," acted in films like *The Cider House Rules*, and stripped naked in Dealey Plaza for a music video.
 
-The key to understanding her is this: **Badu treats identity as a work of art, something you author, revise, and perform on purpose.** Nearly everything else follows from that.
+The key to understanding her is this: **Badu treats identity as a work of art, something to author, revise, and perform on purpose.** Nearly everything else follows from that.
 
 ---
 
@@ -65,7 +65,7 @@ The break came when she opened for D'Angelo in Fort Worth in 1994. His manager, 
 
 *Baduizm* sounds unhurried and smoky: upright bass, dusty drums, Rhodes piano, and a voice that sits *behind* the beat like a jazz singer's. People compared her to Billie Holiday immediately, and the comparison is fair on timbre (that nasal, reedy, slightly pinched tone) and phrasing (lagging, conversational, weary-wise). But the album's structure is hip-hop. Grooves loop rather than develop, and the drums are programmed and sampled with a producer's ear.
 
-**"On & On"** is the thesis. Its lyrics are dense with the vocabulary of the **Five Percent Nation (Nation of Gods and Earths)**, a Harlem-born offshoot of the Nation of Islam whose teachings deeply shaped East Coast hip-hop (Rakim, Wu-Tang Clan, Brand Nubian). You hear the "cipher," references to knowledge and mathematics, and the line "If we were made in His image, then call us by our names," which ties back to the renaming.
+**"On & On"** is the thesis. Its lyrics are dense with the vocabulary of the **Five Percent Nation (Nation of Gods and Earths)**, a Harlem-born offshoot of the Nation of Islam whose teachings deeply shaped East Coast hip-hop (Rakim, Wu-Tang Clan, Brand Nubian). The "cipher" is audible, along with references to knowledge and mathematics, and the line "If we were made in His image, then call us by our names," which ties back to the renaming.
 
 The Five Percent idea at the root is that Black people are divine, that God is not a mystery god in the sky but the self in knowledge of itself. Badu adopted that language as a woman, singing about her own sovereign consciousness. That was significant, because the Five Percent framework traditionally casts men as "Gods" and women as "Earths."
 
@@ -179,7 +179,7 @@ During the 2020 pandemic, she built **her own livestream concert platform** and 
 
 ### The Voice
 
-**Beginner version:** Badu's voice is thin-ish, reedy, and nasal. She doesn't belt like Whitney Houston or Aretha Franklin. Her power comes from *phrasing*, meaning where she puts the words, rather than volume.
+**Short version:** Badu's voice is thin-ish, reedy, and nasal. She doesn't belt like Whitney Houston or Aretha Franklin. Her power comes from *phrasing*, meaning where she puts the words, rather than volume.
 
 **Deeper:**
 
@@ -216,7 +216,7 @@ It's easy to credit her famous collaborators and miss this: **Badu is a producer
 
 ### 1. Self-Authorship and Sovereign Identity
 
-From the renaming onward, Badu insists that the self is something you *create*. She has taken on multiple names and personas (Erykah Badu, Lo Down Loretta Brown, Sarah Bellum), each a facet of self-construction. This connects to the Five Percent teaching of self-knowledge as divinity, and to broader Black traditions of self-fashioning under conditions that tried to deny Black personhood.
+From the renaming onward, Badu insists that the self is something to *create*. She has taken on multiple names and personas (Erykah Badu, Lo Down Loretta Brown, Sarah Bellum), each a facet of self-construction. This connects to the Five Percent teaching of self-knowledge as divinity, and to broader Black traditions of self-fashioning under conditions that tried to deny Black personhood.
 
 ### 2. Metaphysics: Five Percent, Kemet, Numerology, and the Cosmos
 
@@ -233,7 +233,7 @@ Badu's spiritual vocabulary is **syncretic**, a blend of traditions rather than 
 
 Badu is a trained **birth doula** and has also practiced as a **death doula**, supporting people through the end of life. This is not a side hobby. It is arguably the master metaphor for her art.
 
-A doula doesn't deliver the baby or cure the disease. A doula *accompanies* and *holds space* through a threshold. Badu's music often works this way. "Bag Lady" doesn't fix your trauma, it sits with you and encourages release. "Telephone" doesn't resurrect Dilla, it accompanies his passage. "The Healer" frames hip-hop as communal medicine.
+A doula doesn't deliver the baby or cure the disease. A doula *accompanies* and *holds space* through a threshold. Badu's music often works this way. "Bag Lady" doesn't fix trauma, it sits alongside it and encourages release. "Telephone" doesn't resurrect Dilla, it accompanies his passage. "The Healer" frames hip-hop as communal medicine.
 
 **She conceives of the artist as someone who presides at thresholds: birth, death, heartbreak, awakening.**
 
@@ -259,7 +259,7 @@ This is the most underrated dimension. "Tyrone." The incense. The deadpan interv
 
 ## VII. On "Neo-Soul": The Label and the Escape
 
-**Beginner version:** "Neo-soul" describes a late-1990s wave of R&B artists (D'Angelo, Erykah Badu, Lauryn Hill, Maxwell, Jill Scott, Musiq Soulchild, India.Arie) who drew on 1970s soul, jazz, and hip-hop, in contrast to the slicker, more pop-driven R&B of the time.
+**Short version:** "Neo-soul" describes a late-1990s wave of R&B artists (D'Angelo, Erykah Badu, Lauryn Hill, Maxwell, Jill Scott, Musiq Soulchild, India.Arie) who drew on 1970s soul, jazz, and hip-hop, in contrast to the slicker, more pop-driven R&B of the time.
 
 **Deeper:** The term was coined as a marketing category, largely credited to Kedar Massenburg, Badu's own label boss. It helped sell records by giving critics and retailers a frame. But it also:
 
@@ -306,7 +306,7 @@ A serious account can't be purely celebratory. Badu has drawn significant critic
 
 ## XI. Listening Guide
 
-### For Beginners: Ten Songs, in Order
+### Ten Songs, in Order
 
 1. **"On & On"** (1997): the thesis statement
 2. **"Next Lifetime"** (1997): the dreamy, romantic side
@@ -364,6 +364,6 @@ A serious account can't be purely celebratory. Badu has drawn significant critic
 
 ## Coda: The Unifying Idea
 
-If you remember one thing, make it this: **Erykah Badu turns the self into a ceremony.** She names herself and renames herself. She dresses as meaning. She treats love as recovery, music as medicine, the phone as a line to the dead, and her own naked body as an argument. She moves between ancient Kemet and outer space, between the pulpit and the punchline, always slightly behind the beat, where the groove feels most human.
+If one thing is worth remembering, it is this: **Erykah Badu turns the self into a ceremony.** She names herself and renames herself. She dresses as meaning. She treats love as recovery, music as medicine, the phone as a line to the dead, and her own naked body as an argument. She moves between ancient Kemet and outer space, between the pulpit and the punchline, always slightly behind the beat, where the groove feels most human.
 
 She is an analog priestess who never stopped being a trickster. The best way to understand her is the way she understands everything else: don't just listen, stay woke.

@@ -1,13 +1,13 @@
 <!-- lesson-meta: {"practicePrompt":"Create a small accounts table, open two side-by-side psql sessions, and update the same row from one while selecting from the other; inspect ctid, xmin, and xmax after several updates, then run VACUUM and EXPLAIN ANALYZE and describe what changed.","checkPrompt":"Without notes, explain why an UPDATE creates a new row version instead of overwriting, and what xmin, xmax, and a snapshot make visible; why a table holding 2 GB of data can occupy 40 GB and what plain VACUUM does and does not reclaim; and why a query can be fast on Tuesday and slow on Wednesday, citing stale statistics and estimated-versus-actual row divergence in EXPLAIN."} -->
-<!-- lesson-theory: {"problem":"SQL looks like a set of simple commands over a tidy file cabinet, so when Postgres returns rows in a shuffled order, a 2 GB table grows to 40 GB on disk, or a query flips between fast and slow from one day to the next, it feels like folklore — nothing in the syntax explains it.","model":"A ladder from idea to machinery: you specify results declaratively, and Postgres alone turns that specification into a program. Underneath sit four load-bearing decisions — tables as unordered version sets, an append-only WAL as the truth of record, per-snapshot visibility of versions, and a statistics-driven cost plan.","mechanics":"A table's heap stores tuples inside 8 KB pages (TOAST handles oversized values), cached in shared buffers. Every change first lands in the Write-Ahead Log, giving durability, checkpoints, crash recovery, replication, and point-in-time recovery. MVCC makes UPDATE and DELETE create new versions marked by xmin and xmax; a per-transaction snapshot decides visibility, so readers never block writers, and VACUUM reclaims dead tuples while guarding transaction ID wraparound. Above that, the planner picks scans, joins, and indexes from column statistics, and EXPLAIN ANALYZE shows where estimates break from reality.","pitfalls":["Rows come back in a stable order — without ORDER BY no order is ever promised","UPDATE and DELETE overwrite rows in place — they create new versions and dead tuples, which is how 2 GB of data becomes 40 GB","Plain VACUUM shrinks the file — it only frees space inside it; real compaction needs VACUUM FULL or pg_repack","Long idle transactions are harmless — one open snapshot can stall cleanup across the whole database","More indexes are always better — every index is maintained on writes, making unused ones pure cost"],"whenNot":"Skip this when you need a SQL syntax primer or step-by-step DBA operations (replication setup, backups, cloud tuning) — the tour stops at mechanisms and points to the official docs for the rest. The picture is also Postgres-specific: do not map its WAL/MVCC/VACUUM gears onto MySQL or SQLite."} -->
+<!-- lesson-theory: {"problem":"SQL looks like a set of simple commands over a tidy file cabinet, so when Postgres returns rows in a shuffled order, a 2 GB table grows to 40 GB on disk, or a query flips between fast and slow from one day to the next, it feels like folklore — nothing in the syntax explains it.","model":"A ladder from idea to machinery: SQL specifies results declaratively, and Postgres alone turns that specification into a program. Underneath sit four load-bearing decisions — tables as unordered version sets, an append-only WAL as the truth of record, per-snapshot visibility of versions, and a statistics-driven cost plan.","mechanics":"A table's heap stores tuples inside 8 KB pages (TOAST handles oversized values), cached in shared buffers. Every change first lands in the Write-Ahead Log, giving durability, checkpoints, crash recovery, replication, and point-in-time recovery. MVCC makes UPDATE and DELETE create new versions marked by xmin and xmax; a per-transaction snapshot decides visibility, so readers never block writers, and VACUUM reclaims dead tuples while guarding transaction ID wraparound. Above that, the planner picks scans, joins, and indexes from column statistics, and EXPLAIN ANALYZE shows where estimates break from reality.","pitfalls":["Rows come back in a stable order — without ORDER BY no order is ever promised","UPDATE and DELETE overwrite rows in place — they create new versions and dead tuples, which is how 2 GB of data becomes 40 GB","Plain VACUUM shrinks the file — it only frees space inside it; real compaction needs VACUUM FULL or pg_repack","Long idle transactions are harmless — one open snapshot can stall cleanup across the whole database","More indexes are always better — every index is maintained on writes, making unused ones pure cost"],"whenNot":"This is not a SQL syntax primer or a step-by-step DBA operations guide (replication setup, backups, cloud tuning) — the tour stops at mechanisms and points to the official docs for the rest. The picture is also Postgres-specific: do not map its WAL/MVCC/VACUUM gears onto MySQL or SQLite."} -->
 
 # PostgreSQL: A Lesson in How a Database Thinks
 
 ## Prologue: Why Start with Concepts
 
-You can learn PostgreSQL the way most people do: memorize `SELECT`, `INSERT`, `UPDATE`, and `DELETE`, copy some `CREATE TABLE` statements from Stack Overflow, and get surprisingly far. Eventually, though, you hit things that feel like folklore. Why did my table grow to 40 GB when it only holds 2 GB of data? Why is this query fast on Tuesday and slow on Wednesday? Why did two transactions that should have conflicted both succeed?
+PostgreSQL can be learned the way most people do: memorize `SELECT`, `INSERT`, `UPDATE`, and `DELETE`, copy some `CREATE TABLE` statements from Stack Overflow, and get surprisingly far. Eventually, though, a developer hits things that feel like folklore. Why did my table grow to 40 GB when it only holds 2 GB of data? Why is this query fast on Tuesday and slow on Wednesday? Why did two transactions that should have conflicted both succeed?
 
-These aren't bugs. They follow from a small number of deep design decisions. Once you understand those decisions, PostgreSQL stops behaving like a moody oracle and starts behaving like a machine whose gears you can see. This lesson tries to give you those gears. It assumes no prior database knowledge, but it doesn't assume you want things dumbed down.
+These aren't bugs. They follow from a small number of deep design decisions. Once those decisions are understood, PostgreSQL stops behaving like a moody oracle and starts behaving like a machine whose gears are visible. This lesson tries to make those gears visible. It assumes no prior database knowledge, but it doesn't assume a desire for dumbed-down explanations.
 
 ---
 
@@ -17,13 +17,13 @@ These aren't bugs. They follow from a small number of deep design decisions. Onc
 
 In 1970, Edgar F. Codd, a mathematician at IBM, published a paper proposing that data should be organized as *relations*, a concept borrowed from set theory. A relation is a set of *tuples*, where every tuple has the same *attributes*. In everyday language: a table is a set of rows, and every row has the same columns.
 
-The word "set" matters more than it first appears. Sets have no inherent order, and in pure theory they contain no duplicates. So when you store rows in a table, there is no "first row" in any meaningful sense. If you want order, you must ask for it explicitly with `ORDER BY`. Beginners are often surprised that a query returns rows in one order today and a different order after a few updates. The database never promised an order, and the relational model never had one.
+The word "set" matters more than it first appears. Sets have no inherent order, and in pure theory they contain no duplicates. So when rows are stored in a table, there is no "first row" in any meaningful sense. If order is wanted, it must be requested explicitly with `ORDER BY`. A common surprise is that a query returns rows in one order today and a different order after a few updates. The database never promised an order, and the relational model never had one.
 
-Codd's second big insight was *data independence*. You describe *what* data you want, and the system decides *how* to physically retrieve it. That separation between the logical layer (tables, rows, relationships) and the physical layer (files, disk pages, indexes) is the conceptual backbone of every relational database, and PostgreSQL takes it very seriously.
+Codd's second big insight was *data independence*. The query describes *what* data is wanted, and the system decides *how* to physically retrieve it. That separation between the logical layer (tables, rows, relationships) and the physical layer (files, disk pages, indexes) is the conceptual backbone of every relational database, and PostgreSQL takes it very seriously.
 
 ### SQL is declarative
 
-SQL (Structured Query Language) is the language you use to talk to PostgreSQL. Its defining trait is that it is *declarative*. In Python you write a loop that says how to find things. In SQL you state the properties of the result:
+SQL (Structured Query Language) is the language used to talk to PostgreSQL. Its defining trait is that it is *declarative*. In Python a loop says how to find things. In SQL the properties of the result are stated:
 
 ```sql
 SELECT name, email
@@ -31,7 +31,7 @@ FROM users
 WHERE signup_date > '2024-01-01';
 ```
 
-Nothing here says "scan the file," "use an index," or "check rows in this order." You have described a set: the names and emails of users who signed up after a certain date. Turning that description into a procedure is the job of the **query planner**, one of the most sophisticated components in PostgreSQL. We'll return to it later. For now, keep the mental model: *you write a specification, and Postgres writes the program.*
+Nothing here says "scan the file," "use an index," or "check rows in this order." The query has described a set: the names and emails of users who signed up after a certain date. Turning that description into a procedure is the job of the **query planner**, one of the most sophisticated components in PostgreSQL. We'll return to it later. For now, keep the mental model: *the query is a specification, and Postgres writes the program.*
 
 ### Keys and relationships
 
@@ -53,7 +53,7 @@ CREATE TABLE orders (
 );
 ```
 
-Look at how much meaning is packed into that schema. `NOT NULL`, `UNIQUE`, `REFERENCES`, and `CHECK` are **constraints**, and they are among the most underrated features in all of software. They are invariants the database will enforce no matter which application, script, or tired engineer at 2 a.m. touches the data. Application code can have bugs. A constraint is a guarantee. A well-designed schema is a formal statement of the truths your business depends on.
+A great deal of meaning is packed into that schema. `NOT NULL`, `UNIQUE`, `REFERENCES`, and `CHECK` are **constraints**, and they are among the most underrated features in all of software. They are invariants the database will enforce no matter which application, script, or tired engineer at 2 a.m. touches the data. Application code can have bugs. A constraint is a guarantee. A well-designed schema is a formal statement of the truths a business depends on.
 
 The operation that recombines related tables is the **join**:
 
@@ -71,7 +71,7 @@ Conceptually, a join takes the Cartesian product of two relations (every row pai
 
 ### Client and server
 
-PostgreSQL is a **client-server** system. The server is a long-running program that owns the data files. Clients, such as your application, the `psql` command-line tool, or a GUI like pgAdmin, connect over a network socket and send SQL.
+PostgreSQL is a **client-server** system. The server is a long-running program that owns the data files. Clients, such as the application, the `psql` command-line tool, or a GUI like pgAdmin, connect over a network socket and send SQL.
 
 When the server starts, a supervisor process called the **postmaster** begins listening for connections. Each time a client connects, the postmaster *forks* a new operating-system process, called a **backend**, dedicated entirely to that client. This *process-per-connection* architecture is a defining Postgres trait. It offers strong isolation, since a crashing backend rarely takes down others. It also has a cost: each connection consumes real memory and OS resources. That is why production systems almost always put a **connection pooler** such as PgBouncer in front of Postgres. Ten thousand idle connections means ten thousand processes, and the server will not enjoy it.
 
@@ -81,19 +81,19 @@ Alongside the backends run background workers with specialized jobs. The *backgr
 
 On disk, a table is a file, or a series of 1 GB file segments, divided into fixed-size **pages** of 8 KB each. Postgres never reads a single row from disk. It reads whole pages. This one fact explains much of database performance: the question is rarely "how many rows?" and almost always "how many pages?"
 
-The main storage for a table is called the **heap**, because rows are stored in no particular order, like a heap of papers on a desk. Each row version on a page is a **tuple**, and each has a physical address called a **ctid**: a page number plus an offset within that page. You can see it yourself:
+The main storage for a table is called the **heap**, because rows are stored in no particular order, like a heap of papers on a desk. Each row version on a page is a **tuple**, and each has a physical address called a **ctid**: a page number plus an offset within that page. The address can be inspected directly:
 
 ```sql
 SELECT ctid, * FROM users LIMIT 3;
 ```
 
-Large values, such as long text or big JSON documents, don't fit comfortably in 8 KB pages. Postgres handles them transparently with **TOAST** (The Oversized-Attribute Storage Technique, a real acronym and a real Postgres joke). Values beyond roughly 2 KB get compressed and/or moved to a side table, leaving a pointer behind. You will almost never think about TOAST, which is exactly the point.
+Large values, such as long text or big JSON documents, don't fit comfortably in 8 KB pages. Postgres handles them transparently with **TOAST** (The Oversized-Attribute Storage Technique, a real acronym and a real Postgres joke). Values beyond roughly 2 KB get compressed and/or moved to a side table, leaving a pointer behind. TOAST is almost never thought about, which is exactly the point.
 
 ### The buffer cache
 
 Disk is slow and memory is fast, so Postgres keeps recently used pages in a shared memory region called **shared buffers**. When a backend needs a page, it checks shared buffers first. When it modifies a page, it modifies the in-memory copy and marks it "dirty," to be written to disk later.
 
-Postgres also deliberately relies on the operating system's own file cache, which is why the recommended `shared_buffers` setting is often a modest fraction of RAM (around 25% is a common starting point) rather than nearly all of it. You effectively have two layers of caching cooperating, and Postgres's cost estimates account for that through a setting called `effective_cache_size`.
+Postgres also deliberately relies on the operating system's own file cache, which is why the recommended `shared_buffers` setting is often a modest fraction of RAM (around 25% is a common starting point) rather than nearly all of it. There are effectively two layers of caching cooperating, and Postgres's cost estimates account for that through a setting called `effective_cache_size`.
 
 ---
 
@@ -121,7 +121,7 @@ Each property is easy to state and genuinely hard to implement. The interesting 
 
 ### Durability: the Write-Ahead Log
 
-Here is the problem. Modified pages live in memory, and writing every changed 8 KB page to its final location on every commit would be painfully slow, because those writes are scattered randomly across the disk. Yet if you don't write them and the power fails, committed work disappears.
+Here is the problem. Modified pages live in memory, and writing every changed 8 KB page to its final location on every commit would be painfully slow, because those writes are scattered randomly across the disk. Yet if they are not written and the power fails, committed work disappears.
 
 The solution is one of the most important ideas in systems engineering: **write-ahead logging**. Before any change to a data page is allowed to reach disk, a compact description of that change is appended to a sequential log, the **WAL**. At commit time, Postgres only needs to ensure the WAL records are flushed to durable storage with `fsync`. The data pages themselves can be written lazily, whenever convenient.
 
@@ -129,7 +129,7 @@ If the server crashes, recovery is conceptually simple. Start from the last know
 
 The "known-good point" is a **checkpoint**: a moment when Postgres has flushed all dirty pages to disk, after which older WAL is no longer needed for crash recovery. Checkpoints balance two pressures. Frequent checkpoints mean fast recovery but lots of I/O. Infrequent checkpoints mean smooth performance but longer recovery.
 
-The WAL turns out to be far more than a crash-recovery trick. Because it is a complete, ordered history of every change, you can ship it to another server and replay it continuously. That is **streaming replication**, the foundation of Postgres high availability. You can also archive it and replay it up to any chosen moment, which is **point-in-time recovery**. Once you see that the log is the truth and the data files are a cached materialization of the log, much of modern data infrastructure (event sourcing, Kafka, change-data-capture) starts to look like variations on the same theme.
+The WAL turns out to be far more than a crash-recovery trick. Because it is a complete, ordered history of every change, it can be shipped to another server and replayed continuously. That is **streaming replication**, the foundation of Postgres high availability. It can also be archived and replayed up to any chosen moment, which is **point-in-time recovery**. Once the log is seen as the truth and the data files as a cached materialization of the log, much of modern data infrastructure (event sourcing, Kafka, change-data-capture) starts to look like variations on the same theme.
 
 ### Isolation: Multi-Version Concurrency Control
 
@@ -144,7 +144,7 @@ Every tuple carries hidden metadata, most importantly two transaction IDs:
 - **xmin**: the ID of the transaction that created this version.
 - **xmax**: the ID of the transaction that deleted or replaced this version, or empty if it's still current.
 
-You can see them:
+The values can be inspected:
 
 ```sql
 SELECT xmin, xmax, * FROM accounts;
@@ -166,23 +166,23 @@ Two operational truths follow:
 
 1. **Long-running transactions are dangerous.** VACUUM can't remove a dead tuple if any open transaction's snapshot might still need it. A single session left idle in an open transaction for hours can stall cleanup across the whole database, leading to bloat. When an experienced Postgres engineer sees `idle in transaction` in a monitoring view, they wince.
 
-2. **Transaction ID wraparound.** Transaction IDs are 32-bit numbers, giving about 4 billion of them, and comparisons are done with modular arithmetic in which roughly 2 billion IDs count as "the past" and 2 billion as "the future." A very old tuple could eventually appear to come from the *future* and become invisible. To prevent this, VACUUM **freezes** sufficiently old tuples, marking them as visible to everyone regardless of ID. If freezing falls too far behind, Postgres will eventually refuse new writes to protect your data. This is rare with a healthy autovacuum, but it explains why you should never casually disable autovacuum.
+2. **Transaction ID wraparound.** Transaction IDs are 32-bit numbers, giving about 4 billion of them, and comparisons are done with modular arithmetic in which roughly 2 billion IDs count as "the past" and 2 billion as "the future." A very old tuple could eventually appear to come from the *future* and become invisible. To prevent this, VACUUM **freezes** sufficiently old tuples, marking them as visible to everyone regardless of ID. If freezing falls too far behind, Postgres will eventually refuse new writes to protect the data. This is rare with a healthy autovacuum, but it explains why autovacuum should never be casually disabled.
 
 A notable optimization deserves mention: **HOT updates** (Heap-Only Tuples). If an update doesn't change any indexed column and the new version fits on the same page, Postgres can chain the versions within that page and skip updating indexes entirely. Leaving free space in pages (via the `fillfactor` setting) and not over-indexing frequently updated columns both make HOT updates more likely.
 
-### Isolation levels: degrees of pretending you're alone
+### Isolation levels: degrees of pretending to be alone
 
 Perfect isolation is expensive, so SQL defines **isolation levels** that trade strictness for performance. Postgres implements three distinct behaviors.
 
-**Read Committed** (the default): each *statement* gets a fresh snapshot. You never see uncommitted data, but two identical `SELECT`s in the same transaction may return different results if another transaction committed in between. For many applications, this is fine.
+**Read Committed** (the default): each *statement* gets a fresh snapshot. Uncommitted data is never visible, but two identical `SELECT`s in the same transaction may return different results if another transaction committed in between. For many applications, this is fine.
 
-**Repeatable Read**: the snapshot is taken once, at the transaction's first query, and held for its entire duration. You see a frozen, consistent picture of the database. In Postgres this is implemented as *snapshot isolation*. If you try to update a row that another transaction modified and committed after your snapshot was taken, you receive a serialization error and must retry.
+**Repeatable Read**: the snapshot is taken once, at the transaction's first query, and held for its entire duration. The transaction sees a frozen, consistent picture of the database. In Postgres this is implemented as *snapshot isolation*. An attempt to update a row that another transaction modified and committed after the snapshot was taken receives a serialization error and must retry.
 
 **Serializable**: the strongest guarantee. The outcome must be equivalent to *some* serial ordering of transactions, as if they had run one at a time. Postgres implements this with **Serializable Snapshot Isolation (SSI)**, a fairly recent technique from database research (introduced in Postgres 9.1). Rather than locking aggressively, it tracks read/write dependencies between concurrent transactions and aborts one when it detects a pattern that could produce a non-serializable result.
 
 Why would snapshot isolation not be enough? The classic illustration is **write skew**. A hospital requires at least one doctor on call. Two doctors, both currently on call, each check "is someone else on call?", see yes, and remove themselves, in concurrent transactions. Each transaction was individually valid against its own snapshot, they modified *different* rows so no write conflict occurred, and now nobody is on call. Repeatable Read permits this. Serializable catches it.
 
-The practical takeaway: higher isolation levels mean your application must be ready to **retry transactions** that fail with serialization errors. Correctness is purchased with retries rather than locks.
+The practical takeaway: higher isolation levels mean the application must be ready to **retry transactions** that fail with serialization errors. Correctness is purchased with retries rather than locks.
 
 ---
 
@@ -198,14 +198,14 @@ An **index** is a separate data structure that maps values to tuple locations (c
 CREATE INDEX idx_orders_user ON orders (user_id);
 ```
 
-Indexes are not free. Every insert, and every non-HOT update, must maintain every index on the table. They consume disk and cache. An index the planner never uses is pure cost. Index design is about matching structures to your actual query patterns, not indexing everything just in case.
+Indexes are not free. Every insert, and every non-HOT update, must maintain every index on the table. They consume disk and cache. An index the planner never uses is pure cost. Index design is about matching structures to actual query patterns, not indexing everything just in case.
 
 Some concepts worth knowing early:
 
 - **Composite indexes** on `(a, b)` help queries filtering on `a`, or on `a` and `b`, but generally not on `b` alone. Column order matters, much like a phone book sorted by last name and then first name.
 - **Partial indexes** cover only a subset of rows, for example `WHERE status = 'pending'`, keeping them small and fast for hot queries.
 - **Expression indexes** index a computed value, such as `lower(email)`, so case-insensitive lookups can use them.
-- **Covering indexes** (`INCLUDE (...)`) store extra columns so a query can be answered from the index alone. This is an **index-only scan**, which works efficiently when the *visibility map* (maintained by, you guessed it, VACUUM) confirms that pages contain only tuples visible to everyone.
+- **Covering indexes** (`INCLUDE (...)`) store extra columns so a query can be answered from the index alone. This is an **index-only scan**, which works efficiently when the *visibility map* (maintained by VACUUM, as it happens) confirms that pages contain only tuples visible to everyone.
 
 ### Beyond B-trees: Postgres's extensible indexing
 
@@ -225,7 +225,7 @@ The broader principle is that Postgres doesn't hard-code what data means. Types,
 
 ### From declaration to execution
 
-Recall that SQL is declarative: you specify *what*, Postgres decides *how*. A query passes through several stages. It is **parsed** into a syntax tree, **analyzed** (names resolved to actual tables and columns), **rewritten** (views expanded, rules applied), and then handed to the **planner/optimizer**, which produces an execution plan executed by the **executor**.
+Recall that SQL is declarative: the query specifies *what*, Postgres decides *how*. A query passes through several stages. It is **parsed** into a syntax tree, **analyzed** (names resolved to actual tables and columns), **rewritten** (views expanded, rules applied), and then handed to the **planner/optimizer**, which produces an execution plan executed by the **executor**.
 
 For any non-trivial query there are many valid plans. Should it use a sequential scan or an index scan? Join A to B first, or B to C? Use a nested loop, a hash join, or a merge join? The number of possibilities grows combinatorially with the number of tables.
 
@@ -237,7 +237,7 @@ Cost estimates depend on knowing how many rows each step will produce, called **
 
 If statistics are stale or misleading, estimates go wrong, and a wrong estimate can produce a catastrophically bad plan. Consider a nested loop chosen because the planner expected 10 rows when there were actually 10 million. That's the usual explanation for "fast on Tuesday, slow on Wednesday": the data changed, the statistics or the plan's assumptions shifted, and the planner made a different choice.
 
-A known subtlety: by default, Postgres assumes columns are statistically *independent*. If you filter on `city = 'Paris' AND country = 'France'`, it multiplies their selectivities and badly underestimates the result, since one implies the other. **Extended statistics** (`CREATE STATISTICS`) let you teach it about such correlations.
+A known subtlety: by default, Postgres assumes columns are statistically *independent*. Filtering on `city = 'Paris' AND country = 'France'` multiplies their selectivities and badly underestimates the result, since one implies the other. **Extended statistics** (`CREATE STATISTICS`) let the planner be taught about such correlations.
 
 ### EXPLAIN: reading the machine's mind
 
@@ -255,7 +255,7 @@ Index Scan using idx_orders_user on orders
   Index Cond: (user_id = 42)
 ```
 
-Plans are trees that execute from the leaves up. The key diagnostic habit is to compare **estimated rows** with **actual rows** at each node. When they diverge by orders of magnitude, you have found the place where the planner's model of reality broke, and usually the root cause of your performance problem. Adding `BUFFERS` (`EXPLAIN (ANALYZE, BUFFERS)`) shows how many pages each step touched, connecting the plan back to Part II's truth that performance is about pages.
+Plans are trees that execute from the leaves up. The key diagnostic habit is to compare **estimated rows** with **actual rows** at each node. When they diverge by orders of magnitude, that is the place where the planner's model of reality broke, and usually the root cause of the performance problem. Adding `BUFFERS` (`EXPLAIN (ANALYZE, BUFFERS)`) shows how many pages each step touched, connecting the plan back to Part II's truth that performance is about pages.
 
 ---
 
@@ -263,24 +263,24 @@ Plans are trees that execute from the leaves up. The key diagnostic habit is to 
 
 ### Databases, schemas, and roles
 
-A single Postgres server (a **cluster**, in Postgres terminology, which confusingly means one server instance rather than a group of machines) hosts multiple **databases**. Each database contains **schemas**, which are namespaces for tables, views, and functions. By default you work in the `public` schema. Schemas let you organize objects (`billing.invoices`, `auth.users`) and control access.
+A single Postgres server (a **cluster**, in Postgres terminology, which confusingly means one server instance rather than a group of machines) hosts multiple **databases**. Each database contains **schemas**, which are namespaces for tables, views, and functions. By default work happens in the `public` schema. Schemas allow objects (`billing.invoices`, `auth.users`) to be organized and access to be controlled.
 
-Access is governed by **roles**, which unify the concepts of users and groups. Privileges are granted on objects, and since Postgres 9.5 you can even enforce **row-level security** policies, so that, for example, each tenant only ever sees its own rows, enforced by the database rather than by application discipline.
+Access is governed by **roles**, which unify the concepts of users and groups. Privileges are granted on objects, and since Postgres 9.5 it is even possible to enforce **row-level security** policies, so that, for example, each tenant only ever sees its own rows, enforced by the database rather than by application discipline.
 
 ### A rich type system
 
-Postgres's type system goes well beyond numbers and strings. It natively supports precise `numeric` decimals, time-zone-aware timestamps (`timestamptz`, which you should almost always prefer), `uuid`, network addresses, arrays, range types (`tstzrange` for time intervals, combinable with exclusion constraints to prevent overlapping bookings at the database level), and **JSONB**, a binary, indexable JSON format.
+Postgres's type system goes well beyond numbers and strings. It natively supports precise `numeric` decimals, time-zone-aware timestamps (`timestamptz`, which should almost always be preferred), `uuid`, network addresses, arrays, range types (`tstzrange` for time intervals, combinable with exclusion constraints to prevent overlapping bookings at the database level), and **JSONB**, a binary, indexable JSON format.
 
-JSONB deserves comment because it changed how people think about Postgres. It gives you document-database flexibility inside a relational system, with GIN indexing and a rich query syntax. The wise approach is usually hybrid: relational columns for the structured core of your data, where constraints and joins shine, and JSONB for genuinely variable or sparse attributes. Putting everything in one JSONB column throws away much of what makes Postgres powerful: constraints, statistics, and planner intelligence.
+JSONB deserves comment because it changed how people think about Postgres. It provides document-database flexibility inside a relational system, with GIN indexing and a rich query syntax. The wise approach is usually hybrid: relational columns for the structured core of the data, where constraints and joins shine, and JSONB for genuinely variable or sparse attributes. Putting everything in one JSONB column throws away much of what makes Postgres powerful: constraints, statistics, and planner intelligence.
 
 ---
 
 ## Epilogue: The Mental Model
 
-If you remember nothing else, remember this picture.
+The picture worth remembering above all is this.
 
-PostgreSQL stores your data as **tuples in 8 KB pages**, cached in **shared memory** and backed by files on disk. Every change is first recorded in the **Write-Ahead Log**, an ordered history that guarantees **durability**, enables **crash recovery**, and powers **replication**. Changes never overwrite in place. They create **new row versions**, and each transaction sees the world through a **snapshot** that decides which versions are visible. That gives you **concurrency without readers and writers blocking each other**, at the cost of dead tuples that **VACUUM** must continually reclaim. Above all this sits a **declarative language** and a **cost-based planner** that uses **statistics** to turn your description of a result into an efficient program, accelerated by **indexes** chosen to match your access patterns. Surrounding it is an **extensible type and index system**, a legacy of Postgres's research origins, that lets it grow into domains its creators never imagined.
+PostgreSQL stores data as **tuples in 8 KB pages**, cached in **shared memory** and backed by files on disk. Every change is first recorded in the **Write-Ahead Log**, an ordered history that guarantees **durability**, enables **crash recovery**, and powers **replication**. Changes never overwrite in place. They create **new row versions**, and each transaction sees the world through a **snapshot** that decides which versions are visible. That gives **concurrency without readers and writers blocking each other**, at the cost of dead tuples that **VACUUM** must continually reclaim. Above all this sits a **declarative language** and a **cost-based planner** that uses **statistics** to turn a description of a result into an efficient program, accelerated by **indexes** chosen to match access patterns. Surrounding it is an **extensible type and index system**, a legacy of Postgres's research origins, that lets it grow into domains its creators never imagined.
 
-Nearly every "mysterious" behavior you will encounter, including bloat, slow queries, serialization failures, replication lag, and connection exhaustion, traces back to one of these mechanisms. Learn the mechanisms, and the mysteries become engineering.
+Nearly every "mysterious" behavior encountered, including bloat, slow queries, serialization failures, replication lag, and connection exhaustion, traces back to one of these mechanisms. Once the mechanisms are understood, the mysteries become engineering.
 
-**Where to go next:** install Postgres locally, create a small table, and poke at it with `xmin`, `xmax`, and `ctid` while running updates in two `psql` sessions side by side. Run `EXPLAIN ANALYZE` on everything. Then read the official documentation's chapters on *Concurrency Control* and *Performance Tips*, which are among the best technical writing in open-source software. Theory becomes intuition fastest when you watch the machine do exactly what the theory predicted.
+**Where to go next:** installing Postgres locally, creating a small table, and inspecting it with `xmin`, `xmax`, and `ctid` while running updates in two `psql` sessions side by side makes the mechanics concrete. `EXPLAIN ANALYZE` can be run on everything. The official documentation's chapters on *Concurrency Control* and *Performance Tips* are among the best technical writing in open-source software. Theory becomes intuition fastest when the machine is watched doing exactly what the theory predicted.

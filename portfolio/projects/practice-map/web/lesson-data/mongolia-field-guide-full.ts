@@ -4,14 +4,14 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "Why Mongolia Is Worth Thinking About",
     blocks: [
-      {"kind":"p","text":"Most people carry two facts about Mongolia: Genghis Khan and emptiness. Both are true and both are misleading. The interesting version of Mongolia is a case study in how a society optimized for mobility survives inside a modern world optimized for fixed infrastructure — and how a country of 3.5 million people wedged between two giants keeps its sovereignty by turning geography into strategy. Think of it less as a country with a famous past and more as a running experiment in constraint satisfaction."},
+      {"kind":"p","text":"Most people carry two facts about Mongolia: Genghis Khan and emptiness. Both are true and both are misleading. The interesting version of Mongolia is a case study in how a society optimized for mobility survives inside a modern world optimized for fixed infrastructure — and how a country of 3.5 million people wedged between two giants keeps its sovereignty by turning geography into strategy. It is less a country with a famous past than a running experiment in constraint satisfaction."},
     ],
   },
   {
     heading: "The Terrain Is the Operating System",
     blocks: [
       {"kind":"p","text":"Mongolia is roughly the size of Alaska and has the lowest population density of any sovereign state on Earth — under two people per square kilometer. Landlocked between Russia and China, it sits on a high plateau averaging about 1,500 meters. The north is taiga and mountains (the Altai, the Khangai), the center is steppe, and the south fades into the Gobi, which is less a sand desert than a vast gravel plain with brutal temperature swings."},
-      {"kind":"p","text":"The climate is continental to an almost absurd degree: Ulaanbaatar is the coldest national capital on the planet, with January averages around −25°C, while summers can hit 35°C. This matters because everything downstream — the economy, the culture, the food, the politics — is shaped by a landscape where crops mostly fail and grass mostly grows. If you want one variable that explains Mongolia, it is grass."},
+      {"kind":"p","text":"The climate is continental to an almost absurd degree: Ulaanbaatar is the coldest national capital on the planet, with January averages around −25°C, while summers can hit 35°C. This matters because everything downstream — the economy, the culture, the food, the politics — is shaped by a landscape where crops mostly fail and grass mostly grows. The one variable that explains Mongolia is grass."},
     ],
   },
   {
@@ -62,7 +62,7 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "Culture as Adaptation",
     blocks: [
-      {"kind":"p","text":"Mongolian culture reads coherently once you see it as an accessory to pastoral life. The language is Altaic-adjacent, agglutinative, and unrelated to Chinese or Russian; the traditional vertical script, written top-to-bottom, is being officially revived alongside Cyrillic. Music includes *khöömii*, or throat singing, in which one performer produces a drone and a whistling melody simultaneously — reportedly imitating wind and water on the steppe — and the *morin khuur*, the horsehead fiddle. The national festival, Naadam, consists of the \"three manly games\": wrestling, horse racing (with child jockeys over cross-country distances), and archery."},
+      {"kind":"p","text":"Mongolian culture reads coherently once seen as an accessory to pastoral life. The language is Altaic-adjacent, agglutinative, and unrelated to Chinese or Russian; the traditional vertical script, written top-to-bottom, is being officially revived alongside Cyrillic. Music includes *khöömii*, or throat singing, in which one performer produces a drone and a whistling melody simultaneously — reportedly imitating wind and water on the steppe — and the *morin khuur*, the horsehead fiddle. The national festival, Naadam, consists of the \"three manly games\": wrestling, horse racing (with child jockeys over cross-country distances), and archery."},
       {"kind":"p","text":"Religion is a layered stack: an ancient shamanic base venerating the Eternal Blue Sky (*Tengri*), overlaid with Tibetan Buddhism from the sixteenth century onward, suppressed under communism, and now recovering alongside a growing secular majority. Hospitality is a near-sacred obligation, because in a landscape where the next household is a day's ride away, refusing a traveler could be a death sentence."},
     ],
   },

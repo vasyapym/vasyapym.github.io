@@ -10,7 +10,7 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "What comes in the box",
     blocks: [
-      {"kind":"p","text":"A web framework gives a program a structure for receiving requests and returning responses. A batteries-included framework goes further. It supplies answers to a considerable number of questions you have not yet had the pleasure of asking."},
+      {"kind":"p","text":"A web framework gives a program a structure for receiving requests and returning responses. A batteries-included framework goes further. It supplies answers to a considerable number of questions nobody has yet had the pleasure of asking."},
       {"kind":"p","text":"How do URLs reach application code? Where do database credentials belong? How should a password be stored? How can the team change the database without conducting a small ceremony on every developer's laptop?"},
       {"kind":"p","text":"Django is associated with Python, Ruby on Rails with Ruby, and Laravel with PHP. All three provide substantial machinery for building database-backed web applications."},
       {"kind":"p","text":"They also offer a social technology: a set of conventions that lets one programmer make reasonably good guesses about another programmer's intentions."},
@@ -36,14 +36,14 @@ export const sections: readonly LessonSection[] = [
     blocks: [
       {"kind":"p","text":"All three frameworks include an object-relational mapper, or ORM."},
       {"kind":"p","text":"A relational database stores information in tables. Application code commonly deals in objects. The ORM describes relationships between the two and translates many ordinary operations into database queries."},
-      {"kind":"p","text":"Django has its model and QuerySet APIs. Rails has Active Record. Laravel has Eloquent. In all three, you can express something like finding a reader's current loans without writing the underlying SQL yourself."},
+      {"kind":"p","text":"Django has its model and QuerySet APIs. Rails has Active Record. Laravel has Eloquent. In all three, something like finding a reader's current loans can be expressed without writing the underlying SQL."},
       {"kind":"p","text":"This is real convenience. It is also an invitation to forget that a conversation with another system is taking place."},
       {"kind":"p","text":"Suppose the librarian opens a page listing current loans and the title of each book. The application retrieves a collection of loans. Then, while preparing each row of the page, it separately retrieves the related book."},
       {"kind":"p","text":"One query for the list, followed by another for each entry. This is the celebrated *N+1 query problem*, celebrated chiefly by people who have just found it."},
       {"kind":"p","text":"Each framework offers ways to load related records in advance, using joins or additional grouped queries as appropriate. The useful skill is recognizing when the innocent-looking act of reading an object property might involve a trip to the database."},
       {"kind":"p","text":"There is a deeper trap at the borrowing desk. Two readers request the last available copy at almost the same moment. Both application processes check availability before either records a loan."},
       {"kind":"p","text":"Both can obtain the answer yes."},
-      {"kind":"p","text":"An ORM does not automatically turn a sequence of sensible operations into one indivisible decision. You might need an appropriate database constraint, a conditional update, or a transaction with suitable locking. The precise solution depends on the database and the way loans are represented."},
+      {"kind":"p","text":"An ORM does not automatically turn a sequence of sensible operations into one indivisible decision. An appropriate database constraint, a conditional update, or a transaction with suitable locking may be needed. The precise solution depends on the database and the way loans are represented."},
       {"kind":"p","text":"The important rule belongs as close as practical to the place where competing writes meet."},
     ],
   },
@@ -63,13 +63,13 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "Three flavours of helpfulness",
     blocks: [
-      {"kind":"p","text":"Django makes a particularly strong first impression when you register models with its built-in administrative site. A library can acquire useful internal editing screens surprisingly early. Those screens are intended primarily for trusted management tasks; the public borrowing experience deserves its own design."},
-      {"kind":"p","text":"Rails leans famously into convention over configuration. Standard naming and resource-oriented routes let ordinary application code express a great deal with relatively little ceremony. The reward is greatest when your application shares the framework's expectations."},
+      {"kind":"p","text":"Django makes a particularly strong first impression when models are registered with its built-in administrative site. A library can acquire useful internal editing screens surprisingly early. Those screens are intended primarily for trusted management tasks; the public borrowing experience deserves its own design."},
+      {"kind":"p","text":"Rails leans famously into convention over configuration. Standard naming and resource-oriented routes let ordinary application code express a great deal with relatively little ceremony. The reward is greatest when an application shares the framework's expectations."},
       {"kind":"p","text":"Laravel offers expressive conveniences around Eloquent, request handling, validation and queues, together with a service container that can assemble objects and their dependencies. Its facades offer concise access to services behind the scenes."},
       {"kind":"p","text":"These are differences of emphasis. All three can be extended, all three can produce clear code, and all three can host a mystery in which nobody knows why an email was sent."},
       {"kind":"p","text":"That last possibility is the price of magic. A model callback, observer or signal can cause work far from the line that appeared to save a record. Sometimes that is exactly the right abstraction. Sometimes it makes the most important business decision the hardest one to locate."},
       {"kind":"p","text":"Choose conventions generously for ordinary plumbing. Be more demanding about visibility where money changes hands, permissions are granted or the last copy of a book leaves the building."},
-      {"kind":"p","text":"A good framework saves you from making the same uninteresting decision repeatedly. A good application makes its interesting decisions easy to find."},
+      {"kind":"p","text":"A good framework saves a developer from making the same uninteresting decision repeatedly. A good application makes its interesting decisions easy to find."},
     ],
   },
 ];;

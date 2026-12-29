@@ -4,18 +4,18 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "1. Separate the motor system from the sensory system",
     blocks: [
-      {"kind":"p","text":"Your gastrointestinal tract is an actively controlled muscular tube. Its smooth muscle contracts and relaxes to mix food, move contents forward, and temporarily store material. Circular muscle narrows a segment; longitudinal muscle changes its length. Enteric neurons—the nervous system embedded in the gut wall—coordinate these movements, with timing influenced by specialized pacemaker cells."},
+      {"kind":"p","text":"The gastrointestinal tract is an actively controlled muscular tube. Its smooth muscle contracts and relaxes to mix food, move contents forward, and temporarily store material. Circular muscle narrows a segment; longitudinal muscle changes its length. Enteric neurons—the nervous system embedded in the gut wall—coordinate these movements, with timing influenced by specialized pacemaker cells."},
       {"kind":"p","text":"Effective movement requires more than squeezing. In a simplified peristaltic reflex, contraction behind the contents works together with relaxation ahead of them. Strong contractions without appropriate downstream relaxation may move contents poorly. Conversely, coordinated movement need not involve particularly forceful contractions."},
       {"kind":"p","text":"Three properties therefore need separating. **Motility** is the pattern of movement. **Tone** is the background level of muscle activation. **Sensitivity** is how strongly the nervous system responds to events inside the organ. They interact, but they are not interchangeable."},
       {"kind":"p","text":"Someone can have vigorous contractions with little discomfort, ordinary contractions with considerable pain, or both disturbed contractions and heightened sensitivity. A persistent “clenched” feeling could also involve retained stool, impaired relaxation, or bracing of the abdominal skeletal muscles rather than sustained contraction of the intestine itself."},
-      {"kind":"p","text":"The scientifically important distinction is that **felt tightness is an observation; excessive intestinal contraction is one possible explanation.** You cannot reliably infer the second from the first."},
+      {"kind":"p","text":"The scientifically important distinction is that **felt tightness is an observation; excessive intestinal contraction is one possible explanation.** The second cannot be reliably inferred from the first."},
     ],
   },
   {
     heading: "2. What visceral hypersensitivity actually means",
     blocks: [
       {"kind":"p","text":"“Visceral” refers to the internal organs. Visceral hypersensitivity means that stimulation of an organ produces discomfort or pain at a lower threshold, or a stronger response, than would typically be expected."},
-      {"kind":"p","text":"Consider two people with a similar amount of intestinal distension after a meal. One notices mild fullness. The other experiences painful pressure or squeezing. Their intestines might be mechanically similar at that moment, but their sensory systems are responding differently."},
+      {"kind":"p","text":"Two people can have a similar amount of intestinal distension after a meal. One notices mild fullness. The other experiences painful pressure or squeezing. Their intestines might be mechanically similar at that moment, but their sensory systems are responding differently."},
       {"kind":"p","text":"Two related pain concepts help clarify this. **Allodynia** means pain from an input that would ordinarily not be painful. **Hyperalgesia** means an exaggerated response to an input that is already painful. Visceral hypersensitivity can involve either pattern, although increased fullness, urgency, and discomfort also matter clinically."},
       {"kind":"p","text":"Hypersensitivity is not identical to **hypervigilance**, which means increased attention to bodily signals. A person may have heightened sensory responses without consciously monitoring the gut. Equally, intense monitoring can make an existing sensation more prominent. These processes can reinforce each other, but neither should automatically be assumed from the other."},
       {"kind":"p","text":"Crucially, hypersensitivity does not mean imaginary pain. It means that the relationship between bodily input and experienced sensation has changed."},
@@ -54,7 +54,7 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "5. How tightening and hypersensitivity can form a feedback loop",
     blocks: [
-      {"kind":"p","text":"Imagine that a meal produces ordinary intestinal expansion and contractions. A sensitized sensory system interprets those events as painful. Pain then increases arousal and draws attention toward the abdomen. The person may brace the abdominal wall, change breathing patterns, or become apprehensive about the next meal."},
+      {"kind":"p","text":"A meal produces ordinary intestinal expansion and contractions, and a sensitized sensory system interprets those events as painful. Pain then increases arousal and draws attention toward the abdomen. The person may brace the abdominal wall, change breathing patterns, or become apprehensive about the next meal."},
       {"kind":"p","text":"Those responses can affect autonomic regulation, muscle activity, and subsequent sensory processing. The next intestinal event may therefore arrive in a system already primed to detect threat."},
       {"kind":"p","text":"The loop can also begin from the mechanical side. Constipation or impaired transit may increase distension and provoke painful contractions. Repeated pain can then contribute to heightened responsiveness, so improving stool retention may not immediately normalize every sensation."},
       {"kind":"p","text":"This is a **bidirectional feedback system**, not a simple story in which “anxiety causes stomach cramps.” Infection, altered bowel function, inflammation, stress, sleep disruption, and other factors can enter the loop at different points."},
@@ -88,9 +88,9 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "The take-home model",
     blocks: [
-      {"kind":"p","text":"Think of the gut as **an active muscular organ coupled to an adaptive sensory-control system**. Its mechanics determine what signals are generated; peripheral and central processing influence how those signals are experienced; feedback can alter both."},
+      {"kind":"p","text":"The gut can be seen as **an active muscular organ coupled to an adaptive sensory-control system**. Its mechanics determine what signals are generated; peripheral and central processing influence how those signals are experienced; feedback can alter both."},
       {"kind":"p","text":"“Contracted” describes a motor interpretation or a feeling. “Hypersensitive” describes an altered response to stimulation. They can coexist, but neither proves the other."},
-      {"kind":"p","text":"If this describes your own symptoms, new severe or worsening pain, a rigid abdomen, repeated vomiting, substantial bleeding or black stools, or marked swelling with inability to pass gas needs urgent assessment. Unexplained weight loss, anemia, or a persistent new symptom pattern also deserves medical evaluation rather than an automatic attribution to hypersensitivity."},
+      {"kind":"p","text":"When symptoms match this description, new severe or worsening pain, a rigid abdomen, repeated vomiting, substantial bleeding or black stools, or marked swelling with inability to pass gas needs urgent assessment. Unexplained weight loss, anemia, or a persistent new symptom pattern also deserves medical evaluation rather than an automatic attribution to hypersensitivity."},
     ],
   },
 ];;

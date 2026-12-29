@@ -57,11 +57,11 @@ Now run exactly that SQL on a ClickHouse table using its common MergeTree engine
 
 Each batch of data written as a *part* is sorted in that order. Within a part, ClickHouse stores values from each column together. Its primary index is typically *sparse*: it records key values at intervals, helping the engine skip stretches of rows called granules.
 
-The catch is the order of the keys. Imagine looking for a surname in a directory alphabetised first by town, then by surname. Without the town, you may have quite a bit of reading ahead.
+The catch is the order of the keys. Imagine looking for a surname in a directory alphabetised first by town, then by surname. Without the town, quite a bit of reading may lie ahead.
 
 Likewise, without a sale time, ClickHouse may have to scan much of the ticket ID column to locate ticket 731. And a MergeTree primary key, unlike a PostgreSQL primary key, **doesn’t enforce uniqueness**.
 
-Put `ticket_id` first in the sort order and the lookup can get much cheaper. You’ve also just given up the lovely arrangement by time that made it easy to skip whole stretches of history when someone asked about last weekend.
+Put `ticket_id` first in the sort order and the lookup can get much cheaper. That also gives up the lovely arrangement by time that made it easy to skip whole stretches of history when someone asked about last weekend.
 
 ## Every ticket, please
 
@@ -93,9 +93,9 @@ Notice that **sorting and compression can help even when the query skips no rows
 
 Quite possibly not. PostgreSQL can run the totals query in parallel. An index containing both required columns may even let it answer from the index alone, provided enough table pages are marked as having rows visible to everyone. For a busy box office with a modest reporting workload, try the report there first.
 
-If broad scans start competing with ticket sales, a separate ClickHouse copy may earn its keep. Then upstairs acquires a new question: *Up to what time are these totals complete?* A delayed or replayed batch of sales can make a beautifully fast answer wrong. Decide how you’ll detect gaps and prevent double counting before trusting the dashboard.
+If broad scans start competing with ticket sales, a separate ClickHouse copy may earn its keep. Then upstairs acquires a new question: *Up to what time are these totals complete?* A delayed or replayed batch of sales can make a beautifully fast answer wrong. Gap detection and double-counting prevention must be settled before the dashboard can be trusted.
 
-The product details here use a June 2024 baseline. I couldn’t verify December 2026 changes to ClickHouse transaction support; before relying on it for booking guarantees, check the official ClickHouse **Transactional (ACID) support** documentation for your version, engine and deployment.
+The product details here use a June 2024 baseline. I couldn’t verify December 2026 changes to ClickHouse transaction support; before relying on it for booking guarantees, check the official ClickHouse **Transactional (ACID) support** documentation for the specific version, engine and deployment.
 
-For performance, take both queries to a realistically sized copy of your data. Inspect the plans and how much each engine actually reads. Then run the report while the box office is busy. The most revealing number may be how long it now takes to sell B12.
+For performance, take both queries to a realistically sized copy of the data. Inspect the plans and how much each engine actually reads. Then run the report while the box office is busy. The most revealing number may be how long it now takes to sell B12.
 

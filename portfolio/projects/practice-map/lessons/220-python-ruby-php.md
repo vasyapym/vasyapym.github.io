@@ -1,9 +1,9 @@
-<!-- lesson-meta: {"practicePrompt":"Design a customer page that lists recent orders and describe how Django, Rails or Laravel might obtain the data. Sketch the queries produced by loading each relationship separately, then propose a batched alternative and list the measurements needed to compare them.","checkPrompt":"Explain dynamic dispatch without confusing it with dynamic typing. Describe how a framework can create apparently unwritten behaviour, how an ORM can produce N+1 queries and how you would investigate a claim that a language is slow."} -->
+<!-- lesson-meta: {"practicePrompt":"Design a customer page that lists recent orders and describe how Django, Rails or Laravel might obtain the data. Sketch the queries produced by loading each relationship separately, then propose a batched alternative and list the measurements needed to compare them.","checkPrompt":"Explain dynamic dispatch without confusing it with dynamic typing. Describe how a framework can create apparently unwritten behaviour, how an ORM can produce N+1 queries and how a claim that a language is slow would be investigated."} -->
 <!-- lesson-theory: {"problem":"Concise framework code often hides both useful runtime machinery and expensive operations, making developers attribute behaviour or poor performance to the wrong layer.","model":"Python, Ruby and PHP allow frameworks to turn declarations and runtime conventions into application behaviour. ORMs translate object-oriented requests into relational operations. Application performance depends on where the actual work takes place, not merely on the syntax used to request it.","mechanics":"Dynamic dispatch selects behaviour using the receiving object. Framework metaprogramming installs or derives behaviour from declarations. Model metadata maps application concepts to database structures. Relationship access can trigger additional queries. Eager or batched loading changes the query pattern. Profiling separates language execution from database, network and native-library costs.","pitfalls":["Equating dynamic typing with an absence of types","Treating dynamic dispatch as exclusive to scripting languages","Assuming a method must appear literally in the application source","Confusing a concise ORM expression with a cheap database operation","Loading relationships separately inside a large loop","Assuming one large join is always optimal","Comparing runtime speed without controlling workload and configuration","Rewriting an application before identifying its bottleneck"],"whenNot":"This model does not rank current runtimes or cover every Python, Ruby or PHP framework and deployment style. Framework and runtime descriptions use a June 2024 baseline; check current releases, ORM documentation and representative benchmarks before choosing a stack."} -->
 
 # Python, Ruby and PHP: three scripting languages that grew a web framework
 
-Ask a Python developer, a Ruby developer and a PHP developer how to display a customer's recent orders. You may receive three rather different-looking pieces of code. Follow them down to the database and there's a good chance you'll find three remarkably similar requests for information, possibly including ninety-nine that nobody meant to make.
+Asking a Python developer, a Ruby developer and a PHP developer how to display a customer's recent orders may receive three rather different-looking pieces of code. Following them down to the database, there is a good chance of finding three remarkably similar requests for information, possibly including ninety-nine that nobody meant to make.
 
 ## The little program that met the internet
 
@@ -23,7 +23,7 @@ Enter Django in Python, Ruby on Rails in Ruby and Laravel in PHP.
 
 Each supplies conventions and components for building web applications. Each also demonstrates how a flexible programming language can make an enormous amount of machinery feel like a few ordinary lines of code.
 
-## Who answers when you call?
+## Who answers when a method is called?
 
 Imagine a function that sends a receipt. It receives an object called `notifier` and asks it to send a message.
 
@@ -33,7 +33,7 @@ How does the program know which sending behaviour to use?
 
 In a typical object-oriented design, the answer depends on the actual object receiving the request. Looking up the appropriate behaviour at runtime is called **dynamic dispatch**.
 
-In Python you might write `notifier.send(message)`. Ruby can look almost identical. PHP uses `notifier` with its variable marker and an arrow: `$notifier->send($message)`.
+Python code might read `notifier.send(message)`. Ruby can look almost identical. PHP uses `notifier` with its variable marker and an arrow: `$notifier->send($message)`.
 
 The surface differences are modest. Underneath, the languages have distinct rules for finding methods, handling inheritance and responding to missing attributes or calls.
 
@@ -61,7 +61,7 @@ PHP offers mechanisms including reflection and special methods that can intercep
 
 These are different techniques serving a similar ambition: let developers describe something once, then derive useful behaviour from the description.
 
-The appeal is real. So is the occasional sensation that your application has been written by someone who knows how to leave a room without opening the door.
+The appeal is real. So is the occasional sensation that the application has been written by someone who knows how to leave a room without opening the door.
 
 When debugging, ask when the behaviour was installed. At class definition? During application startup? When an attribute was first read? The apparently magical method usually has a perfectly respectable work history.
 
@@ -69,9 +69,9 @@ When debugging, ask when the behaviour was installed. At class definition? Durin
 
 Django's ORM, Rails' Active Record and Laravel's Eloquent all help translate between program objects and relational databases.
 
-An **object-relational mapper**, or ORM, lets you express many common database operations in the language of the application. You can describe a customer, its orders and the conditions under which those orders should be fetched.
+An **object-relational mapper**, or ORM, allows many common database operations to be expressed in the language of the application. A customer, its orders and the conditions under which those orders should be fetched can all be described.
 
-The translation is convenient partly because you don't have to think about SQL all the time.
+The translation is convenient partly because it removes the need to think about SQL all the time.
 
 Unfortunately, the database continues to think about SQL almost exclusively.
 
@@ -85,7 +85,7 @@ Frameworks provide ways to fetch related information in advance, often using joi
 
 One enormous join isn't automatically better either. It can duplicate parent information across many rows or retrieve far more than the page needs.
 
-A useful trick is to inspect the generated SQL and count the queries for a representative request. Abstractions become much less frightening once you know how to look underneath them.
+A useful trick is to inspect the generated SQL and count the queries for a representative request. Abstractions become much less frightening once seen from underneath.
 
 ## The slow language investigation
 
@@ -99,10 +99,10 @@ There's a mathematical limit here. If only a small fraction of a request is spen
 
 Meanwhile, “Python performance” might mean a loop executed by CPython or a numerical operation performed mainly by an optimised native library. Ruby implementations and JIT configurations differ. PHP's execution model, compiled-bytecode caching and deployment setup influence its performance.
 
-For a fair comparison, choose a workload, measure its latency, throughput and resource consumption, and state the runtime versions and configuration. Include the cost of maintaining the result if you're making a business decision. Specific runtime rankings age quickly; consult current release documentation rather than treating a June 2024 comparison as a December 2026 forecast.
+For a fair comparison, choose a workload, measure its latency, throughput and resource consumption, and state the runtime versions and configuration. Include the cost of maintaining the result when the comparison informs a business decision. Specific runtime rankings age quickly; consult current release documentation rather than treating a June 2024 comparison as a December 2026 forecast.
 
 There are workloads for which these languages genuinely impose expensive overheads. There are also entire businesses whose most urgent performance problem is a database query hiding inside a pleasant-looking property.
 
 The interesting achievement of these three languages isn't that they made computers do less work. It's that they made programmers able to describe more work with less ceremony.
 
-Every so often, it's worth checking exactly how much work you just described.
+Every so often, it's worth checking exactly how much work has just been described.

@@ -1,7 +1,7 @@
-<!-- lesson-meta: {"practicePrompt":"Take five pairs from the map — pass-by-assignment, is vs ==, shallow copy, the GIL, N+1 — and write a two-line example for each where the wrong mental model produces a visible bug. Then run it and confirm the failure you predicted.","checkPrompt":"Without notes, answer each headline question in one sentence: why pass-by-assignment, what super() really means, which structure for which operation profile, and why a blocking call freezes the asyncio loop."} -->
-<!-- lesson-theory: {"problem":"A middle developer can write working Python but answers the standard questions with folklore — pass-by-reference, threads for CPU, hints that enforce types — and no myth survives contact with the actual model.","model":"The lesson treats the middle+ canon as one connected model: types live on objects, behaviour comes from the data model of dunders and protocols, and every right answer is a trade-off — structure by operation profile, concurrency by workload, mocks where objects are looked up.","mechanics":"Pass-by-assignment binds the parameter to the same object: mutation is visible outside, rebinding is not, which is why lists change but reassigned integers do not. Identity and value split into is and ==, and CPython caching of small ints from -5 to 256 is an implementation detail you must not lean on. Hashability demands a stable hash consistent with equality: __eq__ without __hash__ makes a class unhashable, and a tuple holding a list inherits that unhashability. Dicts are hash tables preserving insertion order, so membership is O(1) average while in list is O(n). Generators suspend their frame at each yield, trading per-element overhead for O(1) memory on streams. The GIL lets one thread execute bytecode and releases it on I/O, so threads suit I/O-bound work, processes buy CPU parallelism at pickle cost, asyncio juggles thousands of connections — and one blocking call freezes the entire loop.","pitfalls":["Saying Python is pass-by-reference when mutation and rebinding behave differently.","Using is for numbers or strings because small-int caching made it work once.","Sharing a mutable default argument across calls instead of building the list inside.","Shallow-copying a nested structure and editing an object that is still shared.","Choosing threads for CPU-bound work, forgetting the GIL allows one bytecode thread.","Calling time.sleep or requests.get inside a coroutine and freezing the event loop.","Assuming type hints enforce anything at runtime without mypy or a runtime validator.","Leaving an N+1 in the ORM instead of eager loading with select_related or prefetch_related.","Patching where the object is defined instead of where it is looked up."],"whenNot":"It is a definition map and interview prep, not a tutorial: it states rules without walking through a project, and version details like the 3.13 free-threaded build need checking against your own runtime."} -->
+<!-- lesson-meta: {"practicePrompt":"Take five pairs from the map — pass-by-assignment, is vs ==, shallow copy, the GIL, N+1 — and write a two-line example for each where the wrong mental model produces a visible bug. Then run it and confirm that the predicted failure occurs.","checkPrompt":"Without notes, answer each headline question in one sentence: why pass-by-assignment, what super() really means, which structure for which operation profile, and why a blocking call freezes the asyncio loop."} -->
+<!-- lesson-theory: {"problem":"A developer can write working Python but answers the standard questions with folklore — pass-by-reference, threads for CPU, hints that enforce types — and no myth survives contact with the actual model.","model":"The lesson treats these definitions as one connected model: types live on objects, behaviour comes from the data model of dunders and protocols, and every right answer is a trade-off — structure by operation profile, concurrency by workload, mocks where objects are looked up.","mechanics":"Pass-by-assignment binds the parameter to the same object: mutation is visible outside, rebinding is not, which is why lists change but reassigned integers do not. Identity and value split into is and ==, and CPython caching of small ints from -5 to 256 is an implementation detail not to be relied on. Hashability demands a stable hash consistent with equality: __eq__ without __hash__ makes a class unhashable, and a tuple holding a list inherits that unhashability. Dicts are hash tables preserving insertion order, so membership is O(1) average while in list is O(n). Generators suspend their frame at each yield, trading per-element overhead for O(1) memory on streams. The GIL lets one thread execute bytecode and releases it on I/O, so threads suit I/O-bound work, processes buy CPU parallelism at pickle cost, asyncio juggles thousands of connections — and one blocking call freezes the entire loop.","pitfalls":["Saying Python is pass-by-reference when mutation and rebinding behave differently.","Using is for numbers or strings because small-int caching made it work once.","Sharing a mutable default argument across calls instead of building the list inside.","Shallow-copying a nested structure and editing an object that is still shared.","Choosing threads for CPU-bound work, forgetting the GIL allows one bytecode thread.","Calling time.sleep or requests.get inside a coroutine and freezing the event loop.","Assuming type hints enforce anything at runtime without mypy or a runtime validator.","Leaving an N+1 in the ORM instead of eager loading with select_related or prefetch_related.","Patching where the object is defined instead of where it is looked up."],"whenNot":"It is a definition map and interview prep, not a tutorial: it states rules without walking through a project, and version details like the 3.13 free-threaded build need checking against the runtime in use."} -->
 
-# Middle+ Python: Compact Definitions
+# Python: Compact Definitions
 
 ## 1. Core Language Model
 
@@ -35,7 +35,7 @@ The scope lookup order: **L**ocal, **E**nclosing, **G**lobal, **B**uilt-in. A cl
 An *iterable* can produce an iterator via `__iter__`. An *iterator* produces values via `__next__` and raises `StopIteration` when exhausted. A *generator* is an iterator created by a function containing `yield`; it suspends its local state between values, giving O(1) memory lazy evaluation instead of materializing a whole list.
 
 **What are dunder methods?**
-Dunder methods like `__len__`, `__eq__`, `__getitem__` implement Python's *data model*: syntax and built-ins delegate to them. `len(x)` calls `x.__len__()`. `__repr__` is the unambiguous developer representation and is the fallback; `__str__` is the readable user-facing one. You don't call dunders directly; you implement them so your objects behave like built-ins.
+Dunder methods like `__len__`, `__eq__`, `__getitem__` implement Python's *data model*: syntax and built-ins delegate to them. `len(x)` calls `x.__len__()`. `__repr__` is the unambiguous developer representation and is the fallback; `__str__` is the readable user-facing one. Dunders are not called directly; they are implemented so objects behave like built-ins.
 
 **What is a decorator?**
 A higher-order function that takes a callable and returns a callable. `@dec` over `def f` is exactly `f = dec(f)`. Real uses: logging, caching, retries, authorization. Always use `@functools.wraps` inside so the wrapped function keeps its name and docstring; a decorator-with-arguments is just a factory returning a decorator, i.e. three nesting levels.
@@ -50,7 +50,7 @@ An object defining `__get__`, `__set__`, or `__delete__` that is stored as a cla
 The Method Resolution Order is the class linearization computed by the C3 algorithm; attribute lookup follows it. `super()` does not mean "my parent" — it means "the next class after me in the MRO of the actual instance," which enables cooperative multiple inheritance. Prefer `__init_subclass__` or class decorators over metaclasses; a metaclass is the class of a class (default `type`) and controls class creation itself, rarely needed in application code.
 
 **`__new__` vs `__init__`?**
-`__new__` creates and returns the instance; `__init__` initializes an already-created instance and returns `None`. You need `__new__` mainly when subclassing immutable types or implementing singletons.
+`__new__` creates and returns the instance; `__init__` initializes an already-created instance and returns `None`. `__new__` is needed mainly when subclassing immutable types or implementing singletons.
 
 ## 3. Functions and OOP Design
 
@@ -70,7 +70,7 @@ Assignment creates an alias, not a copy. A shallow copy creates a new outer cont
 An `ABC` with `@abstractmethod` enforces an interface nominally: subclasses must inherit and implement. A `Protocol` (from `typing`) gives structural typing: any class with matching methods qualifies, no inheritance — statically checked duck typing. A `@dataclass` auto-generates `__init__`, `__repr__`, and `__eq__`; `frozen=True` makes it immutable-style and hashable. `NamedTuple` is for lightweight immutable records; regular classes are for behavior plus invariants.
 
 **Do type hints enforce types?**
-No. Annotations are metadata checked statically by mypy/pyright and used by frameworks like Pydantic and FastAPI at runtime — but CPython itself ignores them during execution. `Any` opts out of checking; `object` means "any object, but you may only use what `object` guarantees."
+No. Annotations are metadata checked statically by mypy/pyright and used by frameworks like Pydantic and FastAPI at runtime — but CPython itself ignores them during execution. `Any` opts out of checking; `object` means "any object, but only what `object` guarantees may be used."
 
 ## 4. Memory and Performance
 
@@ -81,7 +81,7 @@ Primarily reference counting: each object has a count of references, and is free
 The Global Interpreter Lock is a mutex in CPython protecting interpreter internals, allowing only one thread to execute Python bytecode at a time. It is released during I/O and by many C extensions like NumPy. Consequence: threads help I/O-bound work, not CPU-bound work. Python 3.13 adds an experimental free-threaded build (PEP 703) without it.
 
 **Which data structure when?**
-`list`: ordered sequence, O(1) append, O(n) insert/delete in the middle and membership. `deque`: O(1) pops from both ends. `set`/`dict`: O(1) membership. `heapq` for priority queues, `bisect` for sorted lists. Middle+ signal: choose by operation complexity, not by habit.
+`list`: ordered sequence, O(1) append, O(n) insert/delete in the middle and membership. `deque`: O(1) pops from both ends. `set`/`dict`: O(1) membership. `heapq` for priority queues, `bisect` for sorted lists. The practical rule: choose by operation complexity, not by habit.
 
 ## 5. Concurrency: The Decisive Section
 
@@ -91,10 +91,10 @@ Threads share memory, are preemptively scheduled by the OS, but are limited by t
 **Coroutine vs Task vs event loop?**
 Calling an `async def` function only creates a coroutine object; nothing runs. `await` runs it in the current task. `asyncio.create_task()` schedules it concurrently on the event loop, which is the scheduler switching between tasks at await points. `asyncio.gather()` awaits several awaitables and collects results. Biggest trap: blocking calls like `time.sleep()` or `requests.get()` inside async code freeze the entire loop — use `await asyncio.sleep()` and async clients.
 
-**How do you prevent race conditions?**
+**How are race conditions prevented?**
 Avoid shared mutable state; otherwise protect it with `threading.Lock` (or `RLock` for re-entry), communicate via thread-safe `queue.Queue`, or offload work to `concurrent.futures.ThreadPoolExecutor` / `ProcessPoolExecutor`, which is the modern high-level answer interviewers want.
 
-## 6. Engineering: What Separates Middle from Junior
+## 6. Engineering Practices
 
 **How do imports work?**
 Python searches `sys.path`, finds the module, executes it once, and caches it in `sys.modules`; later imports reuse the cache. A module is a file; a package is a directory (traditionally with `__init__.py`, namespace packages excepted). A virtual environment isolates an interpreter plus its own site-packages so projects don't fight over dependency versions.
@@ -102,7 +102,7 @@ Python searches `sys.path`, finds the module, executes it once, and caches it in
 **EAFP vs LBYL?**
 Python prefers *Easier to Ask Forgiveness than Permission*: try the operation and catch `KeyError`/`IndexError` instead of pre-checking. It is cleaner and avoids race conditions. Catch specific exceptions, never bare `except:`, and define custom exceptions to express domain errors.
 
-**How do you test?**
+**How is testing done?**
 Unit tests isolate one unit; integration tests verify components together; end-to-end tests verify whole flows. In pytest, *fixtures* inject setup/teardown dependencies. Mock at system boundaries (HTTP, DB) using `unittest.mock.patch` — and patch where the object is *looked up*, not where it is defined.
 
 **WSGI vs ASGI?**
@@ -111,7 +111,7 @@ WSGI is the synchronous server interface behind classic Django/Flask deployments
 **What is the N+1 problem?**
 An ORM lazily loads each related object with a separate query: 1 query for a list plus N queries for relations. Fix with eager loading — Django's `select_related` (JOIN, for foreign keys) and `prefetch_related` (separate query + in-memory join, for many-to-many).
 
-**How do you optimize Python?**
+**How is Python optimized?**
 Measure first: `cProfile` for call hotspots, `timeit` for micro-benchmarks, `tracemalloc` for memory. Then optimize algorithms and data structures, cache with `functools.lru_cache`, push heavy work into NumPy/C extensions, I/O into asyncio, and CPU work into processes. Never micro-optimize before profiling.
 
 ## Final Cheat-Line

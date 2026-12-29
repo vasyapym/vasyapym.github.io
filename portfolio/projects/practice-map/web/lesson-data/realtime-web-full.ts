@@ -4,15 +4,15 @@ export const sections: readonly LessonSection[] = [
   {
     heading: null,
     blocks: [
-      {"kind":"p","text":"The departure board says your train is on platform six. Your phone says platform nine. Both are displaying information they received from the railway, and both have a perfectly good internet connection. Welcome to real-time software, where the difficult word is usually *time*."},
+      {"kind":"p","text":"The departure board says the train is on platform six. The phone says platform nine. Both are displaying information they received from the railway, and both have a perfectly good internet connection. Welcome to real-time software, where the difficult word is usually *time*."},
     ],
   },
   {
     heading: "The interval nobody sees",
     blocks: [
-      {"kind":"p","text":"Suppose you're building the departure board. There's a server that knows about platform changes, and a browser in the station that displays them."},
+      {"kind":"p","text":"Suppose a team is building the departure board. There's a server that knows about platform changes, and a browser in the station that displays them."},
       {"kind":"p","text":"The simplest arrangement is for the browser to ask periodically for the latest departures. This is polling. A platform change just after one request has to wait almost a whole polling interval before the next request even goes out."},
-      {"kind":"p","text":"You can shorten the interval. Eventually a great many computers will be asking whether anything has happened, and the railway will be running a modest information service devoted to saying no."},
+      {"kind":"p","text":"The interval can be shortened. Eventually a great many computers will be asking whether anything has happened, and the railway will be running a modest information service devoted to saying no."},
       {"kind":"p","text":"Still, regular polling has a beautiful property. If the browser misses an update and the next response contains the complete current board, the mistake repairs itself. Nobody has to work out which announcement went missing."},
       {"kind":"p","text":"Keep that property in mind. We're about to spend considerable ingenuity getting it back."},
     ],
@@ -38,7 +38,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"For a departure board, a live sports score or progress on a long-running job, this division of labor is often rather pleasant."},
       {"kind":"p","text":"`EventSource` also has built-in reconnection behavior. If the stream breaks in a recoverable way, the browser can reconnect and provide the last event ID it received. The railway can use that ID to resume the feed."},
       {"kind":"p","text":"The word *can* is doing work. The browser doesn't keep a secret spare copy of the railway's announcements. The server must understand the ID, retain enough history and have a plan for a browser that returns after the history has expired. Nor is the last received ID proof that the application successfully saved or displayed the event."},
-      {"kind":"p","text":"There's another small indignity. An intermediary may buffer the response, carefully collecting the railway's urgent announcements into a nice substantial parcel before forwarding them. Check streaming and buffering settings along the entire route. A server log proving you sent something is not a photograph of the departure board."},
+      {"kind":"p","text":"There's another small indignity. An intermediary may buffer the response, carefully collecting the railway's urgent announcements into a nice substantial parcel before forwarding them. Check streaming and buffering settings along the entire route. A server log proving something was sent is not a photograph of the departure board."},
     ],
   },
   {
@@ -46,8 +46,8 @@ export const sections: readonly LessonSection[] = [
     blocks: [
       {"kind":"p","text":"Now imagine a dispatcher moving trains around on a shared planning screen. Several dispatchers might be working together. Their browsers send frequent edits and receive other people's edits, acknowledgments and conflict notices."},
       {"kind":"p","text":"A WebSocket gives both ends a channel on which they can send messages independently. This is *full duplex*. After a successful opening handshake, the parties can exchange text or binary messages without wrapping each one in a fresh HTTP request and response."},
-      {"kind":"p","text":"It's a good fit for a busy conversation. It also leaves you with a pleasingly empty desk on which to design the rest of the conversation."},
-      {"kind":"p","text":"What does an edit look like? How does the server reject one? Which updates is this dispatcher authorized to see? How do you notice a dead connection? What should happen to unsent edits when the browser reconnects?"},
+      {"kind":"p","text":"It's a good fit for a busy conversation. It also leaves a pleasingly empty desk on which to design the rest of the conversation."},
+      {"kind":"p","text":"What does an edit look like? How does the server reject one? Which updates is this dispatcher authorized to see? How is a dead connection noticed? What should happen to unsent edits when the browser reconnects?"},
       {"kind":"p","text":"The standard browser WebSocket interface doesn't automatically reconnect or replay missed messages. An application or library has to arrange that. It also needs a policy for a slow recipient. If messages arrive faster than the screen can process them, somewhere a queue is growing."},
       {"kind":"p","text":"For train positions, throwing away superseded positions might be sensible. For instructions to move trains, it would be an alarming interpretation of efficiency."},
     ],
@@ -56,10 +56,10 @@ export const sections: readonly LessonSection[] = [
     heading: "In order, according to whom?",
     blocks: [
       {"kind":"p","text":"A WebSocket delivers messages in order in each direction on a live connection. An SSE stream likewise gives the browser an ordered sequence of events. This is genuinely useful. It is also a much smaller guarantee than it first appears."},
-      {"kind":"p","text":"Suppose the railway issues revision 815, moving your train to platform nine. A moment later, the browser receives a complete board showing platform six. That board came from an ordinary HTTP request made earlier, before the change, whose response took the scenic route."},
+      {"kind":"p","text":"Suppose the railway issues revision 815, moving the train to platform nine. A moment later, the browser receives a complete board showing platform six. That board came from an ordinary HTTP request made earlier, before the change, whose response took the scenic route."},
       {"kind":"p","text":"Both connections have behaved impeccably."},
       {"kind":"p","text":"The browser needs to know that the complete board represents revision 814, and that applying it now would move backwards. A revision number assigned by the authority responsible for the board makes that decision straightforward. The time shown on two different computers' clocks is a shakier basis for deciding."},
-      {"kind":"p","text":"Even revision numbers need a scope. If each station numbers its own announcements, revision 815 at one station tells you nothing about revision 814 at another."},
+      {"kind":"p","text":"Even revision numbers need a scope. If each station numbers its own announcements, revision 815 at one station says nothing about revision 814 at another."},
       {"kind":"p","text":"A sound design might give the browser a snapshot labeled with a revision, then supply changes after that revision from the same history. The browser ignores duplicates. If it detects a gap in a sequence that's supposed to be contiguous, or the server can't resume, it fetches a new snapshot."},
       {"kind":"p","text":"Notice how much this resembles our inexpensive polling design. We have recovered its ability to repair itself, while keeping the faster updates."},
     ],
@@ -71,7 +71,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"Periodic signs of life, often called heartbeats, help detect trouble. Timeouts decide when to give up waiting. Reconnecting clients should generally increase the delay between failed attempts and add some randomness, so a network interruption doesn't summon every departure board in the country back to the server at precisely the same instant."},
       {"kind":"p","text":"And the screen needs an honest way to display uncertainty. A small last-confirmed time or a conspicuous stale-data warning may be more valuable than shaving another instant off normal delivery."},
       {"kind":"p","text":"I'd choose periodic polling for a board that tolerates delay, long polling for occasional prompt updates over conventional request infrastructure, SSE for a steady feed to a browser, and WebSockets for a genuinely two-sided conversation. Check current browser limits, proxy timeouts and hosting support before committing; those deployment details can change, and my baseline is June 2024."},
-      {"kind":"p","text":"Whatever you choose, disconnect the station in your design before you connect it. Decide what it knows when it comes back. That answer determines whether you've built a real-time system or merely a very fast way to display yesterday's news."},
+      {"kind":"p","text":"Whatever the choice, disconnect the station in the design before connecting it. Decide what it knows when it comes back. That answer determines whether the result is a real-time system or merely a very fast way to display yesterday's news."},
     ],
   },
 ];;

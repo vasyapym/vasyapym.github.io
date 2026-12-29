@@ -6,7 +6,7 @@ Its defining constraint is **proof before unlock**: a new Subcard opens only aft
 
 ## When to reach for it
 
-You invoke this by typing `/custom-learning` when learning a technology is the work itself and you want a persistent route from working knowledge toward middle+/senior practice. The skill gives the learner Russian explanations and briefs while preserving industry terms such as `mutex`, `goroutine`, and `deadlock` in their native form.
+You invoke this by typing `/custom-learning` when learning a technology is the work itself and you want a persistent route from working knowledge toward strong production practice. The skill gives the learner Russian explanations and briefs while preserving industry terms such as `mutex`, `goroutine`, and `deadlock` in their native form.
 
 | Situation | Reach for |
 | --- | --- |

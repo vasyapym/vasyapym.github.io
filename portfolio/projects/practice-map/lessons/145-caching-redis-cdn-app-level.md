@@ -1,9 +1,9 @@
-<!-- lesson-meta: {"practicePrompt":"Pick one slow, read-heavy endpoint in a project you know and design its cache on paper: choose the pattern (cache-aside or read-through), the granularity, the TTL policy and the invalidation story. Then name which of the failure modes — stampede, penetration, avalanche, hot key — your design is still exposed to and what defends each, and check yourself against the essay's strategy questions.","checkPrompt":"From memory: separate eviction (space), expiration (time) and invalidation (truth); write the effective access time formula and reason in miss ratio, not hit ratio; explain why delete beats update on writes and which race TTLs bound; and list the stampede defenses (request coalescing, distributed locks, stale-while-revalidate, probabilistic early expiration) plus the HTTP directives people most often misread (no-cache, s-maxage, Vary)."} -->
-<!-- lesson-theory: {"problem":"Caching is easy to add and easy to get subtly wrong: teams treat it as an optional optimization, then discover it is load-bearing infrastructure — when the hit ratio drops from 99.9 to 99 percent, the database receives ten times the load it was provisioned for, and what looked like a rounding error becomes the outage.","model":"A cache is a bet on locality — temporal, spatial and Zipf-skewed popularity — paid for with staleness. Every layer from a CPU cache line to a CDN repeats the same handful of decisions: what is worth keeping (eviction and admission), how copies are created (read and write patterns), how long a lie may survive (invalidation), and what happens when the bet fails (stampede and degradation defenses). Master that vocabulary once and the same ideas recur at every scale.","mechanics":"Read and write patterns: cache-aside keeps the application in control and degrades gracefully; read-through centralizes loading; write-through buys freshness with latency; write-behind buys write speed with durability risk; write-around keeps write-once data out of the cache. Eviction versus admission: LRU fails on scan pollution, LFU never forgets, and modern policies (SLRU, ARC, W-TinyLFU with its Count-Min Sketch admission filter) mix recency with frequency — deciding whether a new item gets in at all is often the stronger lever against one-hit wonders. The invalidation ladder: TTL-only with jitter, explicit deletes, event-driven invalidation off change data capture, versioned and generational keys, tag-based surrogate keys; delete beats update because it is idempotent under concurrency, and the delayed-reader race is why TTLs stay as a safety net. Failure modes and defenses: request coalescing, distributed locks, stale-while-revalidate and XFetch-style probabilistic early expiration against stampedes; negative caching and Bloom filters against penetration; TTL jitter, high availability and gutter pools against avalanche; in-process front caches and key replication against hot keys; splitting big values before they stall a single-threaded engine like Redis. HTTP semantics as the CDN skill: max-age versus s-maxage, no-cache meaning revalidate rather than do-not-cache, ETag and If-None-Match 304s, Vary fragmentation with header normalization, surrogate keys with soft purge, fingerprinted immutable assets, microcaching, and stale-if-error as resilience. Consistency and safety: cache-aside buys bounded staleness at best, read-your-writes is the property users actually notice, and cache keys are an interface — omit a dimension such as locale, tenant or permissions and one user sees another user's data.","pitfalls":["Reasoning in hit ratio instead of miss ratio: 99 to 99.9 percent is a tenfold change in backend load.","Treating the cache as a nice-to-have once the system depends on it: losing it is an outage.","Updating the cache on writes: update is not idempotent under concurrency; delete is.","Pairing explicit invalidation with no TTL: the late-reader race can poison a key indefinitely.","Reading no-cache as do-not-cache: it means revalidate before every use.","Letting a shared cache store a response containing one user's private data under a key another user can hit.","Running a big sequential scan against an LRU cache and flushing every genuinely hot item.","Ignoring serialization cost and cached-format versioning across deploys and rollbacks.","Leaving an unkeyed input that influences the response: the door to cache poisoning and web cache deception.","Purging hard instead of soft: a soft purge avoids sending a miss storm at the origin."],"whenNot":"This is a strategy guide, not an operations manual: it does not cover cluster sizing, backup and recovery procedures or vendor pricing, and it does not claim cache-aside designs can deliver consistency stronger than bounded staleness."} -->
+<!-- lesson-meta: {"practicePrompt":"Pick one slow, read-heavy endpoint in a known project and design its cache on paper: choose the pattern (cache-aside or read-through), the granularity, the TTL policy and the invalidation story. Then name which of the failure modes — stampede, penetration, avalanche, hot key — the design is still exposed to and what defends each, and check the design against the essay's strategy questions.","checkPrompt":"From memory: separate eviction (space), expiration (time) and invalidation (truth); write the effective access time formula and reason in miss ratio, not hit ratio; explain why delete beats update on writes and which race TTLs bound; and list the stampede defenses (request coalescing, distributed locks, stale-while-revalidate, probabilistic early expiration) plus the HTTP directives people most often misread (no-cache, s-maxage, Vary)."} -->
+<!-- lesson-theory: {"problem":"Caching is easy to add and easy to get subtly wrong: teams treat it as an optional optimization, then discover it is load-bearing infrastructure — when the hit ratio drops from 99.9 to 99 percent, the database receives ten times the load it was provisioned for, and what looked like a rounding error becomes the outage.","model":"A cache is a bet on locality — temporal, spatial and Zipf-skewed popularity — paid for with staleness. Every layer from a CPU cache line to a CDN repeats the same handful of decisions: what is worth keeping (eviction and admission), how copies are created (read and write patterns), how long a lie may survive (invalidation), and what happens when the bet fails (stampede and degradation defenses). Master that vocabulary once and the same ideas recur at every scale.","mechanics":"Read and write patterns: cache-aside keeps the application in control and degrades gracefully; read-through centralizes loading; write-through buys freshness with latency; write-behind buys write speed with durability risk; write-around keeps write-once data out of the cache. Eviction versus admission: LRU fails on scan pollution, LFU never forgets, and modern policies (SLRU, ARC, W-TinyLFU with its Count-Min Sketch admission filter) mix recency with frequency — deciding whether a new item gets in at all is often the stronger lever against one-hit wonders. The invalidation ladder: TTL-only with jitter, explicit deletes, event-driven invalidation off change data capture, versioned and generational keys, tag-based surrogate keys; delete beats update because it is idempotent under concurrency, and the delayed-reader race is why TTLs stay as a safety net. Failure modes and defenses: request coalescing, distributed locks, stale-while-revalidate and XFetch-style probabilistic early expiration against stampedes; negative caching and Bloom filters against penetration; TTL jitter, high availability and gutter pools against avalanche; in-process front caches and key replication against hot keys; splitting big values before they stall a single-threaded engine like Redis. HTTP semantics as the CDN skill: max-age versus s-maxage, no-cache meaning revalidate rather than do-not-cache, ETag and If-None-Match 304s, Vary fragmentation with header normalization, surrogate keys with soft purge, fingerprinted immutable assets, microcaching, and stale-if-error as resilience. Consistency and safety: cache-aside buys bounded staleness at best, read-after-write consistency is the property users actually notice, and cache keys are an interface — omit a dimension such as locale, tenant or permissions and one user sees another user's data.","pitfalls":["Reasoning in hit ratio instead of miss ratio: 99 to 99.9 percent is a tenfold change in backend load.","Treating the cache as a nice-to-have once the system depends on it: losing it is an outage.","Updating the cache on writes: update is not idempotent under concurrency; delete is.","Pairing explicit invalidation with no TTL: the late-reader race can poison a key indefinitely.","Reading no-cache as do-not-cache: it means revalidate before every use.","Letting a shared cache store a response containing one user's private data under a key another user can hit.","Running a big sequential scan against an LRU cache and flushing every genuinely hot item.","Ignoring serialization cost and cached-format versioning across deploys and rollbacks.","Leaving an unkeyed input that influences the response: the door to cache poisoning and web cache deception.","Purging hard instead of soft: a soft purge avoids sending a miss storm at the origin."],"whenNot":"This is a strategy guide, not an operations manual: it does not cover cluster sizing, backup and recovery procedures or vendor pricing, and it does not claim cache-aside designs can deliver consistency stronger than bounded staleness."} -->
 
-# Caching Strategies: Redis, CDNs, and Application-Level Caching, from Basics to Advanced
+# Caching Strategies: Redis, CDNs, and Application-Level Caching
 
-Each section starts with the core idea in plain language and then goes deeper. Beginners can read the opening paragraphs of each section and skip ahead. Professionals will find the depth further in.
+Each section starts with the core idea in plain language and then goes deeper. The opening paragraphs of each section give the short version; the full depth follows.
 
 ---
 
@@ -11,7 +11,7 @@ Each section starts with the core idea in plain language and then goes deeper. B
 
 ### The one-sentence version
 
-A cache is a smaller, faster store that keeps copies of data from a larger, slower store, betting that you will ask for the same data again soon.
+A cache is a smaller, faster store that keeps copies of data from a larger, slower store, betting that the same data will be requested again soon.
 
 ### The physics behind it
 
@@ -41,7 +41,7 @@ A cache holds a copy, and copies can become wrong. Every caching decision balanc
 
 - **Freshness**: how up to date the data is.
 - **Performance**: latency and throughput.
-- **Complexity**: how much machinery you need to keep things correct.
+- **Complexity**: how much machinery is needed to keep things correct.
 
 Phil Karlton's famous line, "There are only two hard things in computer science: cache invalidation and naming things," is funny because it is true. Caching is easy. Knowing when a cached thing is no longer true is hard.
 
@@ -52,14 +52,14 @@ Phil Karlton's famous line, "There are only two hard things in computer science:
 ### Basic terms
 
 - **Hit**: the requested data is in the cache.
-- **Miss**: it is not, so you fetch from the slower **backing store**, also called the **origin** or **source of truth**.
+- **Miss**: it is not, so the value is fetched from the slower **backing store**, also called the **origin** or **source of truth**.
 - **Hit ratio**: hits divided by total requests.
 - **Miss ratio**: one minus the hit ratio.
 - **Miss penalty**: the extra cost paid on a miss.
 - **Cold cache**: empty, as after a restart.
 - **Warm cache**: populated and serving hits.
 - **Cache warming** (or **priming**): deliberately pre-filling a cache before it takes traffic.
-- **Key**: the identifier you look data up by.
+- **Key**: the identifier used to look data up.
 - **Value**: the cached data itself.
 - **TTL (time to live)**: how long an entry may live before it is considered expired.
 - **Eviction**: removing entries to make room when the cache is full.
@@ -80,11 +80,11 @@ The simplest performance model is the **effective access time**:
 
 > Average latency ≈ hit ratio × hit latency + miss ratio × (miss latency + any overhead)
 
-The important insight is to reason about miss ratio, not hit ratio, because misses are what reach your backend. Going from a 99 percent to a 99.9 percent hit ratio sounds like a rounding error. In fact it cuts backend traffic by a factor of ten. Conversely, a cache dropping from 99.9 to 99 percent sends ten times the load to a database that may have been provisioned assuming the cache works.
+The important insight is to reason about miss ratio, not hit ratio, because misses are what reach the backend. Going from a 99 percent to a 99.9 percent hit ratio sounds like a rounding error. In fact it cuts backend traffic by a factor of ten. Conversely, a cache dropping from 99.9 to 99 percent sends ten times the load to a database that may have been provisioned assuming the cache works.
 
 This leads to one of the most important operational truths in caching. Once a system depends on a cache to survive its load, the cache is no longer an optimization. It is load-bearing infrastructure, and losing it is an outage.
 
-Another subtle measure is **byte hit ratio** versus **request hit ratio**. A CDN might serve 95 percent of requests from cache but only 70 percent of bytes, if large video files miss more often. Which one matters depends on whether you care about origin request load or bandwidth cost.
+Another subtle measure is **byte hit ratio** versus **request hit ratio**. A CDN might serve 95 percent of requests from cache but only 70 percent of bytes, if large video files miss more often. Which one matters depends on whether the concern is origin request load or bandwidth cost.
 
 ---
 
@@ -97,7 +97,7 @@ These are the canonical read and write patterns. Every caching layer, from a Pyt
 This is the most common pattern in application code. The application checks the cache first. On a hit, it uses the value. On a miss, it reads from the database, writes the result into the cache, and returns it. The cache knows nothing about the database; the application orchestrates everything.
 
 - **Strengths**: simplicity, resilience (if the cache dies, the app still works, just slower), and only caching what is actually requested.
-- **Weaknesses**: the first request for any item always misses, and keeping cache and database consistent on writes is entirely your problem.
+- **Weaknesses**: the first request for any item always misses, and keeping cache and database consistent on writes is entirely the application's problem.
 
 ### Read-through
 
@@ -105,7 +105,7 @@ Like cache-aside, except the cache itself is responsible for loading missing dat
 
 ### Write-through
 
-On every write, the application writes to the cache and the cache synchronously writes to the database, and the write succeeds only when both have it. The cache is always populated with recent writes and reads are rarely stale. The cost is higher write latency, and you may cache data that is never read.
+On every write, the application writes to the cache and the cache synchronously writes to the database, and the write succeeds only when both have it. The cache is always populated with recent writes and reads are rarely stale. The cost is higher write latency, and data that is never read may still be cached.
 
 ### Write-behind (write-back)
 
@@ -121,7 +121,7 @@ The cache proactively refreshes entries that are popular and about to expire, so
 
 ### Going deeper: update the cache, or delete from it?
 
-When data changes, should you write the new value into the cache, or delete the cache entry and let the next read repopulate it?
+When data changes, should the new value be written into the cache, or should the cache entry be deleted so the next read repopulates it?
 
 The industry consensus for cache-aside is usually to **delete**. Delete is idempotent and simpler to reason about under concurrency. Updating the cache from two concurrent writers can leave the cache holding the older value if the operations interleave unluckily.
 
@@ -131,12 +131,12 @@ Even delete has a famous race. Consider this sequence:
 2. Writer B updates the database and deletes the cache key.
 3. Reader A, delayed by a garbage collection pause or a slow network, writes the old value into the cache.
 
-The cache now holds stale data indefinitely, or until its TTL expires. This is why TTLs are a safety net even when you have explicit invalidation: they bound how long any bug or race can poison your data.
+The cache now holds stale data indefinitely, or until its TTL expires. This is why TTLs are a safety net even with explicit invalidation: they bound how long any bug or race can poison the data.
 
 Mitigations, in increasing order of rigor:
 
 - **Delayed double delete**: delete the key, then delete it again a short time later to catch late writers.
-- **Versioning**: only write to the cache if your version is newer than what's there, using compare-and-set operations.
+- **Versioning**: only write to the cache if the incoming version is newer than what is there, using compare-and-set operations.
 - **Leases**: the approach from Facebook's "Scaling Memcache at Facebook" paper (NSDI 2013). On a miss, the cache hands the client a lease token. A delete invalidates outstanding leases. When the client later tries to fill the cache, the fill is rejected if its lease was invalidated in the meantime. Leases also throttle how often a given key can be refilled, which helps with stampedes.
 
 ---
@@ -203,7 +203,7 @@ When code writes to the database, it also deletes or updates the relevant cache 
 
 ### Event-driven invalidation
 
-Instead of relying on application code to remember every key, you subscribe to the database's change stream and invalidate based on that. Common sources:
+Instead of relying on application code to remember every key, the system subscribes to the database's change stream and invalidates based on that. Common sources:
 
 - Binary log, write-ahead log, or change data capture (CDC) tools like Debezium.
 - Database triggers.
@@ -227,15 +227,15 @@ A cache is a form of replication, so the vocabulary of distributed consistency a
 
 - **Strong consistency (linearizability)**: every read sees the latest write. This is essentially unattainable with a cache-aside design without coordination that destroys the performance benefit.
 - **Eventual consistency**: replicas converge if writes stop.
-- **Bounded staleness**: data is at most some amount of time or number of versions behind. TTLs give you bounded staleness, as long as nothing re-caches old data.
-- **Read-your-writes consistency**: a user always sees their own updates. This is often the property users actually notice. A common trick is to bypass or refresh the cache for a user's own data for a short time after they write. Another is pinning that user's reads to the primary database briefly.
+- **Bounded staleness**: data is at most some amount of time or number of versions behind. TTLs provide bounded staleness, as long as nothing re-caches old data.
+- **Read-after-write consistency**: a user always sees their own updates. This is often the property users actually notice. A common trick is to bypass or refresh the cache for a user's own data for a short time after they write. Another is pinning that user's reads to the primary database briefly.
 - **Monotonic reads**: a user never sees data go backward in time, which can happen when different requests hit different cache nodes or replicas.
 
 The CPU world solved its version of this with hardware coherence protocols like **MESI**, in which caches snoop or use directories to invalidate each other. Distributed application caches rarely get anything that rigorous. That is why designers must decide explicitly which consistency guarantees they need, rather than assuming the cache behaves like the database.
 
 ---
 
-## Part 6: Failure Modes Every Engineer Should Know
+## Part 6: Failure Modes
 
 ### Cache stampede (thundering herd, dogpile)
 
@@ -305,7 +305,7 @@ The defenses:
 
 ### The basic idea
 
-This is caching done inside or alongside your application code: memoizing function results, keeping hot objects in memory, caching database query results, or caching rendered fragments of pages.
+This is caching done inside or alongside application code: memoizing function results, keeping hot objects in memory, caching database query results, or caching rendered fragments of pages.
 
 ### In-process caches
 
@@ -319,9 +319,9 @@ Access costs are in nanoseconds to microseconds.
 
 The tradeoffs:
 
-- **Limited size**: you're bounded by the process's memory.
+- **Limited size**: the cache is bounded by the process's memory.
 - **Garbage collection pressure**: large heaps of cached objects can cause long GC pauses in managed runtimes. Some libraries store data off-heap to avoid this.
-- **Duplication**: every instance of your service has its own copy, so memory efficiency is poor.
+- **Duplication**: every instance of the service has its own copy, so memory efficiency is poor.
 - **Coherence**: when data changes, each instance's local copy must be invalidated somehow. Usual approaches are short TTLs, or broadcasting invalidation messages over pub/sub.
 
 ### Memoization
@@ -344,13 +344,13 @@ Reads check L1, then L2, then the database. The L1 absorbs hot keys and cuts net
 
 Redis 6 introduced **client-side caching with server-assisted invalidation**, which addresses this directly. With the `CLIENT TRACKING` command, the Redis server remembers which keys each client has read and pushes invalidation messages when those keys change. This uses push messages on the RESP3 protocol, or a redirected pub/sub connection on the older RESP2. A **broadcasting mode** lets clients subscribe to invalidations by key prefix instead, which costs the server less memory. Some vendors call this pattern a **near cache**.
 
-### Granularity: what exactly do you cache?
+### Granularity: what exactly gets cached?
 
 - **Raw database rows or objects**: cache by primary key. Easy to invalidate, but assembling a page may require many cache lookups.
 - **Query results**: cache the result of a specific query. High value, but hard to invalidate, because any change to any underlying row may affect the result.
 - **Computed or aggregated results**: dashboards, recommendations, counts. Often the biggest wins, since they are expensive to compute and tolerant of staleness.
 - **Rendered fragments**: HTML or serialized responses for parts of a page.
-- **Full responses**: the entire HTTP response, at which point you are effectively doing what a CDN or reverse proxy does.
+- **Full responses**: the entire HTTP response, at which point the application is effectively doing what a CDN or reverse proxy does.
 
 Rails popularized **Russian doll caching**: nested fragment caches whose keys include the updated-at timestamps of their contents. When an inner item changes, its key changes. Touching the parent's timestamp then changes the outer key, while unchanged sibling fragments remain cached and are reused.
 
@@ -358,7 +358,7 @@ Rails popularized **Russian doll caching**: nested fragment caches whose keys in
 
 Converting objects to bytes for a distributed cache often costs more CPU than the network round trip. Large JSON documents are slow to parse. Binary formats like Protocol Buffers or MessagePack, along with compression algorithms like LZ4 or Zstandard for large values, can matter more than the choice of cache engine.
 
-Version your cached formats too. Deploying new code that can't read the old cached format, or old code during a rollback that can't read the new format, is a recurring production incident. Including a schema version in the key or value is a cheap defense.
+Cached formats need versioning too. Deploying new code that can't read the old cached format, or old code during a rollback that can't read the new format, is a recurring production incident. Including a schema version in the key or value is a cheap defense.
 
 ### Going deeper: cache keys are an interface
 
@@ -378,7 +378,7 @@ Including too little in the key, such as forgetting the user's locale or permiss
 
 Redis is an in-memory data store. It keeps everything in RAM, which makes it extremely fast, and it is most often used as a cache, though it is also used for queues, session storage, rate limiting, leaderboards, and more.
 
-Unlike a simple key-value cache, Redis understands data structures, so you can manipulate a value on the server rather than fetching it, modifying it, and writing it back.
+Unlike a simple key-value cache, Redis understands data structures, so a value can be manipulated on the server rather than fetched, modified, and written back.
 
 ### Data types
 
@@ -389,7 +389,7 @@ Unlike a simple key-value cache, Redis understands data structures, so you can m
 - **Sorted sets**: members ordered by a score. Ideal for leaderboards, priority queues, time-indexed data, and sliding-window rate limiters.
 - **Streams**: append-only logs with consumer groups.
 - **Bitmaps and bitfields**: compact flags and counters.
-- **HyperLogLog**: approximate cardinality counting, roughly 12 kilobytes per counter at about 0.81 percent standard error, regardless of how many items you count.
+- **HyperLogLog**: approximate cardinality counting, roughly 12 kilobytes per counter at about 0.81 percent standard error, regardless of how many items are counted.
 - **Geospatial indexes**: built on sorted sets.
 
 Modules and newer versions add JSON documents, search, probabilistic structures, and vector similarity.
@@ -459,19 +459,19 @@ Redis Cluster shards data across nodes:
 
 - **Pipelining**: sends many commands without waiting for each reply, eliminating per-command round trips. This is often a ten-fold throughput gain, but it is not atomic.
 - **`MULTI`/`EXEC` transactions**: queue commands and execute them as a block with no interleaving. There is no rollback on errors within the block.
-- **`WATCH`**: adds optimistic concurrency. If a watched key changes before `EXEC`, the transaction aborts and you retry.
+- **`WATCH`**: adds optimistic concurrency. If a watched key changes before `EXEC`, the transaction aborts and must be retried.
 - **Lua scripts and Redis Functions**: run atomically on the server, enabling compound operations like "check and set if version is newer," which helps with the invalidation races described earlier.
 
 ### Going deeper: distributed locks and the Redlock debate
 
-The simple Redis lock is `SET key value NX PX 30000`: set only if absent, with a 30-second expiry. Release it with a script that deletes the key only if the value matches your unique token, so you never release someone else's lock.
+The simple Redis lock is `SET key value NX PX 30000`: set only if absent, with a 30-second expiry. Release it with a script that deletes the key only if the value matches the client's unique token, so another client's lock is never released.
 
 **Redlock** extends this across multiple independent Redis nodes. Martin Kleppmann famously critiqued it, arguing that locks based on timing assumptions cannot guarantee safety under process pauses, clock jumps, and network delays. A client can pause after acquiring a lock, have the lock expire, and then wake up and write anyway. His recommended fix is **fencing tokens**: monotonically increasing numbers checked by the storage system, which rejects writes from stale lock holders. Salvatore Sanfilippo (antirez), Redis's creator, responded defending Redlock under its stated assumptions.
 
 The practical takeaway:
 
 - Redis locks are fine for **efficiency**, such as avoiding duplicate work during a stampede.
-- For **correctness**, where two holders would corrupt data, you need fencing or a consensus system like ZooKeeper or etcd.
+- For **correctness**, where two holders would corrupt data, fencing or a consensus system like ZooKeeper or etcd is needed.
 
 ### Memory realities
 
@@ -490,9 +490,9 @@ Memcached is the older, simpler alternative:
 - Multithreaded, so it scales vertically across cores easily.
 - Only string values.
 - No persistence and no replication.
-- A **slab allocator** that groups items into size classes. This can cause "slab calcification" when your value-size distribution shifts.
+- A **slab allocator** that groups items into size classes. This can cause "slab calcification" when the value-size distribution shifts.
 
-Memcached remains excellent for pure, simple, high-throughput caching. Redis wins when you need data structures, persistence, or replication.
+Memcached remains excellent for pure, simple, high-throughput caching. Redis wins when data structures, persistence, or replication are needed.
 
 ---
 
@@ -500,16 +500,16 @@ Memcached remains excellent for pure, simple, high-throughput caching. Redis win
 
 ### The basic idea
 
-A Content Delivery Network is a globally distributed set of servers that cache content close to users. Instead of every user fetching your image from a server in Virginia, users in Tokyo get it from a server in Tokyo. This cuts latency, reduces load and bandwidth costs on your servers, and absorbs traffic spikes and some kinds of attacks.
+A Content Delivery Network is a globally distributed set of servers that cache content close to users. Instead of every user fetching an image from a server in Virginia, users in Tokyo get it from a server in Tokyo. This cuts latency, reduces load and bandwidth costs on origin servers, and absorbs traffic spikes and some kinds of attacks.
 
 ### CDN vocabulary
 
-- **Origin**: your actual server.
+- **Origin**: the actual server.
 - **Edge server**: a CDN server near users.
 - **PoP (point of presence)**: a CDN location.
 - **Cache key**: what the CDN uses to decide whether two requests are "the same." By default this is usually the URL, scheme, and host, and it can be customized.
 - **Purge (invalidation)**: removing content from CDN caches.
-- **Origin shield**, also called **tiered caching**: an intermediate cache layer between edges and origin. Without it, a cache miss at each of 300 edge locations becomes 300 requests to your origin. With a shield, edges fetch from the shield, which fetches from the origin once.
+- **Origin shield**, also called **tiered caching**: an intermediate cache layer between edges and origin. Without it, a cache miss at each of 300 edge locations becomes 300 requests to the origin. With a shield, edges fetch from the shield, which fetches from the origin once.
 
 ### Routing
 
@@ -525,15 +525,15 @@ CDNs, browsers, and reverse proxies all speak the same caching language, defined
 **Cache-Control** is the main header. Key directives:
 
 - `max-age=N`: the response is fresh for N seconds.
-- `s-maxage=N`: same, but only for shared caches like CDNs. It overrides max-age there, letting you cache longer at the CDN than in browsers.
+- `s-maxage=N`: same, but only for shared caches like CDNs. It overrides max-age there, allowing longer caching at the CDN than in browsers.
 - `public`: any cache may store this, even if it would otherwise be considered private, such as responses to authenticated requests.
 - `private`: only the end user's browser may store this, not shared caches.
-- `no-cache`: the most misunderstood directive. It does **not** mean "don't cache." It means "you may store this, but you must revalidate with the origin before every use."
+- `no-cache`: the most misunderstood directive. It does **not** mean "don't cache." It means "the response may be stored, but must be revalidated with the origin before every use."
 - `no-store`: actually means don't store this anywhere.
-- `must-revalidate`: once stale, you must not serve this without successful revalidation.
+- `must-revalidate`: once stale, it must not be served without successful revalidation.
 - `immutable`: this resource will never change during its freshness lifetime, so browsers shouldn't even revalidate on reload.
-- `stale-while-revalidate=N`: after expiry, you may serve stale content for up to N seconds while refreshing in the background.
-- `stale-if-error=N`: if the origin is failing, you may serve stale content for up to N seconds. This is a hugely valuable resilience tool.
+- `stale-while-revalidate=N`: after expiry, stale content may be served for up to N seconds while refreshing in the background.
+- `stale-if-error=N`: if the origin is failing, stale content may be served for up to N seconds. This is a hugely valuable resilience tool.
 
 **Other freshness headers**:
 
@@ -551,7 +551,7 @@ The cache sends `If-None-Match` with the ETag, or `If-Modified-Since` with the d
 
 **Vary** tells caches which request headers change the response. For example, `Vary: Accept-Encoding` means gzip and Brotli versions are cached separately. Varying on high-cardinality headers like `User-Agent` or `Cookie` fragments the cache into near uselessness. CDNs typically **normalize** such headers into a small set of buckets, such as mobile versus desktop, or a few supported languages.
 
-**Targeted headers**: `Surrogate-Control`, and the standardized `CDN-Cache-Control` (RFC 9213), let you give the CDN instructions separate from those for browsers. A common pattern is caching at the edge for a long time while purging on change, while telling browsers to revalidate frequently.
+**Targeted headers**: `Surrogate-Control`, and the standardized `CDN-Cache-Control` (RFC 9213), give the CDN instructions separate from those for browsers. A common pattern is caching at the edge for a long time while purging on change, while telling browsers to revalidate frequently.
 
 ### Cache busting and fingerprinting
 
@@ -575,7 +575,7 @@ CDNs aren't just for static files:
 - **Microcaching**: caching dynamic responses for one to a few seconds. On a page receiving a thousand requests per second, a one-second TTL turns a thousand origin hits into one, with staleness nobody notices.
 - **Request collapsing at the edge**: the CDN equivalent of singleflight.
 - **Edge Side Includes (ESI)**: lets a page be assembled at the edge from separately cached fragments with different lifetimes.
-- **Edge compute platforms**: let you run code at the edge, so you can personalize a cached shell or compute cache keys intelligently.
+- **Edge compute platforms**: allow code to run at the edge, so a cached shell can be personalized or cache keys computed intelligently.
 
 ### Going deeper: personalized and authenticated content
 
@@ -621,22 +621,22 @@ DNS caching uses TTLs on records and is the oldest large-scale distributed cache
 
 ### Reverse proxy caches
 
-Varnish, Nginx's proxy cache, and similar tools sit in front of your application inside your own infrastructure. They apply HTTP caching semantics, often with powerful configuration languages for custom cache keys and logic.
+Varnish, Nginx's proxy cache, and similar tools sit in front of the application inside its own infrastructure. They apply HTTP caching semantics, often with powerful configuration languages for custom cache keys and logic.
 
 ---
 
 ## Part 11: Designing a Caching Strategy
 
-When deciding what and how to cache, a seasoned engineer works through roughly these questions:
+When deciding what and how to cache, the main questions are roughly these:
 
 1. **What is slow or expensive, and is it read far more than it's written?** Caching shines on read-heavy, write-light data. Caching write-heavy data mostly adds invalidation cost.
-2. **How stale can this data be without harm?** Seconds, minutes, or never? This sets your TTLs and determines whether you need active invalidation.
+2. **How stale can this data be without harm?** Seconds, minutes, or never? This sets the TTLs and determines whether active invalidation is needed.
 3. **What's the access distribution?** Highly skewed popularity means a small cache captures most of the benefit. A flat distribution may need a cache nearly as large as the dataset.
-4. **Where should the cache live?** Closest to the user is fastest but hardest to invalidate: browser, then CDN, then reverse proxy, then in-process, then shared cache, then the database's own buffers. Often you use several layers with progressively shorter lifetimes toward the source of truth.
-5. **What happens on a miss storm or a cache outage?** If the answer is "the database dies," you need stampede protection, stale serving, and capacity planning that assumes cache failure.
+4. **Where should the cache live?** Closest to the user is fastest but hardest to invalidate: browser, then CDN, then reverse proxy, then in-process, then shared cache, then the database's own buffers. Often several layers are used with progressively shorter lifetimes toward the source of truth.
+5. **What happens on a miss storm or a cache outage?** If the answer is "the database dies," stampede protection, stale serving, and capacity planning that assumes cache failure are needed.
 6. **What's the invalidation story?** TTL-only, explicit deletes, change-data-capture events, versioned keys, or tags? Who is responsible, and what catches the cases they miss?
 7. **What could leak?** Check keys for every dimension that affects the response: user, tenant, locale, permissions, feature flags, and API version.
-8. **How will you observe it?** Monitor:
+8. **How will it be observed?** Monitor:
    - Hit ratio, sliced by key type.
    - Eviction rate. High evictions plus a low hit ratio means the cache is too small or the admission policy is poor.
    - Latency percentiles, especially p99. Tail latency matters enormously when one page fans out into dozens of cache lookups, because the page is as slow as its slowest lookup.
@@ -654,4 +654,4 @@ A cache is a bet on locality, paid for with staleness. Every strategy in this gu
 - **Stampede, penetration, and avalanche defenses** keep the cache from becoming the cause of the outage it was meant to prevent.
 - **Layering** (browser, CDN, application, Redis, database) multiplies the benefit and multiplies the places where truth can go stale.
 
-Master the vocabulary, and you'll find the same handful of ideas repeated at every scale, from a CPU's cache line to a CDN spanning six continents.
+Master the vocabulary, and the same handful of ideas repeats at every scale, from a CPU's cache line to a CDN spanning six continents.

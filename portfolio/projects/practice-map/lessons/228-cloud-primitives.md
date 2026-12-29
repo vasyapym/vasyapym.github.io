@@ -25,13 +25,13 @@ This is the fifth noun: the administrative container. Without it, a diagram can 
 
 The original photograph needs somewhere to live.
 
-Amazon S3, Google Cloud Storage and Azure Blob Storage all provide *object storage*. An object is a piece of data, associated with a name and metadata, that you can store and retrieve through a service interface.
+Amazon S3, Google Cloud Storage and Azure Blob Storage all provide *object storage*. An object is a piece of data, associated with a name and metadata, that can be stored and retrieved through a service interface.
 
 In S3 and Google Cloud Storage, objects live in buckets. In Azure Blob Storage, blobs live in containers within storage accounts.
 
 A name might look like `originals/summer/beach.jpg`. That resemblance to a familiar file path is helpful, but it can encourage the wrong expectations.
 
-Ordinary object storage is not automatically a disk attached to your computer. Operations such as in-place editing, directory renaming and file locking may work very differently or require different designs. Some products offer richer filesystem-like features; check the specific service rather than trusting the slash in the name.
+Ordinary object storage is not automatically a disk attached to a local computer. Operations such as in-place editing, directory renaming and file locking may work very differently or require different designs. Some products offer richer filesystem-like features; check the specific service rather than trusting the slash in the name.
 
 For photographs, the basic model is excellent. Store the original, retrieve it when needed, and write the thumbnail as another object. The computer that made the thumbnail can disappear without taking the original photograph with it.
 
@@ -43,19 +43,19 @@ It also has a location, retrieval behavior and a bill. The cheapest way to retai
 
 The photograph must now be resized.
 
-Amazon EC2, Google Compute Engine and Azure Virtual Machines let you provision virtual machines: software-defined computers with choices about processors, memory, attached storage, operating systems and networking.
+Amazon EC2, Google Compute Engine and Azure Virtual Machines offer virtual machines: software-defined computers with choices about processors, memory, attached storage, operating systems and networking.
 
-The provider takes care of much of the physical infrastructure. With an ordinary self-managed virtual machine, you still have responsibilities such as operating-system maintenance, application deployment and deciding what happens when the machine fails.
+The provider takes care of much of the physical infrastructure. With an ordinary self-managed virtual machine, responsibilities still include operating-system maintenance, application deployment and deciding what happens when the machine fails.
 
 A virtual machine is a useful reference point because it makes those responsibilities visible.
 
-You can also rent a more managed form of execution. Perhaps a container platform starts workers when photographs arrive. Perhaps an event triggers a function. The computer has not ceased to exist. The division of responsibility for managing it has changed.
+A more managed form of execution can also be rented. Perhaps a container platform starts workers when photographs arrive. Perhaps an event triggers a function. The computer has not ceased to exist. The division of responsibility for managing it has changed.
 
 For the gallery, an especially useful question is whether a worker can be replaced without ceremony.
 
 If the only record of unfinished work lives in its memory, losing the worker may lose the job. If work is recorded durably elsewhere and processing can safely be repeated, replacement becomes much less dramatic.
 
-Cloud architecture often improves when you stop asking how to keep one particular computer alive forever.
+Cloud architecture often improves once the question shifts from how to keep one particular computer alive forever.
 
 ## Identity: who is asking?
 
@@ -103,4 +103,4 @@ Then find the local mechanisms that make those statements true.
 
 The names above reflect a June 2024 technical baseline. For an actual deployment, consult each provider's current documentation on resource hierarchy, effective permissions, regional availability, private connectivity and pricing. In particular, verify data-transfer charges, retrieval conditions and service limits for the locations involved. The invoice has access to details the architecture diagram tends to omit.
 
-Knowing which product corresponds to EC2 is useful. Knowing which promises your application was relying on when it used EC2 is what makes the application movable.
+Knowing which product corresponds to EC2 is useful. Knowing which promises the application was relying on when it used EC2 is what makes the application movable.

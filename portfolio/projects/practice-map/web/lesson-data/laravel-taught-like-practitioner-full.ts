@@ -4,8 +4,8 @@ export const sections: readonly LessonSection[] = [
   {
     heading: null,
     blocks: [
-      {"kind":"p","text":"Assume Laravel 12, PHP 8.2+ (8.3/8.4 typical), Composer, MySQL/Postgres or SQLite locally. If you learned Laravel pre-11, the mental model is unchanged, but the skeleton got thinner in 11/12 — I'll flag those changes."},
-      {"kind":"p","text":"If you remember only three things:"},
+      {"kind":"p","text":"Assume Laravel 12, PHP 8.2+ (8.3/8.4 typical), Composer, MySQL/Postgres or SQLite locally. For anyone who learned Laravel pre-11, the mental model is unchanged, but the skeleton got thinner in 11/12 — those changes are flagged below."},
+      {"kind":"p","text":"If only three things are remembered:"},
       {"kind":"list","ordered":true,"items":["**Laravel is not magic. It is a request lifecycle + a service container + conventions.** Almost every \"magic\" trick resolves to one of those.","**Eloquent is the centre of gravity.** Architecture fights are mostly about where logic goes *around* Eloquent.","**Most production bugs are not framework bugs.** They're N+1 queries, missing authorization, non-idempotent jobs, and validation trusted where a DB constraint was needed."]},
     ],
   },
@@ -14,11 +14,11 @@ export const sections: readonly LessonSection[] = [
     blocks: [
       {"kind":"p","text":"Experienced Laravel developers don't think in pages. They think in this pipeline:"},
       {"kind":"p","text":"And separately, long-lived processes that break the \"fresh request\" assumption:"},
-      {"kind":"p","text":"PHP normally is share-nothing per request: no state survives. The moment you use queues or Octane, leaked static state, singletons holding request data, and memory leaks become real. That's a senior dividing line."},
-      {"kind":"p","text":"**A layer below:** Blade compiles to plain PHP cached in `storage/framework/views`. Facades are `__callStatic` proxies that resolve a class out of the container. Eloquent builds a Query Builder which builds SQL with PDO bindings. Config caching serialises config to a file so `.env` is never re-read. None of it is magic if you follow the resolution."},
+      {"kind":"p","text":"PHP normally is share-nothing per request: no state survives. The moment queues or Octane are used, leaked static state, singletons holding request data, and memory leaks become real. That's the dividing line."},
+      {"kind":"p","text":"**A layer below:** Blade compiles to plain PHP cached in `storage/framework/views`. Facades are `__callStatic` proxies that resolve a class out of the container. Eloquent builds a Query Builder which builds SQL with PDO bindings. Config caching serialises config to a file so `.env` is never re-read. None of it is magic once the resolution is followed."},
       {"kind":"p","text":"**The current app skeleton (11/12)**"},
       {"kind":"p","text":"Legacy (≤10) had `app/Http/Kernel.php`, `app/Console/Kernel.php`, many providers. Now:"},
-      {"kind":"list","items":["`bootstrap/app.php` — routing, middleware, exceptions configured in one fluent call","`bootstrap/providers.php` — your service providers list","`routes/web.php`, `routes/console.php` (scheduler + Artisan commands live here now), `routes/api.php` only after `php artisan install:api`","`bootstrap/cache`, `.env`, `config/*.php`"]},
+      {"kind":"list","items":["`bootstrap/app.php` — routing, middleware, exceptions configured in one fluent call","`bootstrap/providers.php` — the service providers list","`routes/web.php`, `routes/console.php` (scheduler + Artisan commands live here now), `routes/api.php` only after `php artisan install:api`","`bootstrap/cache`, `.env`, `config/*.php`"]},
       {"kind":"p","text":"Rule that saves careers: **never call `env()` outside `config/*.php`.** After `php artisan config:cache`, `env()` outside config returns `null`. Read `config('app.name')` everywhere else."},
     ],
     examples: [
@@ -32,7 +32,7 @@ export const sections: readonly LessonSection[] = [
     blocks: [
       {"kind":"p","text":"The container is a dependency-injection registry. Controllers, jobs, commands get their constructor dependencies auto-resolved (\"zero-config resolution\") if they're concrete classes or bound interfaces."},
       {"kind":"p","text":"Vocabulary, with nuance:"},
-      {"kind":"list","items":["**register() vs boot():** `register()` only binds things. `boot()` can *use* other services. Putting logic that resolves services in `register()` is a classic subtle bug.","**Facade vs injection:** `Cache::get()` resolves `cache` from the container. Seniors inject in long-lived/tested domain code (`Cache\\Repository`, your interfaces) and allow facades in controllers, Blade-adjacent code, tinker. Facade-heavy code that also uses `Cache::shouldReceive()` mocks in tests is a smell — you're mocking the framework, not your boundary.","**Signals of depth:** asking \"is this bound as singleton, and does it hold request state?\" on Octane/queue workers. That's the question that exposes people."]},
+      {"kind":"list","items":["**register() vs boot():** `register()` only binds things. `boot()` can *use* other services. Putting logic that resolves services in `register()` is a classic subtle bug.","**Facade vs injection:** `Cache::get()` resolves `cache` from the container. Long-lived/tested domain code injects (`Cache\\Repository`, application interfaces) and allows facades in controllers, Blade-adjacent code, tinker. Facade-heavy code that also uses `Cache::shouldReceive()` mocks in tests is a smell — it mocks the framework, not the boundary.","**Signals of depth:** asking \"is this bound as singleton, and does it hold request state?\" on Octane/queue workers. That's the question that exposes people."]},
     ],
     examples: [
       {"title":"Блок 4","code":"// In a ServiceProvider::register()\n$this->app->bind(PaymentGateway::class, StripeGateway::class);        // new each time\n$this->app->singleton(GeoIp::class);                                   // one per app lifecycle\n$this->app->scoped(RequestContext::class);                             // one per request/job (matters on Octane)\n\n// Consumed by type-hinting — no `new`, no facade\npublic function __construct(private PaymentGateway $payments) {}","explanation":"Пояснение не заполнено."},
@@ -52,17 +52,17 @@ export const sections: readonly LessonSection[] = [
     ],
   },
   {
-    heading: "4. Eloquent — Where You Must Be Fluent",
+    heading: "4. Eloquent — Where Fluency Matters",
     blocks: [
       {"kind":"p","text":"Eloquent is Active Record over the query builder. Convention: `Post` model → `posts` table, `id` PK, `post_id` FK, pivot tables alphabetical singular (`post_tag`)."},
       {"kind":"p","text":"**The failure modes that matter**"},
       {"kind":"p","text":"**N+1 — the #1 Laravel perf bug.** Lazy loading in a loop/Blade/resource:"},
       {"kind":"p","text":"Turn this on in `AppServiceProvider::boot()` during development: `Model::preventLazyLoading(! app()->isProduction());` It throws instead of silently querying. Also know `withCount()`, `loadMissing()`, aggregate loading, and that API Resources should use `->whenLoaded('author')` so serialisation doesn't trigger queries."},
-      {"kind":"p","text":"**Mass assignment.** `$fillable` is your allowlist. `$guarded = []` plus `$request->all()` is an exploitable privilege-escalation (`is_admin=1`) waiting to happen. Only ever pass `$request->validated()`, never `$request->all()`, into `create()/update()`."},
-      {"kind":"p","text":"**Events don't fire on mass operations.** `Post::where(...)->update([...])` and `->delete()` bypass model events, observers, and casts mutation. Fine when intentional and fast; a silent bug when you expected an observer to sync search or audit."},
+      {"kind":"p","text":"**Mass assignment.** `$fillable` is the allowlist. `$guarded = []` plus `$request->all()` is an exploitable privilege-escalation (`is_admin=1`) waiting to happen. Only ever pass `$request->validated()`, never `$request->all()`, into `create()/update()`."},
+      {"kind":"p","text":"**Events don't fire on mass operations.** `Post::where(...)->update([...])` and `->delete()` bypass model events, observers, and casts mutation. Fine when intentional and fast; a silent bug when an observer is expected to sync search or audit."},
       {"kind":"p","text":"**Other footguns:** mutable `Carbon` instances mutating each other; `chunk()` while updating rows shifts offsets and skips rows (use `chunkById()` / `lazy()`); global scopes that hide data in surprising places (use sparingly, prefer explicit local scopes); soft-deleted rows colliding with DB `unique` indexes."},
       {"kind":"p","text":"**Migrations**"},
-      {"kind":"p","text":"Rules: never edit a migration that has run in prod — write a new one. Foreign keys + unique indexes are your *real* integrity; validation is just UX, because validation races. Two simultaneous requests both pass `unique:users,email`; only the DB index saves you."},
+      {"kind":"p","text":"Rules: never edit a migration that has run in prod — write a new one. Foreign keys + unique indexes are the *real* integrity; validation is just UX, because validation races. Two simultaneous requests both pass `unique:users,email`; only the DB index enforces it."},
     ],
     examples: [
       {"title":"Блок 7","code":"class Post extends Model\n{\n    use HasFactory, SoftDeletes;\n\n    protected $fillable = ['title', 'body', 'status', 'published_at'];\n\n    // Laravel 11/12 preferred casts style (replaces protected $casts property)\n    protected function casts(): array\n    {\n        return [\n            'published_at' => 'datetime',\n            'status' => PostStatus::class, // backed enum cast\n        ];\n    }\n\n    public function author(): BelongsTo { return $this->belongsTo(User::class, 'user_id'); }\n    public function tags(): BelongsToMany { return $this->belongsToMany(Tag::class)->withTimestamps(); }\n\n    // Local scope: Post::published()\n    public function scopePublished(Builder $q): Builder\n    {\n        return $q->whereNotNull('published_at')->where('published_at', '<=', now());\n    }\n}","explanation":"Пояснение не заполнено."},
@@ -90,7 +90,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"Publish a post, notify followers async:"},
       {"kind":"p","text":"Know the `SerializesModels` trap: only the ID is serialised; if the model is deleted before the job runs, the job fails deserialising. Use `$deleteWhenMissingModels = true` where dropping is correct. Also set `$tries`, `$backoff`, `$timeout`, and `uniqueId()` (`ShouldBeUnique`) when duplicate execution would double-charge or double-email."},
       {"kind":"p","text":"Scheduling now lives in `routes/console.php`:"},
-      {"kind":"p","text":"`onOneServer()` / `withoutOverlapping()` rely on cache locks — remember them when you scale to multiple app servers."},
+      {"kind":"p","text":"`onOneServer()` / `withoutOverlapping()` rely on cache locks — keep them in mind when scaling to multiple app servers."},
     ],
     examples: [
       {"title":"Блок 13","code":"// app/Actions/CreatePost.php — single-purpose, plain PHP, easily unit-tested\nclass CreatePost\n{\n    public function execute(User $author, array $data): Post\n    {\n        return DB::transaction(function () use ($author, $data) {\n            $post = $author->posts()->create($data);\n            $post->tags()->sync($data['tags'] ?? []);\n            PostPublished::dispatch($post)->afterCommit(); // event, not mail directly\n            return $post;\n        });\n    }\n}\n\n// app/Jobs/NotifyFollowers.php\nclass NotifyFollowers implements ShouldQueue\n{\n    use Queueable, SerializesModels; // model is re-fetched by id when job runs\n\n    public function __construct(public Post $post) {}\n\n    public function handle(): void\n    {\n        // MUST be idempotent: queues are at-least-once. Retries/duplicates will happen.\n        $this->post->author->followers->each(fn ($u) =>\n            $u->notify(new PostPublishedNotification($this->post)));\n    }\n\n    public function failed(Throwable $e): void { /* alert, don't swallow */ }\n}","explanation":"Пояснение не заполнено."},
@@ -101,12 +101,12 @@ export const sections: readonly LessonSection[] = [
     heading: "7. The View/Frontend Decision (Genuinely Contested)",
     blocks: [
       {"kind":"list","items":["Blade + Alpine — Server-rendered, sprinkles of JS; Pick when: CRUD, admin, content — underrated default","Livewire 3 (+ Volt) — Server components, reactive without an SPA; Pick when: Interactive Laravel UI, team is PHP-strong. Watch wire traffic & component state bloat","Inertia 2 (React/Vue) — SPA feel, Laravel routing/data, no separate API; Pick when: Product apps wanting SPA UX without API duplication — current default starter kits","Separate API + SPA/mobile — Sanctum/Passport tokens, JSON Resources; Pick when: Multiple clients, public API, mobile app"]},
-      {"kind":"p","text":"Don't build a separate API \"for the future\" if your only client is your own frontend — Inertia/Livewire will be faster to ship and safer. Senior signal: being able to say *why not* an SPA."},
-      {"kind":"p","text":"Auth landscape: session guard for web; **Sanctum** for SPA cookie auth and personal access tokens (`createToken('mobile', ['posts:create'])`, abilities checked with `tokenCan()`); **Passport** only if you truly need to be an OAuth2 provider — it's trending out as default. Starter kits (Breeze/Jetstream historically; in 12, official React/Vue/Livewire kits) scaffold auth — never hand-roll password handling."},
+      {"kind":"p","text":"Don't build a separate API \"for the future\" if the only client is the same frontend — Inertia/Livewire will be faster to ship and safer. Signal of depth: being able to say *why not* an SPA."},
+      {"kind":"p","text":"Auth landscape: session guard for web; **Sanctum** for SPA cookie auth and personal access tokens (`createToken('mobile', ['posts:create'])`, abilities checked with `tokenCan()`); **Passport** only if the application truly needs to be an OAuth2 provider — it's trending out as default. Starter kits (Breeze/Jetstream historically; in 12, official React/Vue/Livewire kits) scaffold auth — never hand-roll password handling."},
     ],
   },
   {
-    heading: "8. Testing Like a Senior",
+    heading: "8. Production-Grade Testing",
     blocks: [
       {"kind":"p","text":"Pest (built on PHPUnit) is the current community default; PHPUnit is fine. Feature tests through HTTP are the Laravel sweet spot."},
       {"kind":"p","text":"Judgment calls:"},
@@ -121,14 +121,14 @@ export const sections: readonly LessonSection[] = [
     heading: "9. Where Does Business Logic Go? (The Eternal Argument)",
     blocks: [
       {"kind":"p","text":"Laravel ships no service layer, so teams invent one. Honest positions:"},
-      {"kind":"list","items":["**Action classes** (one public method, e.g. `CreatePost` above): testable, composable, my default recommendation for non-trivial writes.","**Service classes** (`PostService`): fine, but tend to become god-classes holding unrelated methods. If you use them, keep them narrow and domain-named.","**Fat models**: rich Eloquent models with domain methods (`$post->publish()`) are idiomatic for model-centric invariants. Don't force everything off the model.","**Repository pattern over Eloquent:** mostly an anti-pattern in Laravel. You duplicate the query builder, lose scopes/relations, and gain a leaky abstraction. Justified only at genuine external boundaries (payment provider, third-party API) — there, hide it behind *your* interface bound in the container."]},
+      {"kind":"list","items":["**Action classes** (one public method, e.g. `CreatePost` above): testable, composable, my default recommendation for non-trivial writes.","**Service classes** (`PostService`): fine, but tend to become god-classes holding unrelated methods. If used, they should stay narrow and domain-named.","**Fat models**: rich Eloquent models with domain methods (`$post->publish()`) are idiomatic for model-centric invariants. Don't force everything off the model.","**Repository pattern over Eloquent:** mostly an anti-pattern in Laravel. It duplicates the query builder, loses scopes/relations, and gains a leaky abstraction. Justified only at genuine external boundaries (payment provider, third-party API) — there, hide it behind an application interface bound in the container."]},
       {"kind":"p","text":"DTOs (`spatie/laravel-data` is popular) earn their keep at API boundaries; internal CRUD rarely needs them."},
     ],
   },
   {
     heading: "10. Production Readiness",
     blocks: [
-      {"kind":"p","text":"Checklist seniors recite: `APP_DEBUG=false`, `APP_KEY` set and never rotated casually (it decrypts cookies/sessions), OPcache on, eager loading audited, slow-query log, Horizon + scheduler cron running, cache/queue/session on Redis not `sync`/`file` in prod, filesystem on S3 with private disks + `temporaryUrl()` for downloads."},
+      {"kind":"p","text":"Production checklist: `APP_DEBUG=false`, `APP_KEY` set and never rotated casually (it decrypts cookies/sessions), OPcache on, eager loading audited, slow-query log, Horizon + scheduler cron running, cache/queue/session on Redis not `sync`/`file` in prod, filesystem on S3 with private disks + `temporaryUrl()` for downloads."},
       {"kind":"p","text":"**Octane caution:** huge speed win by keeping the app booted, but any request state stored in singletons/statics leaks between users. Only adopt with eyes open and tests."},
     ],
     examples: [
@@ -138,11 +138,11 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "Vocabulary Cheat-Sheet",
     blocks: [
-      {"kind":"list","items":["**\"In the provider\"** — binding or bootstrapping logic lives in a ServiceProvider.","**\"Fire and forget\"** — dispatch a queued job/event; ensure idempotency if you say this.","**\"After commit\"** — deferring side effects until the DB transaction commits.","**\"Eager load it\"** — fix N+1 with `with()` before the loop, not in the view.","**\"Mass operation\"** — query-builder update/delete that skips model events.","**\"Validated data\"** — only `$request->validated()` is trusted input.","**\"Resource\"** — ambiguous: `JsonResource` API transformer, or resource controller/routes. Clarify which.","**\"Guard\"** — auth driver (`web` session vs `sanctum` token), not authorization."]},
+      {"kind":"list","items":["**\"In the provider\"** — binding or bootstrapping logic lives in a ServiceProvider.","**\"Fire and forget\"** — dispatch a queued job/event; ensure idempotency if this phrase is used.","**\"After commit\"** — deferring side effects until the DB transaction commits.","**\"Eager load it\"** — fix N+1 with `with()` before the loop, not in the view.","**\"Mass operation\"** — query-builder update/delete that skips model events.","**\"Validated data\"** — only `$request->validated()` is trusted input.","**\"Resource\"** — ambiguous: `JsonResource` API transformer, or resource controller/routes. Clarify which.","**\"Guard\"** — auth driver (`web` session vs `sanctum` token), not authorization."]},
     ],
   },
   {
-    heading: "Questions That Make You Sound Experienced",
+    heading: "Questions That Signal Experience",
     blocks: [
       {"kind":"list","items":["\"Is that job idempotent, and what's its retry/backoff behaviour?\"","\"Will this dispatch fire before the transaction commits?\"","\"Are we authorizing in the FormRequest/policy, or only hiding it in Blade?\"","\"Does this mass update need model events to fire?\"","\"Singleton or scoped binding — safe on the queue worker/Octane?\"","\"Same DB engine in CI as prod?\""]},
     ],
@@ -151,7 +151,7 @@ export const sections: readonly LessonSection[] = [
     heading: "Practice Path",
     blocks: [
       {"kind":"list","ordered":true,"items":["CRUD blog with policies, FormRequests, factories, Pest tests — including a forbidden-access test.","Deliberately create an N+1, find it with `preventLazyLoading`, fix with eager loading.","Add a queued notification with `afterCommit`, retries, and a test proving it's pushed and idempotent.","Break something with `config:cache` + stray `env()` call; fix it properly.","Expose the same data via Inertia/Livewire *and* a Sanctum-protected API with a `JsonResource`; feel the tradeoff."]},
-      {"kind":"p","text":"Master the lifecycle, the container, Eloquent's sharp edges, and authorization — and you don't just *use* Laravel, you can defend decisions about it in a room full of people who do."},
+      {"kind":"p","text":"Mastering the lifecycle, the container, Eloquent's sharp edges, and authorization means not just *using* Laravel but being able to defend decisions about it in a room full of people who do."},
     ],
   },
 ];;

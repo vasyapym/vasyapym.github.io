@@ -27,7 +27,7 @@ Consider a function that requests a customer's account balance and then uses the
 
 In JavaScript, calling an `async` function starts executing its body, ordinarily until it reaches its first suspension or finishes. The call returns a promise: an object representing an eventual result or failure.
 
-In Python, calling an `async def` function ordinarily produces a coroutine object. The body does not begin merely because you have obtained that object. You can await it or schedule it as a task, for example with `asyncio.create_task`.
+In Python, calling an `async def` function ordinarily produces a coroutine object. The body does not begin merely because the object has been obtained. The object can be awaited or scheduled as a task, for example with `asyncio.create_task`.
 
 This small difference explains a surprising number of programs that appear to be politely waiting for themselves.
 
@@ -37,9 +37,9 @@ There is a subtle difference here too. JavaScript continues after an `await` asy
 
 So `await` is not a universal instruction to give everybody else a turn.
 
-Nor is it a command to start everything at once. If you await the account lookup before starting an independent address lookup, the two waits will ordinarily happen in sequence. If both can safely proceed together, you can initiate both before waiting for their combined result.
+Nor is it a command to start everything at once. Awaiting the account lookup before starting an independent address lookup ordinarily puts the two waits in sequence. If both can safely proceed together, a program can initiate both before waiting for their combined result.
 
-The word *independent* is doing useful work. You cannot sensibly request the details of an account whose identity you have yet to discover.
+The word *independent* is doing useful work. The details of an account whose identity has yet to be discovered cannot sensibly be requested.
 
 ## There is more than one queue
 
@@ -55,11 +55,11 @@ Node.js has its own scheduling phases and conventions. Python's `asyncio` has it
 
 The portable lesson is that becoming ready and being run are separate events.
 
-If your JavaScript callback spends a long time resizing an image in a tight loop, a completed network request may sit waiting for attention. A CPU-heavy Python function called directly inside an `asyncio` task can produce the same effect.
+If a JavaScript callback spends a long time resizing an image in a tight loop, a completed network request may sit waiting for attention. A CPU-heavy Python function called directly inside an `asyncio` task can produce the same effect.
 
 Adding `async` to the function's nameplate does not add a second clerk.
 
-## The queue you forgot you owned
+## The queue nobody remembers owning
 
 Now imagine the hotel accepts reservations faster than housekeeping can prepare rooms.
 
@@ -69,7 +69,7 @@ If arrivals sustainably exceed completions, unfinished work accumulates somewher
 
 *Backpressure* means arranging for a slow consumer to influence how much work a producer sends or starts. A bounded Python `asyncio.Queue`, for example, can make a producer wait when the queue is full. JavaScript streams provide mechanisms for respecting a consumer's capacity to accept more data.
 
-A concurrency limit is related but not identical. A semaphore might restrict database work to a manageable number of simultaneous operations. Creating an unlimited population of tasks waiting for that semaphore still leaves you with an unlimited waiting room.
+A concurrency limit is related but not identical. A semaphore might restrict database work to a manageable number of simultaneous operations. Creating an unlimited population of tasks waiting for that semaphore still leaves an unlimited waiting room.
 
 Sometimes the right answer is to pause reading. Sometimes it is to reject new work quickly, ask clients to retry later, or discard obsolete updates. A live map need not lovingly render every location a delivery van occupied while the browser was asleep.
 

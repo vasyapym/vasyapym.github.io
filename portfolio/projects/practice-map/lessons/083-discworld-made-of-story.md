@@ -1,5 +1,5 @@
 <!-- lesson-meta: {"practicePrompt":"Pick one Discworld subplot and retell it as the lesson's mechanism: which story-shape a character or institution is following, what reality bends because of it, where Pratchett breaks the shape for a laugh.","checkPrompt":"Be able, without notes, to define narrativium; explain how the disk-and-turtles world is a laboratory of ideas; name two ways Pratchett argues about institutions; and say what the reader is training when reading Pratchett."} -->
-<!-- lesson-theory: {"problem":"Calling Discworld «comic fantasy» explains neither why the books reward intelligence nor why more of the jokes land when you understand systems rather than local memes.","model":"The lesson reads Discworld as a world made of story: narrativium — the element whose behaviour is cause-as-story — makes the flat world a place where beliefs and traditions act like forces, and every book argues with one of those forces.","mechanics":"Pratchett builds tall tales with a physics of their own: a disk on elephants runs on narrative matter. Institutions (watch, post office, university) arrive one book at a time, each a story about how a real system bends people into one trap.","pitfalls":["Skipping the footnotes: they carry world logic.","Reading Pratchett's satire as nostalgia rather than argument.","Missing the two grand themes: belief and institutions.","Thinking the magic is the point instead of a tested rule.","Blaming the early books' tone for the later argument: both belong on the same ladder."],"whenNot":"This is a reading map, not a completist bibliography, and it does not treat Pratchett's career as one undivided arc."} -->
+<!-- lesson-theory: {"problem":"Calling Discworld «comic fantasy» explains neither why the books reward intelligence nor why more of the jokes land with an understanding of systems rather than local memes.","model":"The lesson reads Discworld as a world made of story: narrativium — the element whose behaviour is cause-as-story — makes the flat world a place where beliefs and traditions act like forces, and every book argues with one of those forces.","mechanics":"Pratchett builds tall tales with a physics of their own: a disk on elephants runs on narrative matter. Institutions (watch, post office, university) arrive one book at a time, each a story about how a real system bends people into one trap.","pitfalls":["Skipping the footnotes: they carry world logic.","Reading Pratchett's satire as nostalgia rather than argument.","Missing the two grand themes: belief and institutions.","Thinking the magic is the point instead of a tested rule.","Blaming the early books' tone for the later argument: both belong on the same ladder."],"whenNot":"This is a reading map, not a completist bibliography, and it does not treat Pratchett's career as one undivided arc."} -->
 
 # Discworld: A World Made of Story
 
@@ -7,13 +7,13 @@
 
 ---
 
-## Prologue: What You Are Looking At
+## Prologue: What Discworld Is
 
 Between 1983 and 2015, the British novelist Sir Terry Pratchett published forty-one novels set on the Discworld, a flat planet carried through space on the backs of four elephants, who in turn stand on the shell of an enormous turtle. It began as parody. In *The Colour of Magic*, Pratchett was lampooning the swords-and-sorcery clichés of Tolkien imitators, Robert E. Howard, and Fritz Leiber. Over three decades it became one of the most sophisticated bodies of satirical fiction in the English language. It is a sustained inquiry into belief, power, narrative, justice, and what it means to be human, and it happens to be very funny.
 
 The single most useful idea for approaching Discworld is this: **it is a world in which metaphors are load-bearing.** On our world, we say that "stories shape reality," that "gods live only as long as people believe in them," or that "Death comes for us all," and we mean these things figuratively. On the Disc, they are literally, physically, mechanically true. Pratchett's method is to take an abstraction, make it concrete, and then follow the consequences with rigorous logic. The comedy comes from the literalization. The insight comes from the logic.
 
-This lesson walks through the core concepts in roughly the order a new reader meets them, moving from cosmology to metaphysics to politics to ethics.
+This lesson walks through the core concepts in roughly the order they build on one another, moving from cosmology to metaphysics to politics to ethics.
 
 ---
 
@@ -23,7 +23,7 @@ The Disc itself is borrowed from real mythology. The image of the world resting 
 
 The world-turtle is called **Great A'Tuin**. The four elephants are **Berilia, Tubul, Great T'Phon, and Jerakeen**. A'Tuin swims slowly through space toward an unknown destination, and the Disc's astronomers and philosophers argue about where it is going and about its sex. Some favor the "Big Bang" hypothesis, in which the turtle is swimming toward a mating encounter. Others favor the "Steady Gait" hypothesis, in which it just keeps swimming forever. This is Pratchett gently parodying real twentieth-century debates in cosmology. It is also a small lesson in how scientific communities argue from limited data.
 
-Because the world is flat and circular, the compass is different. You do not go north or south. You go **Hubward**, toward the center, where a vast mountain called Cori Celesti hosts the gods, or **Rimward**, toward the edge, where the oceans pour endlessly off into space in a waterfall called the Rimfall. The two directions of rotation are **Turnwise** and **Widdershins**. A small sun and moon orbit the Disc, and the seasons depend on where the sun is in its orbit relative to the world. Occasionally an elephant has to lift a leg to let the sun pass.
+Because the world is flat and circular, the compass is different: directions are not north or south but **Hubward**, toward the center, where a vast mountain called Cori Celesti hosts the gods, and **Rimward**, toward the edge, where the oceans pour endlessly off into space in a waterfall called the Rimfall. The two directions of rotation are **Turnwise** and **Widdershins**. A small sun and moon orbit the Disc, and the seasons depend on where the sun is in its orbit relative to the world. Occasionally an elephant has to lift a leg to let the sun pass.
 
 Two details matter for everything that follows:
 
@@ -51,7 +51,7 @@ Many of Pratchett's best characters are people who *notice* the story and refuse
 
 If stories shape reality, then so does belief, which is the fuel stories run on. On the Disc, belief has measurable consequences.
 
-**Gods** are the clearest case. In *Small Gods* (1992), often cited as the best standalone entry point into the series, we learn that Discworld gods begin as tiny, voiceless spirits. They grow in power according to how many people believe in them. The great god Om, whose church dominates a theocratic nation, discovers that he has shrunk into the body of a small tortoise. His vast religious institution is full of people who believe in the *church*, its rituals, its hierarchy, and its power to punish, but only one person, a simple novice named Brutha, still believes in *Om*. The novel is a brilliant dissection of the difference between faith and institutional religion. It asks what happens when an apparatus of belief outlives the belief that justified it.
+**Gods** are the clearest case. In *Small Gods* (1992), often cited as the best standalone entry point into the series, we learn that Discworld gods begin as tiny, voiceless spirits. They grow in power according to how many people believe in them. The great god Om, whose church dominates a theocratic nation, discovers that he has shrunk into the body of a small tortoise. His vast religious institution is full of people who believe in the *church*, its rituals, its hierarchy, and its power to punish, but only one person, a simple acolyte named Brutha, still believes in *Om*. The novel is a brilliant dissection of the difference between faith and institutional religion. It asks what happens when an apparatus of belief outlives the belief that justified it.
 
 The same principle creates **anthropomorphic personifications**: abstract concepts that take on physical form because humanity has imagined them so persistently. The most beloved of these is **Death**.
 
@@ -61,7 +61,7 @@ The deepest statement of the belief theme comes in *Hogfather* (1996), the Disc'
 
 > "Humans need fantasy to be *human*. To be the place where the falling angel meets the rising ape."
 
-Justice, mercy, and duty, he points out, do not exist as physical things. You cannot grind the universe into powder and find one atom of justice. Yet humans act as though these ideals were real, and by doing so, they make them real. Children who practice believing in the small lies grow into adults who can believe in the big ones. This is Pratchett's humanism at its most concentrated. Our moral ideals are fictions, and they are the most important fictions we have.
+Justice, mercy, and duty, he points out, do not exist as physical things. Grinding the universe into powder would not find one atom of justice. Yet humans act as though these ideals were real, and by doing so, they make them real. Children who practice believing in the small lies grow into adults who can believe in the big ones. This is Pratchett's humanism at its most concentrated. Our moral ideals are fictions, and they are the most important fictions we have.
 
 The opposite of this view is embodied by the **Auditors of Reality**: grey, faceless cosmic bureaucrats who want a universe of pure, predictable, lifeless order. They despise individuality, because anything with a name and a personality is messy and unaccountable. They recur as the closest thing the series has to metaphysical villains. What they threaten is the reduction of all meaning to measurement.
 
@@ -79,11 +79,11 @@ The Librarian introduces a delightful geek-friendly concept: **L-space**. Books 
 
 **Witches**, by contrast, are rural, practical, mostly female, and deeply suspicious of flashy spells. Their greatest representative is **Granny Esmerelda Weatherwax** of the mountain kingdom of Lancre, perhaps Pratchett's single finest character. Granny can do real magic. She can "Borrow" the minds of animals, for instance. But most of her power comes from **headology**: a sophisticated understanding of human psychology, expectation, and reputation. If someone believes a witch has cured them, they often get better. If a bully believes a witch can see straight through him, he usually backs down.
 
-Witchcraft is presented as the work of standing at boundaries: between life and death, village and wilderness, and what people want and what they need. Witches deliver babies, sit with the dying, and make the hard decisions nobody else wants to make. In the later *Tiffany Aching* novels, written for younger readers but every bit as profound, a young witch learns to cultivate **"First Sight and Second Thoughts."** First Sight means seeing what is *actually there* rather than what you expect. Second Thoughts means watching your own thinking critically. It is essentially a manual for clear, honest thought.
+Witchcraft is presented as the work of standing at boundaries: between life and death, village and wilderness, and what people want and what they need. Witches deliver babies, sit with the dying, and make the hard decisions nobody else wants to make. In the later *Tiffany Aching* novels, written for younger readers but every bit as profound, a young witch learns to cultivate **"First Sight and Second Thoughts."** First Sight means seeing what is *actually there* rather than what is expected. Second Thoughts means watching one's own thinking critically. It is essentially a manual for clear, honest thought.
 
 The moral core of the witches, and arguably of the entire series, comes from Granny Weatherwax in *Carpe Jugulum*:
 
-> "Sin, young man, is when you treat people as things. Including yourself. That's what sin is."
+> Granny Weatherwax defines sin as treating people as things, including oneself. That is what sin is.
 
 ---
 

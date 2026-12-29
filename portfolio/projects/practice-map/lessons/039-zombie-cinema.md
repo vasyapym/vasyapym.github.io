@@ -6,7 +6,7 @@
 
 At its simplest, a zombie is a human body that keeps moving after the person inside it is gone. That idea is the foundation for everything else. The ghost is a person without a body. The vampire is a person who has cheated death and kept their personality, their appetites, and often their charm. The zombie is the reverse of both: a body without a person. That emptiness is the key to the monster. A zombie has no inner life to reason with, no seduction and no scheming. It has only persistence and hunger. Almost everything interesting about the genre grows from this vacancy, because an empty figure invites meaning. Audiences and filmmakers have spent a century filling the zombie with whatever their culture fears most.
 
-A beginner needs a few working terms. The **undead** are beings that have died but still act; the category includes vampires, mummies, and zombies. A **ghoul**, from the Arabic *ghūl*, a desert demon that eats corpses, is a flesh-eater that haunts graves. The word matters because the most important zombie film ever made never calls its monsters zombies. In George A. Romero's *Night of the Living Dead* (1968), the characters call them "ghouls" and "those things." Critics and fans later attached the word "zombie," and it stuck. The genre's founding text was, in a sense, named after the fact.
+The genre needs a few working terms. The **undead** are beings that have died but still act; the category includes vampires, mummies, and zombies. A **ghoul**, from the Arabic *ghūl*, a desert demon that eats corpses, is a flesh-eater that haunts graves. The word matters because the most important zombie film ever made never calls its monsters zombies. In George A. Romero's *Night of the Living Dead* (1968), the characters call them "ghouls" and "those things." Critics and fans later attached the word "zombie," and it stuck. The genre's founding text was, in a sense, named after the fact.
 
 ## II. The Two Zombies: Vodou and Romero
 
@@ -31,7 +31,7 @@ The move from vodou to Romero is a shift from **slave to swarm**, from a zombie 
 
 ## III. The Core Grammar: Rules, Tropes, and the Vocabulary Fans Use
 
-Zombie films are unusually rule-based, and much of the fun, for beginners and devoted fans alike, comes from how each film handles the "rules." Here is the working vocabulary.
+Zombie films are unusually rule-based, and much of the fun, for audiences and devoted fans alike, comes from how each film handles the "rules." Here is the working vocabulary.
 
 **Headshot / "remove the head or destroy the brain."** This is the canonical method of killing a zombie. It follows Romero, and it is dramatically useful: violence has to be precise and intimate, and the corpse's face, the last trace of the person it was, becomes the target. Fans sometimes speak of the **double tap**, a phrase popularized by *Zombieland* (2009), meaning a second shot to be sure.
 
@@ -63,7 +63,7 @@ Zombie films are unusually rule-based, and much of the fun, for beginners and de
 
 Few questions divide zombie fans more reliably than **slow versus fast**.
 
-The **shambler** (slow zombie) is Romero's classic. Its threat is inevitability rather than speed. A shambler is easy to escape once and impossible to escape forever. It stands for the slow approach of death, the grinding pressure of mass society, and the dread of something you can see coming but cannot stop. Romero himself insisted on slowness, reportedly arguing that dead ankles would break if they ran.
+The **shambler** (slow zombie) is Romero's classic. Its threat is inevitability rather than speed. A shambler is easy to escape once and impossible to escape forever. It stands for the slow approach of death, the grinding pressure of mass society, and the dread of something visible in advance but impossible to stop. Romero himself insisted on slowness, reportedly arguing that dead ankles would break if they ran.
 
 The **runner** (fast zombie) appeared early, in *The Return of the Living Dead* and in some Italian films. It became dominant, however, after Danny Boyle's *28 Days Later* (2002), whose "infected" are technically living people driven mad by a rage virus, not dead ones. Zack Snyder's *Dawn of the Dead* remake (2004) made sprinting corpses mainstream. The runner reflects an accelerated culture of viral media, pandemic fear, terrorism, and the speed of contagion in a globalized world. The runner is panic; the shambler is dread.
 
@@ -109,7 +109,7 @@ Here we move to advanced, academic territory. The zombie is sometimes called the
 
 **3. Robin Wood and the "return of the repressed."** The critic Robin Wood argued in the 1970s that the American horror film dramatizes what a "surplus repressive" society pushes down, including sexuality, otherness, and the family's hidden violence, returning as the monster. In *Night*, a daughter kills and eats her parents. The zombie, in this reading, is the nuclear family eating itself.
 
-**4. Abjection and the body.** Julia Kristeva's concept of the **abject**, meaning what must be expelled for the self to exist (corpses, rot, bodily fluids, the collapse of the boundary between inside and outside), fits the zombie precisely. The zombie is the corpse that refuses to stay an object. The genre's **body horror**, its obsession with wounds, entrails, and decay, confronts viewers with the material fact of the body. Freud's **uncanny** (*das Unheimliche*), the familiar made strange, also applies: the zombie is someone you know, wearing their face.
+**4. Abjection and the body.** Julia Kristeva's concept of the **abject**, meaning what must be expelled for the self to exist (corpses, rot, bodily fluids, the collapse of the boundary between inside and outside), fits the zombie precisely. The zombie is the corpse that refuses to stay an object. The genre's **body horror**, its obsession with wounds, entrails, and decay, confronts viewers with the material fact of the body. Freud's **uncanny** (*das Unheimliche*), the familiar made strange, also applies: the zombie is someone known, wearing a familiar face.
 
 **5. Biopolitics and "bare life."** Following Michel Foucault's idea of **biopower**, in which modern states govern by managing populations' life and death, and Giorgio Agamben's notion of **bare life**, life stripped of political status that can be killed without consequence, scholars read zombie films as studies of the state of exception. Once a person turns, they can be shot without trial. Zombie fiction constantly asks who decides when someone has become killable. Camps, quarantines, checkpoints, and "clean-up" crews appear throughout the genre, often after the zombies themselves recede. In *28 Days Later* and its sequel *28 Weeks Later* (2007), for example, the military is as threatening as the infected.
 
@@ -133,6 +133,6 @@ Zombie cinema has historically been a **low-budget and independent** genre. Rome
 
 ## IX. The Big Picture
 
-For the beginner, zombie films are stories about survival against the hungry dead. For the fan, they are a rule-based genre with passionate debates about speed, cause, and kill methods. For the scholar, they are one of modern culture's most revealing mirrors, a monster whose meaning shifts from colonial slavery to consumer capitalism, from Cold War paranoia to pandemic anxiety, from the fear of losing ourselves in the crowd to the possibility that "humanity" was never as solid as we imagined.
+At their simplest, zombie films are stories about survival against the hungry dead. For the fan, they are a rule-based genre with passionate debates about speed, cause, and kill methods. For the scholar, they are one of modern culture's most revealing mirrors, a monster whose meaning shifts from colonial slavery to consumer capitalism, from Cold War paranoia to pandemic anxiety, from the fear of losing ourselves in the crowd to the possibility that "humanity" was never as solid as we imagined.
 
 The best zombie films return to a few questions. What makes a person a person? What do we owe each other when the institutions are gone? Who gets to decide who counts as human, and who can be killed? The zombie's great power is that it answers none of these questions itself. It simply keeps coming, and makes the living answer them.

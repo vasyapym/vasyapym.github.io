@@ -13,15 +13,15 @@ If delivery normally costs 395 pennies, the function should return 395 for a bas
 
 A programmer writes a condition equivalent to `subtotal > 5000`.
 
-You can find the mistake without a browser, a database or a single product photograph. Call the function with 5,000 and compare the result with zero.
+The mistake can be found without a browser, a database or a single product photograph: calling the function with 5,000 gives a result to compare with zero.
 
 This is a natural **unit test**. Choose a small piece of behaviour, put it in a controlled situation and inspect the result.
 
-Python's pytest lets you express the essential check as `assert delivery_fee(5000) == 0`. In JavaScript, Jest offers an equivalent style: `expect(deliveryFee(5000)).toBe(0)`.
+Python's pytest expresses the essential check as `assert delivery_fee(5000) == 0`. In JavaScript, Jest offers an equivalent style: `expect(deliveryFee(5000)).toBe(0)`.
 
 The frameworks discover tests, run them and help explain failures. The intelligence of this particular test lies in the choice of number.
 
-Try 6,000 and the faulty function passes. Try 4,000 and it passes again. The boundary is where two otherwise similar interpretations of the rule disagree.
+With 6,000 the faulty function passes. With 4,000 it passes again. The boundary is where two otherwise similar interpretations of the rule disagree.
 
 A good unit test is a small experiment designed so that an interesting mistake would give a different answer.
 
@@ -39,7 +39,7 @@ This is a good reason to write an **integration test**.
 
 Create a basket in a test database, insert both items and ask the checkout service for a quote using its ordinary data-access code. Check the subtotal and the delivery charge.
 
-You are now exercising the agreement between several parts: how items are stored, how they're retrieved and how their values reach the pricing logic.
+The test is now exercising the agreement between several parts: how items are stored, how they're retrieved and how their values reach the pricing logic.
 
 The word *integration* doesn't prescribe a particular number of components. It directs attention to a relationship. A test might integrate an application with its actual database engine, or two modules with each other, without starting an entire website.
 
@@ -53,13 +53,13 @@ Tests often replace such a dependency with a **test double**.
 
 A stub supplies a prepared answer. A fake provides a working but simplified implementation, such as a small in-memory parcel catalogue. A mock can check that an expected interaction occurred, such as requesting a quote for a particular destination.
 
-The vocabulary varies between teams and tools. The important question is what you have decided to assume.
+The vocabulary varies between teams and tools. The important question is what the test has decided to assume.
 
-A stub returning a free-delivery quote lets you test how checkout displays a free-delivery quote. It cannot tell you whether the real delivery service recognises your request.
+A stub returning a free-delivery quote lets checkout's display of that quote be tested. It cannot show whether the real delivery service recognises the request.
 
 There's a particularly comfortable failure mode in which the application and its mocks agree perfectly because the same person misunderstood the external service while writing both.
 
-You can reduce that risk by checking the agreement separately, perhaps with contract tests that verify the expected request and response shapes against the provider's actual behaviour.
+That risk can be reduced by checking the agreement separately, perhaps with contract tests that verify the expected request and response shapes against the provider's actual behaviour.
 
 A double moves a boundary out of the experiment. It doesn't abolish the boundary.
 
@@ -81,7 +81,7 @@ This experiment reaches a long way. It can exercise routing, browser code, netwo
 
 It still has a boundary. Was the payment provider real? Was the application configured like production? Did the test complete the purchase or merely read a quote?
 
-If the website displays free delivery and then charges for it on the final payment request, the test we described may pass. Even “end to end” needs you to specify where the ends are.
+If the website displays free delivery and then charges for it on the final payment request, the test we described may pass. Even “end to end” requires specifying where the ends are.
 
 ## Why Tuesday's test fails on Wednesday
 
@@ -97,13 +97,13 @@ Give tests independent data, control clocks where practical and investigate inte
 
 ## Which test earns its keep?
 
-You could test every possible basket amount through a browser. You could also check the spelling in a novel by commissioning a stage adaptation.
+Testing every possible basket amount through a browser would be like checking the spelling in a novel by commissioning a stage adaptation.
 
 Use small tests to explore many pricing cases cheaply. Use integration tests where data and assumptions cross important boundaries. Keep enough end-to-end journeys to establish that essential customer experiences work together in the chosen environment.
 
 This is the reasoning behind the familiar testing pyramid, with many small tests and fewer broad ones. It's an economic suggestion, not a law of geometry. A database-heavy application may get extraordinary value from integration tests.
 
-When a bug escapes, ask which smallest experiment would have exposed its cause, and whether a broader experiment should also protect the customer-facing promise.
+When a bug escapes, the question is which smallest experiment would have exposed its cause, and whether a broader experiment should also protect the customer-facing promise.
 
 The three delivery bugs had the same visible symptom. One was a rule, one was a broken connection and one was a misleading presentation.
 

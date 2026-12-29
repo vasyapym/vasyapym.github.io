@@ -1,5 +1,5 @@
 <!-- lesson-meta: {"practicePrompt":"Sketch the HBM stack from the bottom up (base die, logic DRAM dies with TSVs, bonding, interposer, GPU) and label what the lesson's problem is at each level; then say which link today's yield drama lives in.","checkPrompt":"Be able, without notes, to explain the problem HBM solves versus ordinary DRAM placement; what TSVs change; why bonding is the yield bottleneck; what the interposer buys; and why AI made HBM the memory that matters."} -->
-<!-- lesson-theory: {"problem":"Processors compute faster than memory can feed them, and the usual fix (wider buses) stopped scaling; without a physical picture you can not reason about why bandwidth became the whole game.","model":"The lesson reads memory bandwidth as a distance problem: the shortest path from compute to data wins, so the industry stacks DRAM vertically with through-silicon vias and sets the stack on an interposer next to the processor.","mechanics":"Distances dominate bandwidth: an interposer beats a PCB by orders of magnitude. TSVs are vertical wires replacing peripheral bonds, so each die talks upward and downward. Die thinning makes stacking possible but is where yield gets expensive. The base die organizes the stack and is where customization arrives.","pitfalls":["Thinking capacity is the point: HBM trades raw size for bandwidth per watt.","Believing SiP is trivial: every extra bond is a new yield tax.","Assuming tooling fixes everything: stacking is a factory craft, not a tool menu.","Reading heat as an afterthought: a stack of dies heats worse than a flat one.","Forgetting the interposer is not a PCB: it is silicon, even at low complexity."],"whenNot":"The lesson is a structural primer and does not cover DRAM internals like refresh or DDR/JEDEC protocols in depth."} -->
+<!-- lesson-theory: {"problem":"Processors compute faster than memory can feed them, and the usual fix (wider buses) stopped scaling; without a physical picture, the reason bandwidth became the whole game is difficult to reason about.","model":"The lesson reads memory bandwidth as a distance problem: the shortest path from compute to data wins, so the industry stacks DRAM vertically with through-silicon vias and sets the stack on an interposer next to the processor.","mechanics":"Distances dominate bandwidth: an interposer beats a PCB by orders of magnitude. TSVs are vertical wires replacing peripheral bonds, so each die talks upward and downward. Die thinning makes stacking possible but is where yield gets expensive. The base die organizes the stack and is where customization arrives.","pitfalls":["Thinking capacity is the point: HBM trades raw size for bandwidth per watt.","Believing SiP is trivial: every extra bond is a new yield tax.","Assuming tooling fixes everything: stacking is a factory craft, not a tool menu.","Reading heat as an afterthought: a stack of dies heats worse than a flat one.","Forgetting the interposer is not a PCB: it is silicon, even at low complexity."],"whenNot":"The lesson is a structural primer and does not cover DRAM internals like refresh or DDR/JEDEC protocols in depth."} -->
 
 # HBM Stacking: How We Built Skyscrapers Out of Memory
 
@@ -11,11 +11,11 @@ To see what HBM does differently, start with the one equation that governs memor
 
 $$\text{Bandwidth} = \text{Bus width (bits)} \times \text{Data rate per pin (bits/s)}$$
 
-There are two ways to increase bandwidth. You can make each wire faster, or you can use more wires.
+There are two ways to increase bandwidth: make each wire faster, or use more wires.
 
 Graphics memory like GDDR takes the first approach. A GDDR6X chip has a narrow interface (32 bits) but pushes each pin to 20+ gigabits per second. That speed has costs. Signals travel several centimeters across a printed circuit board, through package pins and solder balls. At those frequencies, a PCB trace behaves like a transmission line with reflections, crosstalk, and losses. The chips need power-hungry drivers, equalization circuits, and careful signal integrity engineering. Energy per bit transferred stays stubbornly high.
 
-HBM takes the second approach to an extreme. Instead of 32 fast wires, it uses **1,024 wires per stack** (2,048 in HBM4), each running at a comparatively modest speed. The problem then becomes physical: you cannot route a thousand wires from a processor to a memory chip across a normal circuit board. There isn't room. The processor's edge, sometimes called its *beachfront* or *shoreline*, can only hold so many connections at conventional pitches.
+HBM takes the second approach to an extreme. Instead of 32 fast wires, it uses **1,024 wires per stack** (2,048 in HBM4), each running at a comparatively modest speed. The problem then becomes physical: a thousand wires cannot be routed from a processor to a memory chip across a normal circuit board. There isn't room. The processor's edge, sometimes called its *beachfront* or *shoreline*, can only hold so many connections at conventional pitches.
 
 HBM solves this with two geometric tricks:
 
@@ -30,9 +30,9 @@ Everything else in this lesson is the engineering needed to make those two ideas
 
 A reasonable question: why not just build the memory into the processor die itself?
 
-The answer lies in how DRAM works. A DRAM cell is almost absurdly simple: one transistor and one capacitor (the "1T1C" cell). The capacitor holds a tiny charge representing a 1 or a 0, and the transistor acts as a gate that connects it to a *bitline* when you want to read or write. Because capacitors leak, every cell must be read and rewritten, or *refreshed*, every few tens of milliseconds. Reading a cell is destructive and delicate. The stored charge is so small that a *sense amplifier* must detect a voltage difference of a few tens of millivolts on the bitline.
+The answer lies in how DRAM works. A DRAM cell is almost absurdly simple: one transistor and one capacitor (the "1T1C" cell). The capacitor holds a tiny charge representing a 1 or a 0, and the transistor acts as a gate that connects it to a *bitline* when the cell is read or written. Because capacitors leak, every cell must be read and rewritten, or *refreshed*, every few tens of milliseconds. Reading a cell is destructive and delicate. The stored charge is so small that a *sense amplifier* must detect a voltage difference of a few tens of millivolts on the bitline.
 
-To make this work at high density, DRAM manufacturers use a specialized process. They build tall, skinny capacitors with extreme aspect ratios and use transistors optimized for *extremely low leakage*, so charge stays put. Logic processes, like the ones TSMC uses for GPUs, optimize for the opposite: fast-switching transistors that leak a lot, plus a dozen or more layers of metal wiring. The two processes are fundamentally at odds. Building good DRAM on a logic process gives you poor density (embedded DRAM exists but never scaled well), and building good logic on a DRAM process gives you slow transistors.
+To make this work at high density, DRAM manufacturers use a specialized process. They build tall, skinny capacitors with extreme aspect ratios and use transistors optimized for *extremely low leakage*, so charge stays put. Logic processes, like the ones TSMC uses for GPUs, optimize for the opposite: fast-switching transistors that leak a lot, plus a dozen or more layers of metal wiring. The two processes are fundamentally at odds. Building good DRAM on a logic process yields poor density (embedded DRAM exists but never scaled well), and building good logic on a DRAM process yields slow transistors.
 
 So the memory must stay on separate dies. The goal becomes getting those separate dies as physically close, and as densely connected, to the processor as possible.
 
@@ -105,7 +105,7 @@ Notice the HBM4 move: rather than pushing per-pin speed ever higher and fighting
 
 ## Part 4: Through-Silicon Vias
 
-TSVs are the key enabling technology of HBM. Without them, you would have to connect stacked dies with wire bonds around the edges (as in older stacked flash packages), which caps the connection count at a few hundred and adds significant inductance.
+TSVs are the key enabling technology of HBM. Without them, stacked dies would have to be connected with wire bonds around the edges (as in older stacked flash packages), which caps the connection count at a few hundred and adds significant inductance.
 
 ### How a TSV Is Made
 
@@ -185,11 +185,11 @@ Just as important is **distance**. The HBM stack sits a few millimeters from the
 
 $$E \approx C V^2$$
 
-Short wires have small capacitance *C*, and simple, low-swing signaling keeps *V* low. There is no need for elaborate equalization or high-speed SerDes circuitry. The result is energy per bit in the range of a few picojoules for HBM, compared to substantially more for GDDR, which must drive signals across centimeters of board. When you move terabytes per second, picojoules per bit add up to tens of watts.
+Short wires have small capacitance *C*, and simple, low-swing signaling keeps *V* low. There is no need for elaborate equalization or high-speed SerDes circuitry. The result is energy per bit in the range of a few picojoules for HBM, compared to substantially more for GDDR, which must drive signals across centimeters of board. At terabytes per second, picojoules per bit add up to tens of watts.
 
 **Geek aside, a sanity check:** At 3 pJ/bit and 3 TB/s:
 $$3 \times 10^{12}\ \text{bytes/s} \times 8\ \text{bits/byte} \times 3 \times 10^{-12}\ \text{J/bit} = 72\ \text{W}$$
-Tens of watts just to move data, even with HBM. Double the energy per bit and you've lost the power budget of a whole CPU. This is why memory interface energy is a first-class design constraint.
+Tens of watts just to move data, even with HBM. Doubling the energy per bit costs the power budget of a whole CPU. This is why memory interface energy is a first-class design constraint.
 
 ### Interposer Variants
 
@@ -261,7 +261,7 @@ where *arithmetic intensity* is operations per byte moved. For low-intensity wor
 
 ## Recap: The Mental Model
 
-If you remember one idea, remember this: **HBM trades speed-per-wire for number-of-wires, and pays for it with geometry.**
+The one idea worth retaining: **HBM trades speed-per-wire for number-of-wires, and pays for it with geometry.**
 
 - Many slow wires beat a few fast ones on energy, as long as the wires are short and dense.
 - Short, dense wires require the memory to sit millimeters from the processor on a silicon interposer.

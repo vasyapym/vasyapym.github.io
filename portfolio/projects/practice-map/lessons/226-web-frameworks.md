@@ -1,4 +1,4 @@
-<!-- lesson-meta: {"practicePrompt":"Trace a library borrowing request from its route through middleware, application logic and database writes. Introduce two simultaneous requests for the final copy, then design a migration that adds due dates without pretending existing loans already have them.","checkPrompt":"Explain what an ORM saves you from writing, how an N+1 query arises and why a check followed by a write can fail under concurrency. Describe one characteristic convenience of Django, Rails and Laravel."} -->
+<!-- lesson-meta: {"practicePrompt":"Trace a library borrowing request from its route through middleware, application logic and database writes. Introduce two simultaneous requests for the final copy, then design a migration that adds due dates without pretending existing loans already have them.","checkPrompt":"Explain what an ORM saves a developer from writing, how an N+1 query arises and why a check followed by a write can fail under concurrency. Describe one characteristic convenience of Django, Rails and Laravel."} -->
 <!-- lesson-theory: {"problem":"Integrated web frameworks make common operations easy to express while hiding database work, processing order and conventions that can affect correctness.","model":"A batteries-included framework supplies both reusable machinery and a shared organization for a web application. It handles repeated infrastructure decisions, while the application and database must still enforce the domain's important rules. Convenience is most valuable when the resulting behavior remains inspectable.","mechanics":"Routing selects request-handling code. Ordered middleware processes requests and responses. ORMs translate object operations into database queries and can load related records in groups. Migrations record changes to database structure and sometimes data. Constraints, conditional updates or appropriately coordinated transactions protect invariants under competing writes. Framework hooks can trigger additional behavior around ordinary operations.","pitfalls":["Mistaking authentication for permission to perform a particular action","Assuming middleware order is irrelevant","Issuing a separate database query for every related record","Treating an ORM availability check as protection against concurrent writes","Assuming a generated migration understands historical business rules","Deploying incompatible schema and application changes together","Hiding consequential decisions inside distant callbacks","Assuming a built-in administration site is a finished public application"],"whenNot":"This comparison does not imply that integrated frameworks suit every workload or that any ORM supplies database-independent concurrency guarantees. The baseline is June 2024; check the deployed framework and database documentation for middleware defaults, migration behavior, transaction isolation and locking."} -->
 
 # Batteries included: Django, Rails and Laravel compared
@@ -7,7 +7,7 @@ A library wants a website where readers can borrow books. By lunchtime, the prog
 
 ## What comes in the box
 
-A web framework gives a program a structure for receiving requests and returning responses. A batteries-included framework goes further. It supplies answers to a considerable number of questions you have not yet had the pleasure of asking.
+A web framework gives a program a structure for receiving requests and returning responses. A batteries-included framework goes further. It supplies answers to a considerable number of questions nobody has yet had the pleasure of asking.
 
 How do URLs reach application code? Where do database credentials belong? How should a password be stored? How can the team change the database without conducting a small ceremony on every developer's laptop?
 
@@ -43,7 +43,7 @@ All three frameworks include an object-relational mapper, or ORM.
 
 A relational database stores information in tables. Application code commonly deals in objects. The ORM describes relationships between the two and translates many ordinary operations into database queries.
 
-Django has its model and QuerySet APIs. Rails has Active Record. Laravel has Eloquent. In all three, you can express something like finding a reader's current loans without writing the underlying SQL yourself.
+Django has its model and QuerySet APIs. Rails has Active Record. Laravel has Eloquent. In all three, something like finding a reader's current loans can be expressed without writing the underlying SQL.
 
 This is real convenience. It is also an invitation to forget that a conversation with another system is taking place.
 
@@ -57,7 +57,7 @@ There is a deeper trap at the borrowing desk. Two readers request the last avail
 
 Both can obtain the answer yes.
 
-An ORM does not automatically turn a sequence of sensible operations into one indivisible decision. You might need an appropriate database constraint, a conditional update, or a transaction with suitable locking. The precise solution depends on the database and the way loans are represented.
+An ORM does not automatically turn a sequence of sensible operations into one indivisible decision. An appropriate database constraint, a conditional update, or a transaction with suitable locking may be needed. The precise solution depends on the database and the way loans are represented.
 
 The important rule belongs as close as practical to the place where competing writes meet.
 
@@ -81,9 +81,9 @@ A migration file is an account of intended change. It is not a guarantee that th
 
 ## Three flavours of helpfulness
 
-Django makes a particularly strong first impression when you register models with its built-in administrative site. A library can acquire useful internal editing screens surprisingly early. Those screens are intended primarily for trusted management tasks; the public borrowing experience deserves its own design.
+Django makes a particularly strong first impression when models are registered with its built-in administrative site. A library can acquire useful internal editing screens surprisingly early. Those screens are intended primarily for trusted management tasks; the public borrowing experience deserves its own design.
 
-Rails leans famously into convention over configuration. Standard naming and resource-oriented routes let ordinary application code express a great deal with relatively little ceremony. The reward is greatest when your application shares the framework's expectations.
+Rails leans famously into convention over configuration. Standard naming and resource-oriented routes let ordinary application code express a great deal with relatively little ceremony. The reward is greatest when an application shares the framework's expectations.
 
 Laravel offers expressive conveniences around Eloquent, request handling, validation and queues, together with a service container that can assemble objects and their dependencies. Its facades offer concise access to services behind the scenes.
 
@@ -93,4 +93,4 @@ That last possibility is the price of magic. A model callback, observer or signa
 
 Choose conventions generously for ordinary plumbing. Be more demanding about visibility where money changes hands, permissions are granted or the last copy of a book leaves the building.
 
-A good framework saves you from making the same uninteresting decision repeatedly. A good application makes its interesting decisions easy to find.
+A good framework saves a developer from making the same uninteresting decision repeatedly. A good application makes its interesting decisions easy to find.

@@ -3,26 +3,26 @@
 
 # JSON, YAML, TOML and Protobuf walk into a schema
 
-A parcel bound for Norway has acquired a new destination: `false`. The configuration file looks fine. The software that read it followed a published set of rules. Somewhere between those two modest achievements lies much of what you need to know about choosing a data format.
+A parcel bound for Norway has acquired a new destination: `false`. The configuration file looks fine. The software that read it followed a published set of rules. Somewhere between those two modest achievements lies much of what matters when choosing a data format.
 
 ## A short trip to Norway
 
-Suppose you run a parcel service. Each packing station has a little YAML file with settings for the label printer. At the Oslo station it reads:
+Consider a parcel service. Each packing station has a little YAML file with settings for the label printer. At the Oslo station it reads:
 
 ```yaml
 country: NO
 copies: 2
 ```
 
-`NO` is the two-letter country code for Norway. Under the boolean rules commonly used with YAML 1.1, `NO` is also one of several ways to say *false*. A loader using those rules hands your program a boolean, the kind of value you’d expect in answer to a yes-or-no question.
+`NO` is the two-letter country code for Norway. Under the boolean rules commonly used with YAML 1.1, `NO` is also one of several ways to say *false*. A loader using those rules hands the program a boolean, the kind of value expected in answer to a yes-or-no question.
 
-Under YAML 1.2’s recommended *core schema*, the same `NO` is a string: two letters, just as you intended. Both sets of rules are out in the world. To make your intention clear to either reader, write `country: "NO"`.
+Under YAML 1.2’s recommended *core schema*, the same `NO` is a string: two letters, just as intended. Both sets of rules are out in the world. To make the intention clear to either reader, write `country: "NO"`.
 
-There’s a useful distinction hiding in the word *schema*. A YAML schema tells the loader, among other things, how to decide what kind of value an unquoted piece of text represents. Your parcel service needs a schema of its own: a description of what a valid printer setting looks like. It might say that `country` must be a string drawn from the countries you serve, and `copies` must be an integer from 1 through 5.
+There’s a useful distinction hiding in the word *schema*. A YAML schema tells the loader, among other things, how to decide what kind of value an unquoted piece of text represents. The parcel service needs a schema of its own: a description of what a valid printer setting looks like. It might say that `country` must be a string drawn from the countries it serves, and `copies` must be an integer from 1 through 5.
 
 That second schema could have caught the problem before anyone tried to post a parcel to a truth value. It couldn’t have recovered the original spelling. By the time it sees `false`, the loader may have thrown away the evidence that anyone wrote `NO`.
 
-This is why it matters **where you check the data**. Check the values your program actually received, before any helpful code converts them to the types you wanted. Turning a boolean into the string `"false"` does little for international trade.
+This is why it matters **where the data is checked**. Check the values the program actually received, before any helpful code converts them to the expected types. Turning a boolean into the string `"false"` does little for international trade.
 
 ## Who’s doing the writing?
 
@@ -34,7 +34,7 @@ Here’s the same configuration in JSON:
 
 JSON requires quotes around strings and object keys. Its only boolean spellings are `true` and `false`. The writer has to settle the Norway question before the reader gets involved.
 
-That small vocabulary is handy when programs written in different languages exchange data. It also leaves some work for the two parties. JSON has no date type. If a shipping API sends `"2026-12-20"`, the JSON reader gives you a string. You need an agreement about what it means. Is that the day the parcel leaves, or the day somebody has rather optimistically promised it will arrive?
+That small vocabulary is handy when programs written in different languages exchange data. It also leaves some work for the two parties. JSON has no date type. If a shipping API sends `"2026-12-20"`, the JSON reader yields a string. Its meaning needs an agreement between the parties. Is that the day the parcel leaves, or the day somebody has rather optimistically promised it will arrive?
 
 JSON also makes no provision for comments. If the person maintaining the station wants to explain why this particular printer needs two copies, TOML offers a comfortable home for the explanation:
 
@@ -43,15 +43,15 @@ country = "NO"
 copies = 2  # One for the parcel, one for the customs pouch
 ```
 
-TOML was designed for configuration. It has named sections, requires quotes around string values and even has a type for a calendar date. In TOML, `2026-12-20` and `"2026-12-20"` are different kinds of value. A richer vocabulary saves you some interpretation, provided you meant to use it.
+TOML was designed for configuration. It has named sections, requires quotes around string values and even has a type for a calendar date. In TOML, `2026-12-20` and `"2026-12-20"` are different kinds of value. A richer vocabulary saves some interpretation, provided it is used as intended.
 
-YAML earns its keep when people edit deeply nested settings: say, a list of printers, each with its own paper trays and rules for choosing one. Indentation can make the relationships easy to see. And if the software you use already expects YAML, that’s a fairly persuasive argument for YAML.
+YAML earns its keep when people edit deeply nested settings: say, a list of printers, each with its own paper trays and rules for choosing one. Indentation can make the relationships easy to see. And if existing software already expects YAML, that’s a fairly persuasive argument for YAML.
 
-For a new, modest hand-edited settings file, I’d start with TOML. For a public web API, I’d start with JSON. In either case I’d write down the parcel service’s rules separately. A tool such as JSON Schema can express many of them, including which fields are required and how large `copies` may be. You can also use it on YAML data that fits JSON’s data model, once you’ve loaded it.
+For a new, modest hand-edited settings file, I’d start with TOML. For a public web API, I’d start with JSON. In either case I’d write down the parcel service’s rules separately. A tool such as JSON Schema can express many of them, including which fields are required and how large `copies` may be. It can also be applied to YAML data that fits JSON’s data model, once loaded.
 
 ## The printer gets a contract
 
-Now imagine the packing stations send print requests to a central service. You control the software at both ends, and you’d like developers working in several languages to get matching code for reading and writing requests.
+Now imagine the packing stations send print requests to a central service. With control over the software at both ends, the goal is matching code for reading and writing requests for developers working in several languages.
 
 This is a good occasion to consider Protocol Buffers, or Protobuf. Here’s a small definition in its proto3 language:
 
@@ -66,7 +66,7 @@ message PrintLabel {
 
 The numbers on the right are neither sample values nor defaults. They’re permanent field numbers. In Protobuf’s binary encoding, the reader identifies `country` by the number `1`. The name `country` needn’t travel with every parcel.
 
-A compiler can turn this definition into code for working with `PrintLabel` in your chosen languages. Keep the definition around: the binary message alone won’t tell a future archivist that field 1 was a destination country.
+A compiler can turn this definition into code for working with `PrintLabel` in the chosen languages. Keep the definition around: the binary message alone won’t tell a future archivist that field 1 was a destination country.
 
 `uint32` gives us a nonnegative integer, but it still leaves room to order several billion labels. The five-copy limit remains our responsibility.
 
@@ -90,12 +90,12 @@ Think about upgrades in both directions. A new reader getting an old request see
 
 The same test works for JSON APIs. Does the old service reject an unfamiliar field, ignore it, or pass it along? JSON itself offers no answer. And don’t assume Protobuf’s binary rules carry over to its JSON representation, which uses field names and whose parsers reject unknown fields by default.
 
-One housekeeping rule for binary Protobuf: if you retire a field, reserve its number so nobody reuses it. An old request sitting in a backup may one day meet a new reader. You’d prefer they didn’t strike up a conversation in which *copies* now means *kilograms*.
+One housekeeping rule for binary Protobuf: if a field is retired, reserve its number so nobody reuses it. An old request sitting in a backup may one day meet a new reader. Better that they didn’t strike up a conversation in which *copies* now means *kilograms*.
 
 ## Keep a few old parcels around
 
-Alongside the schema, keep a handful of small example files or messages and the outcomes you expect. Include Norway, a missing copy count, an explicit zero and a preview request. When you change the software, try old messages on the new reader and new messages on any old reader still in service.
+Alongside the schema, keep a handful of small example files or messages and the expected outcomes. Include Norway, a missing copy count, an explicit zero and a preview request. When the software changes, try old messages on the new reader and new messages on any old reader still in service.
 
-For YAML in particular, I haven’t verified individual libraries’ defaults as of December 2026. Check your installed loader’s documentation and have it read `country: NO`. Inspect the resulting **type** as well as the value. That tiny experiment tells you more about your deployment than the word *YAML* on the box.
+For YAML in particular, I haven’t verified individual libraries’ defaults as of December 2026. Check the installed loader’s documentation and have it read `country: NO`. Inspect the resulting **type** as well as the value. That tiny experiment reveals more about a deployment than the word *YAML* on the box.
 
 And for the preview test, go all the way to the printer. The most important result is a blank sheet of paper still sitting in the tray.

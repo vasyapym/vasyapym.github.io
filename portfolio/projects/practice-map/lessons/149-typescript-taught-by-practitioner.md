@@ -1,5 +1,5 @@
 <!-- lesson-meta: {"practicePrompt":"Take a small TypeScript project, turn on full strictness (strict plus noUncheckedIndexedAccess) and fix every error without reaching for as or any. Then model one real domain — an order lifecycle or a form wizard — as a discriminated union with a never-based exhaustiveness check, add a new state, and watch the compiler locate every switch that must be updated.","checkPrompt":"Without notes: state the three load-bearing ideas — type erasure, types as sets with structural assignability, deliberate unsoundness — and one concrete consequence of each; reproduce the discriminated-union pattern with assertNever; explain the difference between annotation, satisfies and as; and name three soundness holes (array covariance, method-parameter bivariance, unchecked index access) with the flags or habits that close them."} -->
-<!-- lesson-theory: {"problem":"TypeScript feels like JavaScript with type stickers until production teaches otherwise: a generic that appears only in the return type lies, JSON.parse injects any into the whole graph, arr[i] assumes presence, and a green typecheck ships bugs. Without the underlying model you fix these by folklore instead of by design, and every refactor quietly misses call sites the checker was supposed to protect.","model":"Three ideas carry everything: types are erased — TypeScript is a checker bolted onto JavaScript, so beliefs at trust boundaries must be verified by runtime code; types are sets of values — assignability is subset, and compatibility is structural rather than nominal; and the system is deliberately unsound — a green check is strong evidence, not proof. Above that sit two namespaces (value space and type space), a lattice whose corners are unknown, never, any and {}, and one design principle: make illegal states unrepresentable, chiefly through discriminated unions and schema-derived types at every boundary.","mechanics":"Erasure and the boundary: annotations vanish at emit, so a return-only generic over res.json() is an assertion in disguise; the modern answer is schema libraries (Zod, Valibot, ArkType) that validate at runtime and infer the static type — parse, don't validate, at the edges only. The set model in action: unions are set unions, intersections combine properties, a wider object type is the bigger set, and Object.keys returns string[] because structural typing cannot honestly promise keyof T; branding simulates nominal typing for IDs. The checker's daily mechanisms: inference, widening and as const to stop it, contextual typing, and control-flow narrowing through typeof, instanceof, in, discriminants, type guards and assertion functions — all trusted, not verified. Soundness holes and variance: mutable arrays are covariant, method-shorthand parameters bivariant, index access assumes presence, narrowing survives mutating calls, and excess property checks apply only to fresh literals; strictFunctionTypes and noUncheckedIndexedAccess close part of the gap. The type-level toolkit: keyof and indexed access, mapped types (Partial is the homomorphic example), conditional types with infer that distribute over naked parameters — which is why Exclude works and IsNever bites — and template literal types behind typed routers, governed by the golden rule that a type parameter should appear at least twice and a hard line: clever types for libraries, boring types for application code. Toolchain reality: checking via tsc in noEmit mode is separable from emitting (esbuild, swc, Vite, Bun, native Node type stripping), which makes enums, namespaces and parameter properties non-erasable legacy; strict configs and type-aware eslint rules like no-floating-promises carry much of the real safety.","pitfalls":["Return-only generics like get<T>(): type assertions wearing a disguise.","Trusting res.json() or JSON.parse: untyped data must be validated at the boundary.","Reading {} as an empty object: it accepts every value except null and undefined.","Reaching for as or ! to silence the checker instead of fixing the model.","Writing lying type guards: a type predicate is trusted, never verified.","Assuming Object.keys gives keyof T: structural typing forbids the promise.","Forgetting that readonly is shallow and compile-time only, and that private is compile-time too.","Indexing without noUncheckedIndexedAccess: arr[5] is assumed present.","Expecting exhaustiveness without the never-typed default branch (assertNever).","Confusing annotation (widens), satisfies (checks, keeps inference) and as (asserts)."],"whenNot":"This is a practitioner's map of the language as it stands, not a JavaScript fundamentals tutorial and not a prescription for one framework's idioms; it also does not claim TypeScript is sound — the holes it documents are deliberate trade-offs, not bugs."} -->
+<!-- lesson-theory: {"problem":"TypeScript feels like JavaScript with type stickers until production teaches otherwise: a generic that appears only in the return type lies, JSON.parse injects any into the whole graph, arr[i] assumes presence, and a green typecheck ships bugs. Without the underlying model these get fixed by folklore instead of by design, and every refactor quietly misses call sites the checker was supposed to protect.","model":"Three ideas carry everything: types are erased — TypeScript is a checker bolted onto JavaScript, so beliefs at trust boundaries must be verified by runtime code; types are sets of values — assignability is subset, and compatibility is structural rather than nominal; and the system is deliberately unsound — a green check is strong evidence, not proof. Above that sit two namespaces (value space and type space), a lattice whose corners are unknown, never, any and {}, and one design principle: make illegal states unrepresentable, chiefly through discriminated unions and schema-derived types at every boundary.","mechanics":"Erasure and the boundary: annotations vanish at emit, so a return-only generic over res.json() is an assertion in disguise; the modern answer is schema libraries (Zod, Valibot, ArkType) that validate at runtime and infer the static type — parse, don't validate, at the edges only. The set model in action: unions are set unions, intersections combine properties, a wider object type is the bigger set, and Object.keys returns string[] because structural typing cannot honestly promise keyof T; branding simulates nominal typing for IDs. The checker's daily mechanisms: inference, widening and as const to stop it, contextual typing, and control-flow narrowing through typeof, instanceof, in, discriminants, type guards and assertion functions — all trusted, not verified. Soundness holes and variance: mutable arrays are covariant, method-shorthand parameters bivariant, index access assumes presence, narrowing survives mutating calls, and excess property checks apply only to fresh literals; strictFunctionTypes and noUncheckedIndexedAccess close part of the gap. The type-level toolkit: keyof and indexed access, mapped types (Partial is the homomorphic example), conditional types with infer that distribute over naked parameters — which is why Exclude works and IsNever bites — and template literal types behind typed routers, governed by the golden rule that a type parameter should appear at least twice and a hard line: clever types for libraries, boring types for application code. Toolchain reality: checking via tsc in noEmit mode is separable from emitting (esbuild, swc, Vite, Bun, native Node type stripping), which makes enums, namespaces and parameter properties non-erasable legacy; strict configs and type-aware eslint rules like no-floating-promises carry much of the real safety.","pitfalls":["Return-only generics like get<T>(): type assertions wearing a disguise.","Trusting res.json() or JSON.parse: untyped data must be validated at the boundary.","Reading {} as an empty object: it accepts every value except null and undefined.","Reaching for as or ! to silence the checker instead of fixing the model.","Writing lying type guards: a type predicate is trusted, never verified.","Assuming Object.keys gives keyof T: structural typing forbids the promise.","Forgetting that readonly is shallow and compile-time only, and that private is compile-time too.","Indexing without noUncheckedIndexedAccess: arr[5] is assumed present.","Expecting exhaustiveness without the never-typed default branch (assertNever).","Confusing annotation (widens), satisfies (checks, keeps inference) and as (asserts)."],"whenNot":"This is a practitioner's map of the language as it stands, not a JavaScript fundamentals tutorial and not a prescription for one framework's idioms; it also does not claim TypeScript is sound — the holes it documents are deliberate trade-offs, not bugs."} -->
 
 # TypeScript, Taught by a Practitioner
 
@@ -9,16 +9,16 @@ This is organized around the mental models that separate people who *use* TypeSc
 
 ## Part 1: The Three Ideas Everything Else Hangs On
 
-If you internalize only three things, make it these. Nearly every confusing TypeScript behavior is a consequence of one of them.
+If only three things are worth internalizing, they are these. Nearly every confusing TypeScript behavior is a consequence of one of them.
 
 ### Idea 1: Types are erased. TypeScript is a checker bolted onto JavaScript.
 
 TypeScript does two separable jobs:
 
-1. **Type checking.** It analyzes your code and reports errors.
+1. **Type checking.** It analyzes the code and reports errors.
 2. **Emit.** It strips the type annotations and outputs JavaScript, optionally **downleveling** modern syntax for older targets.
 
-At runtime there is no TypeScript. No types, no interfaces, no generics. The JavaScript that runs is your code with the annotations deleted. This is called **type erasure**, and it has consequences people forget constantly:
+At runtime there is no TypeScript. No types, no interfaces, no generics. The JavaScript that runs is the code with the annotations deleted. This is called **type erasure**, and it has consequences people forget constantly:
 
 ```ts
 interface User { id: string; name: string }
@@ -34,9 +34,9 @@ async function getJson<T>(url: string): Promise<T> {
 const user = await getJson<User>("/api/me"); // ⚠️ This is a lie. Nothing checked it.
 ```
 
-That second function is the single most common lie in TypeScript codebases. A generic that appears only in the return type is really a **type assertion wearing a disguise**. The `<User>` does nothing at runtime. The server could return `{ error: "nope" }` and your code would happily treat it as a `User`.
+That second function is the single most common lie in TypeScript codebases. A generic that appears only in the return type is really a **type assertion wearing a disguise**. The `<User>` does nothing at runtime. The server could return `{ error: "nope" }` and the code would happily treat it as a `User`.
 
-**The senior instinct:** types describe what you *believe* about values. At the edges of your system (network, disk, `JSON.parse`, `localStorage`, environment variables, user input), beliefs must be verified at runtime. Part 8 covers this.
+**The production instinct:** types describe what the code *believes* about values. At the edges of a system (network, disk, `JSON.parse`, `localStorage`, environment variables, user input), beliefs must be verified at runtime. Part 8 covers this.
 
 A corollary: because the two jobs are separable, modern toolchains split them. **esbuild, swc, Babel, Bun, Deno, and now Node itself** strip types without checking them, and `tsc` runs separately for checking. Part 9 covers this.
 
@@ -64,13 +64,13 @@ The set view explains things that otherwise feel arbitrary:
 
 - **Wider object types have *fewer* properties.** `{ name: string }` is a *bigger* set than `{ name: string; age: number }`, because fewer constraints admit more values. People invert this constantly.
 - **Intersection (`A & B`) of object types *combines* properties.** A value must be in both sets, so it must have both sets of properties. "Intersection = more properties" confuses people until they think in sets.
-- **`Object.keys(obj)` returns `string[]`, not `(keyof T)[]`.** Because typing is structural, an object typed as `Point` might really be a `Vec` with a `z` key. TypeScript cannot honestly promise you only get `"x" | "y"`. This is a top-five "why is TypeScript so annoying" question, and the answer is "because the alternative would be a lie."
+- **`Object.keys(obj)` returns `string[]`, not `(keyof T)[]`.** Because typing is structural, an object typed as `Point` might really be a `Vec` with a `z` key. TypeScript cannot honestly promise that only `"x" | "y"` come back. This is a top-five "why is TypeScript so annoying" question, and the answer is "because the alternative would be a lie."
 
 ### Idea 3: TypeScript is deliberately unsound. Its goal is usefulness, not proof.
 
 A **sound** type system guarantees that if the program typechecks, no type error can occur at runtime. TypeScript explicitly does *not* aim for soundness. Its design goals favor productivity and fitting real JavaScript patterns. There are known holes, catalogued in Part 7.
 
-What this means in practice: **a green typecheck is strong evidence, not proof.** Seniors know where the holes are and avoid stepping in them. Juniors think "it compiles" means "it's correct."
+What this means in practice: **a green typecheck is strong evidence, not proof.** In production, the rule is to know where the holes are and avoid stepping in them. A common first assumption is that "it compiles" means "it's correct."
 
 ---
 
@@ -105,17 +105,17 @@ Key operators that bridge the two:
 | `T[K]` | type → type | **indexed access type**: the type of property K |
 | `enum`, `class` | both | emit runtime code *and* declare a type |
 
-Once you see the two namespaces, a whole category of errors becomes readable. "'X' only refers to a type, but is being used as a value here" means exactly what it says.
+Once the two namespaces are visible, a whole category of errors becomes readable. "'X' only refers to a type, but is being used as a value here" means exactly what it says.
 
 ---
 
 ## Part 3: The Type Lattice (Top, Bottom, and the Weird Ones)
 
-Arrange types by the subset relation and you get a lattice. Knowing its corners precisely is a credibility marker.
+Arranging types by the subset relation yields a lattice. Knowing its corners precisely is a credibility marker.
 
 | Type | Set meaning | Notes |
 |---|---|---|
-| `unknown` | **Top type**: every value | Safe. You must narrow before you can use it. |
+| `unknown` | **Top type**: every value | Safe. It must be narrowed before use. |
 | `never` | **Bottom type**: the empty set | Assignable to everything. Nothing is assignable to it. |
 | `any` | Not a set. An **opt-out**. | Acts as both top *and* bottom, so it disables checking and **spreads** silently. |
 | `{}` | Every value except `null`/`undefined` | Does *not* mean "empty object." Big misconception. |
@@ -126,7 +126,7 @@ Arrange types by the subset relation and you get a lattice. Knowing its corners 
 
 The subtle points:
 
-**`any` vs `unknown`.** Both accept anything. The difference is what you can *do* with the result:
+**`any` vs `unknown`.** Both accept anything. The difference is what can be *done* with the result:
 
 ```ts
 const a: any = JSON.parse(input);
@@ -143,7 +143,7 @@ if (typeof u === "object" && u !== null && "foo" in u) { /* now usable */ }
 **`never` is useful, not just theoretical.** It is:
 
 - the return type of functions that never return (they throw or loop forever),
-- what you get when narrowing eliminates every possibility,
+- what remains when narrowing eliminates every possibility,
 - the result of impossible intersections like `string & number`,
 - the identity element for unions (`T | never` is just `T`), which conditional types use to filter.
 
@@ -160,11 +160,11 @@ const nums: number[] = [];
 
 ## Part 4: What the Checker Does All Day
 
-Most TypeScript you write has few annotations. The checker fills in types through four mechanisms. Knowing them by name lets you predict behavior instead of guessing.
+Most TypeScript code has few annotations. The checker fills in types through four mechanisms. Knowing them by name makes behavior predictable instead of a guess.
 
 ### Inference
 
-The checker infers types from initializers, return statements, and generic arguments. Good TypeScript code is annotated mostly at **boundaries**: function parameters, exported APIs, and data models. Internals are left to inference. Over-annotating everything is a beginner tell.
+The checker infers types from initializers, return statements, and generic arguments. Good TypeScript code is annotated mostly at **boundaries**: function parameters, exported APIs, and data models. Internals are left to inference. Over-annotating everything is usually a mistake.
 
 ### Widening (and how to stop it)
 
@@ -191,7 +191,7 @@ const handlers: Record<string, (n: number) => void> = {
 };
 ```
 
-This is why extracting an inline callback into a separate `const` sometimes suddenly produces "implicitly has an any type." You broke the context.
+This is why extracting an inline callback into a separate `const` sometimes suddenly produces "implicitly has an any type." The context was broken.
 
 ### Narrowing (control flow analysis)
 
@@ -208,7 +208,7 @@ function f(x: string | number | null) {
 }
 ```
 
-Narrowing tools, roughly in order of how often you'll use them:
+Narrowing tools, roughly in order of how often they are used:
 
 - `typeof`, `instanceof`, equality checks, truthiness
 - `in` (`"swim" in animal`)
@@ -228,9 +228,9 @@ user.name; // narrowed below this line
 > ```ts
 > function isString(x: unknown): x is string { return typeof x === "number"; } // a lie TS accepts
 > ```
-> A type predicate is effectively a type assertion you've hidden inside a function. Keep them tiny and obviously correct.
+> A type predicate is effectively a type assertion hidden inside a function. Keep them tiny and obviously correct.
 
-A nice modern improvement (TS 5.5): **inferred type predicates**. `arr.filter(x => x !== undefined)` now correctly narrows to `T[]`. For years it didn't, and you'll still see the old workaround (`.filter((x): x is T => ...)`) everywhere in older code.
+A nice modern improvement (TS 5.5): **inferred type predicates**. `arr.filter(x => x !== undefined)` now correctly narrows to `T[]`. For years it didn't, and the old workaround (`.filter((x): x is T => ...)`) still appears everywhere in older code.
 
 ---
 
@@ -274,7 +274,7 @@ function assertNever(x: never): never {
 
 The `assertNever` trick is **exhaustiveness checking**. If someone adds `{ status: "cancelled" }` to the union, `s` in the `default` branch is no longer `never`, and the compiler flags every switch that forgot to handle it. This turns "find all the places I need to update" from a grep into a compile error. The typescript-eslint rule `switch-exhaustiveness-check` does something similar.
 
-Also called **tagged unions** or **sum types**. Saying "sum type" signals you know where the idea comes from (ML, Haskell, Rust's enums).
+Also called **tagged unions** or **sum types**. Saying "sum type" signals knowledge of where the idea comes from (ML, Haskell, Rust's enums).
 
 ### Optional vs. `undefined`
 
@@ -339,7 +339,7 @@ declare const oid: OrderId;
 getUser(oid);                  // ❌ can't mix them up
 ```
 
-The brand property never exists at runtime; it's a phantom. Pair branding with validation (`parseEmail(s): Email | null`) and you get "this value has been validated" encoded in the type. That idea, **"parse, don't validate,"** is worth knowing by name.
+The brand property never exists at runtime; it's a phantom. Pairing branding with validation (`parseEmail(s): Email | null`) encodes "this value has been validated" in the type. That idea, **"parse, don't validate,"** is worth knowing by name.
 
 ### Enums vs. union-of-literals
 
@@ -358,10 +358,10 @@ Why the shift:
 
 - Enums **emit runtime code**. They're one of the few TypeScript features that isn't pure erasure, so they break type-stripping tools (Part 9).
 - Numeric enums generate reverse mappings and have historically had loose assignability.
-- String enums are *nominal*. You can't pass the literal `"active"` where `Status` is expected, which surprises people who chose TypeScript for structural typing.
+- String enums are *nominal*. The literal `"active"` cannot be passed where `Status` is expected, which surprises people who chose TypeScript for structural typing.
 - `const enum` interacts badly with `isolatedModules` and with library publishing.
 
-This is still contested (Part 11), but if you're starting fresh, unions are the safer default.
+This is still contested (Part 11), but for new code, unions are the safer default.
 
 ---
 
@@ -369,7 +369,7 @@ This is still contested (Part 11), but if you're starting fresh, unions are the 
 
 ### Generics: functions over types
 
-A generic is a function at the type level. You pass types in, you get types out. It's not mystical.
+A generic is a function at the type level. Types go in, types come out. It's not mystical.
 
 ```ts
 function first<T>(arr: readonly T[]): T | undefined { return arr[0]; }
@@ -383,7 +383,7 @@ function pick<T, K extends keyof T>(obj: T, ...keys: K[]): Pick<T, K> {
 const u = pick({ id: 1, name: "a", age: 3 }, "id", "name"); // { id: number; name: string }
 ```
 
-**The golden rule of generics** (straight from the TypeScript handbook): *a type parameter should appear at least twice.* Its job is to *relate* two things, such as an input to an output or one parameter to another. If it appears once, you don't need it:
+**The golden rule of generics** (straight from the TypeScript handbook): *a type parameter should appear at least twice.* Its job is to *relate* two things, such as an input to an output or one parameter to another. If it appears once, it isn't needed:
 
 ```ts
 function log<T>(x: T): void {}       // ❌ pointless: use `unknown`
@@ -437,7 +437,7 @@ type X = Params<"/users/:userId/posts/:postId">; // { userId: string; postId: st
 
 That last example is how typed routers (TanStack Router, Hono, Express types) derive parameter types from path strings.
 
-Built-in utility types you should know without looking them up:
+Built-in utility types worth knowing without looking them up:
 
 - `Partial`, `Required`, `Readonly`
 - `Pick`, `Omit`, `Record`
@@ -468,7 +468,7 @@ A **homomorphic mapped type** is one of the form `{ [K in keyof T]: ... }`. It p
 Type-level programming is Turing-complete-ish and addictive. Experienced people draw a hard line:
 
 - **Library code** (routers, ORMs, validation libraries) earns complex types, because thousands of users get the inference payoff.
-- **Application code** should be boring. If a teammate can't read your type in 30 seconds, it's probably debt. Complex types also produce awful error messages and slow the compiler.
+- **Application code** should be boring. If a teammate can't read the type in 30 seconds, it's probably debt. Complex types also produce awful error messages and slow the compiler.
 
 A small trick for readable hover output when intersections pile up:
 
@@ -480,7 +480,7 @@ type Prettify<T> = { [K in keyof T]: T[K] } & {};
 
 ## Part 7: Soundness Holes and Variance
 
-This section is what lets you explain *why* a bug got through the type checker. That's a very senior conversation to be able to have.
+This section is what makes it possible to explain *why* a bug got through the type checker. That is a production-level conversation to be able to have.
 
 ### Variance in one paragraph
 
@@ -491,7 +491,7 @@ Given `Dog` ⊂ `Animal`, how do container or function types relate?
 - **Invariant**: both reading and writing. A *mutable* `Dog[]` shouldn't be an `Animal[]`, because someone could push a `Cat` into it.
 - **Bivariant**: either direction allowed. This is unsound, and TypeScript does it in specific places.
 
-TypeScript infers variance automatically. Since 4.7 you can annotate it explicitly with `in`/`out` on type parameters (`interface Producer<out T>`), mostly for performance and clarity in libraries.
+TypeScript infers variance automatically. Since 4.7 it can be annotated explicitly with `in`/`out` on type parameters (`interface Producer<out T>`), mostly for performance and clarity in libraries.
 
 ### The known holes
 
@@ -528,7 +528,7 @@ function f(o: { v: string | null }, reset: () => void) {
 const el = document.getElementById("x")!; // non-null assertion: "trust me"
 ```
 
-Why accept these? Making arrays invariant or method parameters contravariant would break enormous amounts of real JavaScript patterns, including DOM event handler typings. The team chose usability. Knowing *which* holes exist, and enabling the flags that close some of them, is part of operating at a senior level.
+Why accept these? Making arrays invariant or method parameters contravariant would break enormous amounts of real JavaScript patterns, including DOM event handler typings. The team chose usability. Knowing *which* holes exist, and enabling the flags that close some of them, is part of operating in production.
 
 ### Excess property checks (a "hole" in the other direction)
 
@@ -545,7 +545,7 @@ Structurally, extra properties are always allowed. But object literals assigned 
 
 ## Part 8: The Boundary (Runtime Validation)
 
-Because types are erased (Idea 1), anything entering your program from outside is effectively `unknown`, whatever the code claims. The modern pattern is a **schema library** that validates at runtime *and* infers the static type, giving you one source of truth:
+Because types are erased (Idea 1), anything entering the program from outside is effectively `unknown`, whatever the code claims. The modern pattern is a **schema library** that validates at runtime *and* infers the static type, giving one source of truth:
 
 ```ts
 import { z } from "zod";
@@ -573,7 +573,7 @@ The landscape:
 
 Related pattern: **end-to-end type safety**. tRPC, GraphQL codegen, OpenAPI codegen (`openapi-typescript`), and ORMs like Prisma and Drizzle generate or share types across the network boundary.
 
-The senior's principle: **validate at the edges, trust inside.** Don't sprinkle defensive checks everywhere internally. Do make sure every entry point either validates or is generated from a contract.
+The production principle: **validate at the edges, trust inside.** Don't sprinkle defensive checks everywhere internally. Do make sure every entry point either validates or is generated from a contract.
 
 Two small, high-leverage hygiene habits:
 
@@ -593,12 +593,12 @@ Two small, high-leverage hygiene habits:
 3. **Checker** computes types lazily, on demand, and caches assignability results. This is ~most of the code and most of the runtime cost.
 4. **Emitter** strips types and downlevels syntax to produce JavaScript, plus `.d.ts` **declaration files**.
 
-Your editor runs the same checker through **tsserver**, the language service. That's why editor feedback and `tsc` agree, and why a slow type in a big project makes your editor sluggish too.
+The editor runs the same checker through **tsserver**, the language service. That's why editor feedback and `tsc` agree, and why a slow type in a big project makes the editor sluggish too.
 
 Practical consequences:
 
 - **Type-checking performance is a real engineering concern** in large codebases. Tools: `tsc --extendedDiagnostics` and `tsc --generateTrace`. Common culprits include huge unions, deep conditional or recursive types, large intersections, and missing return-type annotations on exported functions (which force re-inference everywhere). The TypeScript wiki's performance page recommends `interface extends` over `&` intersections for this reason: interfaces are cached by name.
-- **Errors like "Type instantiation is excessively deep and possibly infinite"** mean you hit the checker's recursion limits. Usually that signals the types are too clever.
+- **Errors like "Type instantiation is excessively deep and possibly infinite"** mean the checker's recursion limits were hit. Usually that signals the types are too clever.
 - **Native port.** In 2025 Microsoft announced a port of the compiler to Go, codenamed **Project Corsa**, with previews available as `tsgo`. It's planned to ship as **TypeScript 7** with roughly 10× faster checks, with TypeScript 6.x as a transition release. Same language semantics, faster tool. Knowing this exists is current-awareness credibility.
 
 ### The split: checking vs. emitting
@@ -607,7 +607,7 @@ Modern setups typically look like this:
 
 - **`tsc --noEmit`** in CI and in the editor for checking only.
 - **A fast transpiler or bundler** for producing JavaScript. Examples: Vite (esbuild/Rollup), esbuild, swc, Bun, `tsx` for running scripts, and `tsup`/`tsdown` for building libraries.
-- **Node.js now strips types natively.** It's unflagged since Node 23.6 and backported to 22.18. `node file.ts` works, *if* your TypeScript uses only **erasable syntax**.
+- **Node.js now strips types natively.** It's unflagged since Node 23.6 and backported to 22.18. `node file.ts` works, *if* the code uses only **erasable syntax**.
 
 That last point drives a significant current trend. **Erasable syntax** is TypeScript that can be removed by simply deleting annotations. Non-erasable features generate runtime code:
 
@@ -618,7 +618,7 @@ That last point drives a significant current trend. **Erasable syntax** is TypeS
 
 TS 5.8 added **`--erasableSyntaxOnly`** to ban these. That's another reason enums and namespaces are trending toward legacy status.
 
-**`isolatedModules`** means "every file must be transpilable on its own, without type information," which is how esbuild and swc work. It forbids a few things, such as re-exporting a type without marking it. **`verbatimModuleSyntax`** (5.0) goes further and makes you write `import type { Foo }` explicitly for type-only imports, so tools know exactly what to erase. Both are standard in modern configs.
+**`isolatedModules`** means "every file must be transpilable on its own, without type information," which is how esbuild and swc work. It forbids a few things, such as re-exporting a type without marking it. **`verbatimModuleSyntax`** (5.0) goes further and requires `import type { Foo }` explicitly for type-only imports, so tools know exactly what to erase. Both are standard in modern configs.
 
 ### A sane modern `tsconfig` (2025)
 
@@ -658,17 +658,17 @@ TS 5.8 added **`--erasableSyntaxOnly`** to ban these. That's another reason enum
 
 This is the most painful real-world area, and acknowledging that honestly is itself credible.
 
-- In Node ESM with `module: NodeNext`, relative imports need extensions, and you write **`.js` in your `.ts` source** (`import { x } from "./util.js"`), because that's the path that will exist at runtime. Everyone finds this weird. TS 5.7's `rewriteRelativeImportExtensions` lets you write `.ts` and have it rewritten on emit.
+- In Node ESM with `module: NodeNext`, relative imports need extensions, and the source carries **`.js` in the `.ts` file** (`import { x } from "./util.js"`), because that's the path that will exist at runtime. Everyone finds this weird. TS 5.7's `rewriteRelativeImportExtensions` allows writing `.ts` and having it rewritten on emit.
 - `"type": "module"` in `package.json` decides whether `.js` files are treated as ESM or CommonJS.
 - Library authors deal with **dual packages**, `exports` maps with `"types"` conditions, and making sure the declarations match each format. The tool **"Are The Types Wrong?"** (`arethetypeswrong`/`attw`) exists purely because this is so easy to get wrong.
-- **`esModuleInterop`** papers over default-import differences with CommonJS. You'll see it in older configs. `module: NodeNext` handles the semantics more precisely.
+- **`esModuleInterop`** papers over default-import differences with CommonJS. It shows up in older configs. `module: NodeNext` handles the semantics more precisely.
 
 ### Declaration files and third-party types
 
 - `.d.ts` files contain types only. They are how JavaScript libraries describe themselves.
 - **DefinitelyTyped** is the community repository behind `@types/*` packages. Modern libraries increasingly ship their own types.
 - **Ambient declarations** (`declare const __DEV__: boolean;`, `declare module "*.svg"`) describe things that exist without TypeScript seeing their source.
-- **Module augmentation** and **declaration merging** extend existing types. For example, you might add a `user` field to Express's `Request`:
+- **Module augmentation** and **declaration merging** extend existing types. For example, adding a `user` field to Express's `Request`:
 
 ```ts
 declare module "express-serve-static-core" {
@@ -723,12 +723,12 @@ declare module "express-serve-static-core" {
 
 ## Part 11: The "It Depends" Debates (with My Positions)
 
-Being able to argue both sides of these, and then state a reasoned default, is what "senior" sounds like.
+Being able to argue both sides of these, and then state a reasoned default, is what production judgment sounds like.
 
 **1. `interface` vs. `type`.**
 - `interface` supports declaration merging (good for augmentation, surprising otherwise), `extends` gives clearer errors and better checker caching, and it can only describe object shapes.
 - `type` can express unions, mapped types, conditional types, and tuples.
-- *My take:* it matters less than the internet claims. A common sane convention is "`interface` for object shapes you'll extend or that are public API; `type` for everything else," or "`type` everywhere, except where you need merging." Pick one and enforce it with lint (`consistent-type-definitions`). Don't argue it in code review.
+- *My take:* it matters less than the internet claims. A common sane convention is "`interface` for object shapes that will be extended or that are public API; `type` for everything else," or "`type` everywhere, except where merging is needed." Pick one and enforce it with lint (`consistent-type-definitions`). Don't argue it in code review.
 
 **2. Explicit return types.**
 - For: stable API contracts, faster checking, better errors at the definition rather than the call site, and required by `isolatedDeclarations`.
@@ -792,7 +792,7 @@ Scan this list when debugging or reviewing:
 14. **Truthiness narrowing drops `0` and `""`**: `if (count)` is a classic bug.
 15. **`.js` extensions in ESM imports** in `.ts` files, plus ESM/CommonJS interop surprises.
 16. **`const enum` and enums** break under isolated-module and erasable-only tooling.
-17. **Distributive conditional types** surprise you with unions and `never`.
+17. **Distributive conditional types** produce surprises with unions and `never`.
 18. **Optional (`?:`) vs. `| undefined`** differ, especially under `exactOptionalPropertyTypes`.
 19. **Typechecking ≠ transpiling.** If CI only runs the bundler, type errors can ship. Always run `tsc --noEmit`.
 20. **Legacy and standard decorators** are incompatible. Check which one the codebase uses before writing either.
@@ -801,7 +801,7 @@ Scan this list when debugging or reviewing:
 
 ## Part 13: What Good Looks Like in Real Work
 
-**In code review, seniors look for:**
+**What good code review looks for:**
 
 - **Types modeled as discriminated unions**, not bags of optionals.
 - **Validation at every I/O boundary**, with types derived from schemas or contracts rather than hand-written twice.
@@ -809,7 +809,7 @@ Scan this list when debugging or reviewing:
 - **Exhaustive switches** over unions.
 - **Inference used internally, annotations at boundaries.**
 - **Generics that relate things**, not decorative ones.
-- **Boring types in app code.** Cleverness lives in shared utilities with tests (yes, you can test types: `expectTypeOf` in Vitest, `tsd`, or `@ts-expect-error` lines in test files).
+- **Boring types in app code.** Cleverness lives in shared utilities with tests (yes, types can be tested: `expectTypeOf` in Vitest, `tsd`, or `@ts-expect-error` lines in test files).
 - **A strict tsconfig** and type-aware lint rules running in CI.
 
 **Sloppy signals:**
@@ -835,18 +835,18 @@ Scan this list when debugging or reviewing:
 - **declaration merging**, **module augmentation**
 - **excess property check**
 
-Precision in these words is noticeable, and it makes your explanations in issue threads and PR comments faster to understand.
+Precision in these words is noticeable, and it makes explanations in issue threads and PR comments faster to understand.
 
 ---
 
 ## Part 14: A Short Practice Path
 
-1. **Turn on full strictness** (`strict`, `noUncheckedIndexedAccess`) in a small project. Fix every error *without* `as` or `any`. You'll learn more from this than from any article.
+1. **Turn on full strictness** (`strict`, `noUncheckedIndexedAccess`) in a small project. Fix every error *without* `as` or `any`. This teaches more than any article.
 2. **Model a real domain** (an order lifecycle, a form wizard) as discriminated unions with `assertNever`. Add a state and watch the compiler find every place to update.
 3. **Put Zod (or Valibot) at every boundary** of a small API client. Derive all types from schemas.
-4. **Re-implement** `Partial`, `Pick`, `Omit`, `ReturnType`, `Awaited`, and `Exclude` from scratch. Then write `ParamNames` from Part 6 yourself. The **type-challenges** repository on GitHub is the standard gym for this. Do the easy and medium levels; the extreme ones are party tricks.
-5. **Read real `.d.ts` files**: `lib.es5.d.ts` (yes, the built-in one), and the types for Zod or TanStack Query. That's where you'll see professional type design.
+4. **Re-implement** `Partial`, `Pick`, `Omit`, `ReturnType`, `Awaited`, and `Exclude` from scratch. Then write `ParamNames` from Part 6 unaided. The **type-challenges** repository on GitHub is the standard gym for this. Do the easy and medium levels; the extreme ones are party tricks.
+5. **Read real `.d.ts` files**: `lib.es5.d.ts` (yes, the built-in one), and the types for Zod or TanStack Query. That's where professional type design shows up.
 6. **Configure a project two ways**, once with `module: NodeNext` emitting via tsc and once as a Vite app with `module: Preserve`/`Bundler`. Understanding *why* they differ demystifies most module errors.
-7. **Follow the release notes.** Each TypeScript release blog post is excellent and explains the *why*. Reading the last six or so (5.4 through 5.9, plus the TS 7 native-port announcements) will make you more current than many working developers.
+7. **Follow the release notes.** Each TypeScript release blog post is excellent and explains the *why*. Reading the last six or so (5.4 through 5.9, plus the TS 7 native-port announcements) will leave a reader more current than many working developers.
 
 The meta-lesson: TypeScript is a set of *claims about JavaScript* that a pragmatic checker verifies as best it can. Experts keep the claims honest at the boundaries, model data so wrong states can't be written down, know exactly where the checker can be fooled, and keep the types only as clever as the problem demands.

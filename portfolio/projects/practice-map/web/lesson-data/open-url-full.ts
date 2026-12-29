@@ -4,14 +4,14 @@ export const sections: readonly LessonSection[] = [
   {
     heading: null,
     blocks: [
-      {"kind":"p","text":"You ask a website for a page containing the word *hello*. Before it can send you those five letters, your browser may have to consult several strangers, agree on how to conduct a conversation, and make someone prove their identity using a secret they must never reveal. And then there’s the surprisingly consequential question of what to do if a picture goes missing."},
+      {"kind":"p","text":"A browser asks a website for a page containing the word *hello*. Before those five letters can be sent, the browser may have to consult several strangers, agree on how to conduct a conversation, and make someone prove their identity using a secret they must never reveal. And then there’s the surprisingly consequential question of what to do if a picture goes missing."},
     ],
   },
   {
     heading: "An address with two different jobs",
     blocks: [
-      {"kind":"p","text":"Suppose you open `https://example.com/hello`. For our little experiment, imagine the site serves exactly what the address promises."},
-      {"kind":"p","text":"Your browser already knows quite a bit. `https` calls for a secure connection. `example.com` names the host. `/hello` tells that host what you want. In the absence of an explicit port number, HTTPS uses port 443 by default."},
+      {"kind":"p","text":"Suppose a browser opens `https://example.com/hello`. For this little experiment, imagine the site serves exactly what the address promises."},
+      {"kind":"p","text":"The browser already knows quite a bit. `https` calls for a secure connection. `example.com` names the host. `/hello` tells that host what is wanted. In the absence of an explicit port number, HTTPS uses port 443 by default."},
       {"kind":"p","text":"What the browser doesn't have is an Internet Protocol (IP) address to send packets to."},
       {"kind":"p","text":"Let's give it a particularly thorough first visit: no useful cached answers, no existing connection, no previous acquaintance with the site. We'll follow a common route to HTTP/2 and count eight encounters along the way. Only some are formally called handshakes. Several fit inside one trip across the network."},
     ],
@@ -19,10 +19,10 @@ export const sections: readonly LessonSection[] = [
   {
     heading: "The first four: finding someone who knows",
     blocks: [
-      {"kind":"p","text":"**One.** Your computer asks a DNS resolver for the address of `example.com`. DNS is the Domain Name System. A resolver is a rather wonderful service to which you can outsource the experience of being told to ask somebody else."},
+      {"kind":"p","text":"**One.** The computer asks a DNS resolver for the address of `example.com`. DNS is the Domain Name System. A resolver is a rather wonderful service that takes over the experience of being told to ask somebody else."},
       {"kind":"p","text":"**Two.** Our resolver asks a root DNS server. The root knows where to find the servers responsible for `.com` and refers the resolver to them."},
       {"kind":"p","text":"**Three.** A `.com` server points the resolver toward the name servers responsible for `example.com`."},
-      {"kind":"p","text":"**Four.** One of those servers supplies the address. It's called an *authoritative* server because it's a designated source of DNS answers for that part of the naming system. The resolver passes the answer back to your computer."},
+      {"kind":"p","text":"**Four.** One of those servers supplies the address. It's called an *authoritative* server because it's a designated source of DNS answers for that part of the naming system. The resolver passes the answer back to the computer."},
       {"kind":"p","text":"In practice there may be several addresses, further names to look up, or hardly any work at all. DNS answers come with a lifetime for caching. A busy resolver is unlikely to need reminding where `.com` lives every time somebody opens a shop."},
       {"kind":"p","text":"Notice what we have so far: somewhere to send packets. If we were given the address of an impostor, would we find out?"},
     ],
@@ -48,8 +48,8 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"That's why the server also signs the handshake. The browser can use the certified public key to verify that signature. Producing it requires the corresponding private key. And because the signature covers this particular conversation, yesterday's recording won't do."},
       {"kind":"p","text":"Now look back at the URL. The browser used `example.com` twice: first as a question for DNS, then as the standard against which to judge the answer's destination. **It remembers whom it meant to visit, independently of where it was told to go.**"},
       {"kind":"p","text":"**Eight.** The browser verifies the server's final handshake check and sends its own *Finished* message. It can now send the HTTP request alongside it, protected with the newly established keys."},
-      {"kind":"p","text":"The certificate itself doesn't encrypt your page. In this handshake, the two ends derive traffic keys from their key agreement. In fact, TLS 1.3 has already encrypted the server's certificate messages by the time they travel across the wire."},
-      {"kind":"p","text":"All this establishes a secure connection to a party authenticated for that name. Whether you should buy its remarkably affordable piano is outside the certificate authority's remit."},
+      {"kind":"p","text":"The certificate itself doesn't encrypt the page. In this handshake, the two ends derive traffic keys from their key agreement. In fact, TLS 1.3 has already encrypted the server's certificate messages by the time they travel across the wire."},
+      {"kind":"p","text":"All this establishes a secure connection to a party authenticated for that name. Whether its remarkably affordable piano is worth buying is outside the certificate authority's remit."},
     ],
   },
   {
@@ -71,7 +71,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"Lose the same piece of photograph. QUIC can deliver the complete stylesheet stream while it arranges recovery of the missing photograph data. The streams still share network capacity, and some kinds of loss can affect several streams. What disappears is the blanket rule that every later byte must wait."},
       {"kind":"p","text":"QUIC also incorporates the TLS 1.3 handshake into connection establishment. On a fresh connection under favourable conditions, the browser can send its first HTTP request after one round trip to the server, rather than one for TCP and another for TLS. DNS time is extra in both cases. The certificate still has its job."},
       {"kind":"p","text":"How does the browser know to try QUIC? The site can advertise HTTP/3 in a DNS record or in a response over an earlier connection. If UDP doesn't get through, the browser can fall back to a TCP-based alternative. For a particular visit, the protocol column in the browser's network tools is a better witness than the URL. All three can say `https`."},
-      {"kind":"p","text":"And on your next visit, the browser may find a perfectly good connection still open. Eight encounters collapse into a request for five letters. A considerable achievement in networking is knowing when you have already been introduced."},
+      {"kind":"p","text":"And on a next visit, the browser may find a perfectly good connection still open. Eight encounters collapse into a request for five letters. A considerable achievement in networking is knowing when the introduction has already been made."},
     ],
   },
 ];;

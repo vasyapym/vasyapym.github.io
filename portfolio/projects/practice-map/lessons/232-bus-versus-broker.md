@@ -1,7 +1,7 @@
 <!-- lesson-meta: {"practicePrompt":"Trace one price update from the XML ERP message through a bus: show the format conversion, the field and code mapping, the enrichment lookup and the delivery to a healthy website and an unavailable marketplace. Then explain what a consumer-lag dashboard would show while the unit code was still wrong.","checkPrompt":"Explain the difference between a message broker such as Kafka and an ESB: what each understands about a message, what transformation adds beyond format conversion, and why a shared format is not yet a canonical model."} -->
 <!-- lesson-theory: {"problem":"A company's systems all speak JSON, yet the same number can mean ten pairs in one system and one piece in another; and Kafka and an ESB look like the same kind of middleware.","model":"A broker stores and delivers bytes without interpreting them, while a bus is configured to understand what each message means. That single difference explains why a shared format is not a shared model and why healthy delivery numbers do not prove correct data.","mechanics":"A broker appends messages to topics and consumers read at their own offsets, with messages retained for a configured period; transformation converts formats, maps fields and codes, and enriches messages from lookups; a canonical model fixes the agreed business meaning, not the file format; content-based routing inspects message content to choose destinations; message history traces each delivery and failure; consumer lag measures unread messages, not whether their values are right.","pitfalls":["Assuming a shared JSON format removes the need for translation.","Treating a message broker and an integration bus as the same kind of middleware.","Calling a canonical model a file format instead of agreed meaning.","Letting every consumer carry its own copy of unit or code conversions.","Mapping fields without enriching facts that are missing from the message.","Putting pricing rules and other business decisions inside the bus.","Reading healthy consumer lag as proof the data is correct.","Retrying a delivery failure without an idempotent receiver.","Claiming hands-on product experience when only the mechanics are understood."],"whenNot":"This lesson explains the durable difference between a message broker and a bus and the mechanics of transformation; it does not document Datareon's actual screens, component names or setup, and does not claim that a bus replaces Kafka."} -->
 
-# The Broker Doesn't Read Your Mail
+# The Broker Doesn't Read the Mail
 
 A company's ERP announces a new price. The message is XML, and the part that matters looks like this:
 
@@ -53,7 +53,7 @@ The result might look like this:
 
 All three steps are called **transformation**, and the first is the easy one. The other two require somebody to know the business.
 
-This final shape, agreed across the company, is a **canonical model**. It is tempting to describe it as "we convert everything to JSON", but the first, disastrous message was JSON too. JSON settles where the brackets go. The model settles that a price is always in roubles, always for one piece, and always in a field called `price`. You could keep the same model in XML and lose nothing important.
+This final shape, agreed across the company, is a **canonical model**. It is tempting to describe it as "we convert everything to JSON", but the first, disastrous message was JSON too. JSON settles where the brackets go. The model settles that a price is always in roubles, always for one piece, and always in a field called `price`. The same model could be kept in XML and lose nothing important.
 
 The model is also what makes growth affordable. A new marketplace needs one mapping, from the canonical price to its own format. It never has to learn that the ERP thinks in packs.
 
@@ -61,11 +61,11 @@ Understanding the content is what makes the bus's other jobs possible. It can **
 
 There is a cost. A place that understands everything is a place everyone depends on, and a bus stuffed with business rules becomes the system nobody dares to change. A sensible boundary is that the bus may know how to *express* a price in another system's terms, but it should not decide what the price is.
 
-## What you would see on the screen
+## What appears on the screen
 
-Products arrange and name things differently, so check Datareon's current documentation or a demo for its actual screens and labels. The things you need to find are fairly constant, though: the connections to each system, the flow a message follows, the mapping between source and target fields, the queues, and the history of individual messages.
+Products arrange and name things differently, so check Datareon's current documentation or a demo for its actual screens and labels. The things to look for are fairly constant, though: the connections to each system, the flow a message follows, the mapping between source and target fields, the queues, and the history of individual messages.
 
-The history is where the idea becomes visible. Here is an invented example of what it needs to tell you:
+The history is where the idea becomes visible. Here is an invented example of what it needs to show:
 
 ```text
 Flow: price-update     Item: SKU-9
@@ -79,7 +79,7 @@ Flow: price-update     Item: SKU-9
 
 Read it as a story about one price. The website has it. The marketplace was temporarily unavailable and will be tried again. If someone complains that the price is wrong, the "mapped" line is the first place to look, because it shows what the bus believed the message meant.
 
-Compare the classic number to watch in Kafka, **consumer lag**: how many messages a group has yet to read. Lag tells you whether consumers are keeping up. It cannot tell you that they are keeping up with nonsense.
+Compare the classic number to watch in Kafka, **consumer lag**: how many messages a group has yet to read. Lag shows whether consumers are keeping up. It cannot tell whether they are keeping up with nonsense.
 
 ## Saying it out loud
 
@@ -87,7 +87,7 @@ If an interviewer asks for the difference, a short answer could be:
 
 > "Kafka stores and distributes events, and the broker doesn't interpret them. An ESB connects specific systems: it transforms messages, routes them by content, and tracks each delivery. They work well together, with Kafka carrying the events and the ESB translating them for systems that need it."
 
-A good follow-up is "What was hard about the transformation?" The pack of socks is a better answer than any definition. If you have not used the product itself, say so, then explain how you would trace a wrong price through it. That shows how you think, and it holds up under the next question.
+A good follow-up is "What was hard about the transformation?" The pack of socks is a better answer than any definition. If the product itself has not been used, say so, then explain how a wrong price would be traced through it. That shows how the reasoning works, and it holds up under the next question.
 
 ---
 
@@ -98,7 +98,7 @@ A company's systems all speak JSON. A manager concludes that no translation is n
 The loyalty app publishes each order with `"amount": 129000`, because it counts in kopecks. Accounting reads the same field and assumes roubles. The order was for 1,290 roubles. Three weeks pass before anyone notices.
 
 1. During those three weeks, what would consumer lag show, and what would accounting's records show?
-2. Where would you put the correction, so that a third system joining next year cannot make the same mistake?
+2. Where should the correction go, so that a third system joining next year cannot make the same mistake?
 3. The correction is live, but three weeks of orders are still wrong. How could Kafka help repair them, and what must be true of both Kafka and accounting for that to be safe?
 
-Send back your reasoning, or any part that seems off. Neither is required.
+The reasoning can be sent back, or any part that seems off. Neither is required.

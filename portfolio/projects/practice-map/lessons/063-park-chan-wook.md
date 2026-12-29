@@ -1,5 +1,5 @@
 <!-- lesson-meta: {"practicePrompt":"Pick two of the nine principles (attention, narration, symmetry, architecture, the gaze, editing, bodies, authorship) and apply them in writing to one concrete scene from Oldboy or The Handmaiden: what does each lens predict, and does the scene agree?","checkPrompt":"Be able, without notes, to explain why revenge plots confuse symmetry with justice; name one scene where editing joins emotional neighbours instead of physical ones; say what architecture giving power a floor plan does to one location."} -->
-<!-- lesson-theory: {"problem":"Calling Park's films «beautiful but twisted» explains nothing: you can not tell a formal intention from a mood, and every review says the same word.","model":"The lesson treats the style as an organizer of attention: framing, cutting, music and design all decide who knows what and who gets to look. Revenge is the recurring plot surface, but the deep subject is how symmetry pretends to be justice and how bodies pay for elegant theories.","mechanics":"Composition decides what you notice before dialogue explains anything. Narration manages knowledge: a scene reveals what a character has earned to know. Revenge structures fail because symmetry restores counts, not meaning. Architecture scripts the options: corridors, balconies and basements rank who may go where. The camera takes part in the desire plot because the film keeps asking who may look at whom.","pitfalls":["Reading the violence as the subject instead of as a bill the characters pay.","Taking by-plot symmetry as resolution when the films keep framing it as a trap.","Attributing the style to a solitary genius: Park works through teams, stars and genre industries.","Calling compressed time a flashback: emotional cuts do not announce themselves.","Judging characters while ignoring how architecture has already narrowed their options.","Treating the nine principles as a checklist that applies to every scene equally."],"whenNot":"The lesson is a reading tool, not film history, and it does not claim Park is the only formally self-conscious director."} -->
+<!-- lesson-theory: {"problem":"Calling Park's films «beautiful but twisted» explains nothing: a formal intention cannot be told from a mood, and every review says the same word.","model":"The lesson treats the style as an organizer of attention: framing, cutting, music and design all decide who knows what and who gets to look. Revenge is the recurring plot surface, but the deep subject is how symmetry pretends to be justice and how bodies pay for elegant theories.","mechanics":"Composition decides what gets noticed before dialogue explains anything. Narration manages knowledge: a scene reveals what a character has earned to know. Revenge structures fail because symmetry restores counts, not meaning. Architecture scripts the options: corridors, balconies and basements rank who may go where. The camera takes part in the desire plot because the film keeps asking who may look at whom.","pitfalls":["Reading the violence as the subject instead of as a bill the characters pay.","Taking by-plot symmetry as resolution when the films keep framing it as a trap.","Attributing the style to a solitary genius: Park works through teams, stars and genre industries.","Calling compressed time a flashback: emotional cuts do not announce themselves.","Judging characters while ignoring how architecture has already narrowed their options.","Treating the nine principles as a checklist that applies to every scene equally."],"whenNot":"The lesson is a reading tool, not film history, and it does not claim Park is the only formally self-conscious director."} -->
 
 # Park Chan-wook: Form, Desire, and the Ethics of Looking
 
@@ -7,37 +7,37 @@ Park Chan-wook is a South Korean filmmaker best known internationally for *Oldbo
 
 A more useful starting point is this: **Park repeatedly investigates the gap between making something intelligible and making it morally acceptable.** A revenge plan can be beautifully organized without delivering justice. A revelation can explain someone’s behavior without excusing it. An image can be seductive while showing a relationship structured by exploitation.
 
-This lesson assumes no background in film theory. It introduces advanced concepts through concrete examples and avoids major twists and endings.
+This lesson introduces advanced concepts through concrete examples and avoids major twists and endings.
 
-## 1. Style is not decoration: it organizes your attention
+## 1. Style is not decoration: it organizes attention
 
 In ordinary conversation, calling a film “stylish” often means that it looks attractive. In film analysis, style means something more consequential: the patterned choices through which a film directs perception and feeling.
 
-Camera position determines what you can see. Framing determines what remains outside the image. Editing determines when you receive information. Sound can direct your attention toward something invisible. An actor’s posture can contradict the dialogue. These decisions do not merely package the story; they help constitute it.
+Camera position determines what can be seen. Framing determines what remains outside the image. Editing determines when information arrives. Sound can direct attention toward something invisible. An actor’s posture can contradict the dialogue. These decisions do not merely package the story; they help constitute it.
 
 Park makes this especially apparent because his images often look deliberately constructed. Architecture, color, bodies, and objects can be arranged with almost diagrammatic precision. Yet the emotional situations inside those arrangements are frequently unstable.
 
 That contrast matters. **Order in the image is not the same thing as order in the world.** A perfectly composed frame can contain a disastrous misunderstanding.
 
-Consider the famous corridor fight in *Oldboy* (2003). Its extended, side-on presentation lets you register space, obstacles, and bodily effort. It resembles the layout of a side-scrolling game, but the protagonist’s exhaustion complicates any fantasy of frictionless mastery. Duration makes fatigue visible.
+Consider the famous corridor fight in *Oldboy* (2003). Its extended, side-on presentation lets the viewer register space, obstacles, and bodily effort. It resembles the layout of a side-scrolling game, but the protagonist’s exhaustion complicates any fantasy of frictionless mastery. Duration makes fatigue visible.
 
-The analytical question is therefore not simply whether the sequence looks impressive. It is what this particular presentation makes you experience. Here, violence becomes an arduous physical process rather than just a series of triumphant impacts.
+The analytical question is therefore not simply whether the sequence looks impressive. It is what this particular presentation makes the viewer experience. Here, violence becomes an arduous physical process rather than just a series of triumphant impacts.
 
-This gives you a useful rule for studying Park: whenever a formal choice attracts attention, ask what work it performs. Does it clarify space, conceal knowledge, produce anticipation, create distance, or make you uncomfortably intimate with someone?
+This gives a useful rule for studying Park: whenever a formal choice attracts attention, ask what work it performs. Does it clarify space, conceal knowledge, produce anticipation, create distance, or make the viewer uncomfortably intimate with someone?
 
 ## 2. Narration is the management of knowledge
 
-A film’s **story** is the chain of events you understand to have happened. Its **narration** is the process through which you discover those events.
+A film’s **story** is the chain of events understood to have happened. Its **narration** is the process through which those events are discovered.
 
-Narration does not require a voice-over. A locked door, a reaction shot, a withheld conversation, or a scene shown twice can all govern what you know.
+Narration does not require a voice-over. A locked door, a reaction shot, a withheld conversation, or a scene shown twice can all govern what is known.
 
-Park frequently separates events from their initial interpretation. Something happens; you assign it a meaning; later information forces you to reconsider that meaning. The earlier event may remain exactly the same while its moral and emotional significance changes.
+Park frequently separates events from their initial interpretation. Something happens; a meaning is assigned; later information forces a reconsideration of that meaning. The earlier event may remain exactly the same while its moral and emotional significance changes.
 
-This is more interesting than the idea of a twist as a surprise delivery system. A strong reversal does not merely add a missing fact. It reorganizes the relationships among facts you already possess.
+This is more interesting than the idea of a twist as a surprise delivery system. A strong reversal does not merely add a missing fact. It reorganizes the relationships among facts already possessed.
 
 Two concepts help here.
 
-**Restricted narration** means that the film limits your access to information. **Unreliable narration** means that some account or presentation gives you reason to distrust it. They are not identical. A film can tell you nothing false while allowing you to build a mistaken explanation from incomplete evidence.
+**Restricted narration** means that the film limits access to information. **Unreliable narration** means that some account or presentation gives reason to distrust it. They are not identical. A film can tell nothing false while allowing a mistaken explanation to be built from incomplete evidence.
 
 Park exploits that gap between evidence and inference. His viewers are often active but overconfident interpreters.
 
@@ -93,7 +93,7 @@ Park’s spaces are often beautiful because someone has exercised extraordinary 
 
 Park’s films repeatedly connect desire with observation. Characters watch, investigate, collect, remember, rehearse, and interpret other people.
 
-This produces a central tension: does looking bring you closer to another person, or turn that person into an object you can manage?
+This produces a central tension: does looking bring someone closer to another person, or turn that person into an object to manage?
 
 The **gaze**, in film theory, is not merely the physical act of seeing. It concerns the organization of looking: who is positioned as observer, who becomes spectacle, and whose desires structure the experience.
 
@@ -127,7 +127,7 @@ The film also demonstrates why recurring images should not be treated as a fixed
 
 One useful question for any transition is: did the film move because time advanced, because space changed, or because someone’s mind made a connection?
 
-Park’s editing often becomes more legible once you stop assuming that chronology is its only organizing principle.
+Park’s editing often becomes more legible once chronology is no longer assumed to be its only organizing principle.
 
 ## 7. Bodies resist elegant moral theories
 
@@ -135,13 +135,13 @@ Park’s characters can invent elaborate plans and explanations, but they remain
 
 The body interrupts the fantasy that a person can control life through intelligence alone.
 
-In *Thirst* (2009), the vampire premise turns this conflict into something literal. A Catholic priest’s ethical commitments confront transformed bodily appetites. The horror makes dependence visible: what happens when continuing to live implicates you in harming others?
+In *Thirst* (2009), the vampire premise turns this conflict into something literal. A Catholic priest’s ethical commitments confront transformed bodily appetites. The horror makes dependence visible: what happens when continuing to live implicates a person in harming others?
 
 The resulting problem is not exhausted by a simple opposition between a pure soul and a corrupt body. Belief, appetite, self-deception, affection, and responsibility become entangled.
 
 Park’s tonal mixtures intensify that entanglement. Horror can become absurd; comedy can turn cruel; an apparently grotesque encounter can become unexpectedly tender.
 
-**Black comedy** creates humor out of disturbing situations. In Park, it can destabilize the viewer’s sense of the appropriate response. You laugh, then reconsider what your laughter assumed.
+**Black comedy** creates humor out of disturbing situations. In Park, it can destabilize the viewer’s sense of the appropriate response. The viewer laughs, then reconsiders what that laughter assumed.
 
 **Melodrama**, meanwhile, is not simply a synonym for bad or exaggerated storytelling. It is a mode that gives emotional and moral conflict heightened expression through performance, gesture, music, and situation.
 
@@ -167,9 +167,9 @@ None of those levels explains everything by itself.
 
 For a relatively direct introduction, begin with *Joint Security Area*. It establishes how political structures can make human relationships both possible and dangerous. *Oldboy* concentrates the concerns with revenge, knowledge, and bodily ordeal. *The Handmaiden* foregrounds perspective, performance, architecture, and gender. *Decision to Leave* develops related concerns through a more restrained romantic register. Several of these films contain graphic violence, explicit sex, or sexual violence, so individual content notes may be useful.
 
-On a first viewing, allow yourself to be moved, confused, amused, or repelled. Your initial response is part of the evidence.
+On a first viewing, it is fine to be moved, confused, amused, or repelled. The initial response is part of the evidence.
 
-On a second viewing, choose a short scene and begin with description rather than interpretation. Where is the camera? What can each character see? What do you know that they do not? When does the music enter? Which gesture receives a close-up? What has the film withheld?
+On a second viewing, a short scene can be chosen and analysis begun with description rather than interpretation. Where is the camera? What can each character see? What does the viewer know that they do not? When does the music enter? Which gesture receives a close-up? What has the film withheld?
 
 Then form a hypothesis about the scene’s effect and test an alternative. Perhaps a composed image expresses someone’s confidence. Perhaps it exposes how artificial that confidence is. Which account better explains the whole sequence?
 
@@ -177,4 +177,4 @@ This is the beginning of rigorous analysis: not accumulating impressive terminol
 
 The skeptical question should remain available too. Does a film’s formal control illuminate suffering, or make suffering attractive as spectacle? Park’s beauty should not receive automatic moral credit simply because it is accomplished.
 
-The central lesson is this: **in Park Chan-wook, seeing more clearly does not necessarily leave you morally cleaner.** His cinema makes us desire knowledge, intimacy, and resolution—then asks what those desires have made us willing to overlook.
+The central lesson is this: **in Park Chan-wook, seeing more clearly does not necessarily leave the viewer morally cleaner.** His cinema makes us desire knowledge, intimacy, and resolution—then asks what those desires have made us willing to overlook.

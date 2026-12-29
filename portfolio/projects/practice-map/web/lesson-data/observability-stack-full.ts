@@ -12,7 +12,7 @@ export const sections: readonly LessonSection[] = [
     blocks: [
       {"kind":"p","text":"Imagine that a shop's checkout service has slowed down."},
       {"kind":"p","text":"The first question is about the population. How many requests are arriving? How many are failing? How long do they take?"},
-      {"kind":"p","text":"These are natural questions for **metrics**: numerical observations recorded over time. Metrics let you see the afternoon as a whole and compare it with other afternoons."},
+      {"kind":"p","text":"These are natural questions for **metrics**: numerical observations recorded over time. Metrics show the afternoon as a whole and allow comparison with other afternoons."},
       {"kind":"p","text":"The second question is about events. What did the payment service report when a particular attempt failed? Was there a timeout, a declined payment or a missing configuration value?"},
       {"kind":"p","text":"These are natural questions for **logs**: records of things that happened. A useful log entry might contain a timestamp, an event name, a severity and selected contextual fields."},
       {"kind":"p","text":"The third question concerns a journey. Where did that customer's request spend its time as it passed through the shop's systems?"},
@@ -57,7 +57,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"Now consider something more troublesome. The checkout page freezes before sending a request to the server. Or customers abandon a very slow operation before the application records its completion."},
       {"kind":"p","text":"A beautiful server-side graph may omit precisely the experiences under investigation."},
       {"kind":"p","text":"The dashboard has answered its assigned question. The assignment was inadequate."},
-      {"kind":"p","text":"Look at the population being measured, the time window, the distinction between missing data and zero, and whether failures are included. A chart showing successful request latency can improve during an outage if the slower requests begin failing instead."},
+      {"kind":"p","text":"The relevant checks are the population being measured, the time window, the distinction between missing data and zero, and whether failures are included. A chart showing successful request latency can improve during an outage if the slower requests begin failing instead."},
       {"kind":"p","text":"There is a certain professional achievement in producing a graph that becomes happier as the business deteriorates."},
     ],
   },
@@ -70,7 +70,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"Tail sampling can use information gathered later, such as errors or long durations. It requires infrastructure capable of retaining and bringing together enough trace information to make that decision."},
       {"kind":"p","text":"Preferentially retaining failures is excellent for studying failures. It also means the resulting collection is a questionable place to estimate the overall failure rate without accounting for the selection method."},
       {"kind":"p","text":"A sensible investigation might begin with a metric showing a change in checkout outcomes, move to a representative slow trace, then examine correlated logs for the operation that consumed the time. Browser-side measurements may be needed to find experiences the server never saw."},
-      {"kind":"p","text":"The goal is not a dashboard with enough panels to qualify as mission control. It is a system of evidence in which you know what each instrument observed, what it overlooked and where you can go when the customer and the graph disagree."},
+      {"kind":"p","text":"The goal is not a dashboard with enough panels to qualify as mission control. It is a system of evidence in which what each instrument observed and what it overlooked are known, and there is somewhere to go when the customer and the graph disagree."},
     ],
   },
 ];;

@@ -1,11 +1,11 @@
-<!-- lesson-meta: {"practicePrompt":"Write three deliberate bugs and predict each from the label model before running: mutate a parameter inside a function, capture i in [lambda: i for i in range(3)], and reuse a mutable default list across calls. Then run, check your predictions, and correct the model where it missed.","checkPrompt":"Without notes, recite the attribute lookup order from data descriptors down to __getattr__, and explain why the GIL serializes bytecode but not compound logic. Then state the mocking rule: patch where the name is looked up, not where it is defined."} -->
-<!-- lesson-theory: {"problem":"Python usually works, so its failures feel arbitrary: a list that refills itself between calls, three lambdas all returning 2, a counter that races under threads despite the GIL.","model":"Everything is an object on the heap; names are labels bound to objects; behaviour comes from protocols, the special methods the interpreter calls on your behalf. Almost every odd result falls out of that sentence, and the lesson pairs each feature with its cost and failure mode.","mechanics":"Name binding is heap state: assignment rebinds a label to an existing object, never copies, so mutating a parameter is visible to the caller while rebinding it is not. Dunder dispatch is type state: len(x) calls type(x).__len__(x), and a + b falls back to b.__radd__(a) only when a.__add__(b) returns NotImplemented, which is why setting __len__ on an instance does nothing. Attribute lookup is ordered-walk state: the MRO is scanned for data descriptors first, then the instance __dict__, then non-data descriptors like functions, whose __get__ builds the bound method carrying self. Scope is compile-time state: an assignment anywhere in a body makes the name local throughout, and closures capture cells holding variables rather than values, so three lambdas share one late-bound i. Memory is refcount state: an object frees at refcount zero, cycles need the separate collector, and the GIL exists because refcounting is not thread-safe — yet it serializes bytecode execution only, not compound logic, so counter += 1 still races.","pitfalls":["Debating pass by value or by reference; the working rule is call by sharing, where mutation leaks and rebinding does not.","Using is on numbers because small ints from −5 to 256 are cached; the shortcut fails for larger values and literals now draw a SyntaxWarning.","Calling a tuple containing a list immutable; the inner list can still be mutated and the tuple is unhashable because hashing recurses.","Writing [[]] * 3 for three empty lists and getting three references to the same inner list.","Raising NotImplementedError where NotImplemented belongs, or returning the value instead of raising, so the other operand never gets its turn.","Defining __eq__ without __hash__ and expecting instances to work in sets; Python then sets __hash__ to None.","Trusting the GIL to make counter += 1 atomic; a switch can land between bytecodes, and only a Lock settles it.","Putting lru_cache on a method for free speed; it pins self in the cache and quietly leaks memory.","Patching requests.get after a module did from requests import get; the patch must land where the name is looked up, app.get."],"whenNot":"The lesson describes CPython 3 as it stands — 3.13 and 3.14 current, free-threading real but not the default build — and not PyPy or MicroPython; on contested ground such as async versus threads it names the deciding axis rather than a verdict."} -->
+<!-- lesson-meta: {"practicePrompt":"Write three deliberate bugs and predict each from the label model before running: mutate a parameter inside a function, capture i in [lambda: i for i in range(3)], and reuse a mutable default list across calls. Then run, check the predictions, and correct the model where it missed.","checkPrompt":"Without notes, recite the attribute lookup order from data descriptors down to __getattr__, and explain why the GIL serializes bytecode but not compound logic. Then state the mocking rule: patch where the name is looked up, not where it is defined."} -->
+<!-- lesson-theory: {"problem":"Python usually works, so its failures feel arbitrary: a list that refills itself between calls, three lambdas all returning 2, a counter that races under threads despite the GIL.","model":"Everything is an object on the heap; names are labels bound to objects; behaviour comes from protocols, the special methods the interpreter calls on a program's behalf. Almost every odd result falls out of that sentence, and the lesson pairs each feature with its cost and failure mode.","mechanics":"Name binding is heap state: assignment rebinds a label to an existing object, never copies, so mutating a parameter is visible to the caller while rebinding it is not. Dunder dispatch is type state: len(x) calls type(x).__len__(x), and a + b falls back to b.__radd__(a) only when a.__add__(b) returns NotImplemented, which is why setting __len__ on an instance does nothing. Attribute lookup is ordered-walk state: the MRO is scanned for data descriptors first, then the instance __dict__, then non-data descriptors like functions, whose __get__ builds the bound method carrying self. Scope is compile-time state: an assignment anywhere in a body makes the name local throughout, and closures capture cells holding variables rather than values, so three lambdas share one late-bound i. Memory is refcount state: an object frees at refcount zero, cycles need the separate collector, and the GIL exists because refcounting is not thread-safe — yet it serializes bytecode execution only, not compound logic, so counter += 1 still races.","pitfalls":["Debating pass by value or by reference; the working rule is call by sharing, where mutation leaks and rebinding does not.","Using is on numbers because small ints from −5 to 256 are cached; the shortcut fails for larger values and literals now draw a SyntaxWarning.","Calling a tuple containing a list immutable; the inner list can still be mutated and the tuple is unhashable because hashing recurses.","Writing [[]] * 3 for three empty lists and getting three references to the same inner list.","Raising NotImplementedError where NotImplemented belongs, or returning the value instead of raising, so the other operand never gets its turn.","Defining __eq__ without __hash__ and expecting instances to work in sets; Python then sets __hash__ to None.","Trusting the GIL to make counter += 1 atomic; a switch can land between bytecodes, and only a Lock settles it.","Putting lru_cache on a method for free speed; it pins self in the cache and quietly leaks memory.","Patching requests.get after a module did from requests import get; the patch must land where the name is looked up, app.get."],"whenNot":"The lesson describes CPython 3 as it stands — 3.13 and 3.14 current, free-threading real but not the default build — and not PyPy or MicroPython; on contested ground such as async versus threads it names the deciding axis rather than a verdict."} -->
 
 # Python: A Lesson in Compact Definitions
 
 ## The core mental model
 
-Experienced Python people hold one picture above all others. Everything is an object living on the heap. Names are labels bound to those objects. Behaviour comes from protocols, which are special methods the interpreter calls on your behalf.
+Experienced Python people hold one picture above all others. Everything is an object living on the heap. Names are labels bound to those objects. Behaviour comes from protocols, which are special methods the interpreter calls on a program's behalf.
 
 Almost every "weird" Python behaviour falls out of that sentence. The rest of this lesson unpacks it layer by layer. It moves from the language model, to what CPython does underneath, to how working teams actually build, test and ship Python today.
 
@@ -36,7 +36,7 @@ The footgun is that a tuple is only shallowly immutable. A tuple containing a li
 - `is` compares identity.
 - `==` calls `__eq__` and compares value.
 
-Use `is` only for singletons: `None`, `True`, `False`, and sentinel objects you create yourself. CPython caches small integers from −5 to 256 and interns many strings. As a result, `a is b` can appear to "work" for small numbers and then fail for large ones. Modern Python emits a `SyntaxWarning` for `is` against a literal.
+Use `is` only for singletons: `None`, `True`, `False`, and sentinel objects created by the application. CPython caches small integers from −5 to 256 and interns many strings. As a result, `a is b` can appear to "work" for small numbers and then fail for large ones. Modern Python emits a `SyntaxWarning` for `is` against a literal.
 
 **Shallow vs deep copy.**
 
@@ -47,7 +47,7 @@ The classic footgun is `[[]] * 3`. It produces three references to one inner lis
 
 **Truthiness.** Objects are falsy if their `__bool__` returns False. Failing that, they are falsy if `__len__` returns 0. Empty containers, `0`, `0.0`, `None` and `""` are falsy.
 
-The footgun is `if x:` when you meant `if x is not None:`. The two differ the moment `0` or an empty list is a valid value.
+The footgun is `if x:` when the intent is `if x is not None:`. The two differ the moment `0` or an empty list is a valid value.
 
 ## 2. The data model: protocols and dunders
 
@@ -70,13 +70,13 @@ Confusing them is a common tell of shallow knowledge.
 
 **Duck typing.** Code depends on what an object can do (its protocol), not on what class it is. "File-like," "iterable," "mapping" and "awaitable" are all protocols, not base classes.
 
-**Hash/equality contract.** Objects that compare equal must have equal hashes. If you define `__eq__` without `__hash__`, Python sets `__hash__` to `None`, making instances unhashable. That is correct for mutable objects. If you mutate an object while it sits in a set or serves as a dict key, you corrupt lookups silently. String hashes are randomized per process (`PYTHONHASHSEED`) to resist hash-flooding attacks. That is why set iteration order of strings varies between runs.
+**Hash/equality contract.** Objects that compare equal must have equal hashes. Defining `__eq__` without `__hash__` makes Python set `__hash__` to `None`, making instances unhashable. That is correct for mutable objects. Mutating an object while it sits in a set or serves as a dict key corrupts lookups silently. String hashes are randomized per process (`PYTHONHASHSEED`) to resist hash-flooding attacks. That is why set iteration order of strings varies between runs.
 
 **`__repr__` vs `__str__`.**
 
 - `__repr__` is for developers: unambiguous, ideally eval-able.
 - `__str__` is for end users.
-- If you only write one, write `__repr__`; `str()` falls back to it.
+- If only one is written, write `__repr__`; `str()` falls back to it.
 
 ## 3. Classes, attribute lookup, and metaprogramming
 
@@ -122,21 +122,21 @@ Today `@dataclass(slots=True)` (3.10+) is the easy way to get them.
 - **`__set_name__`**: lets descriptors learn their attribute name.
 - **class decorators**: post-process a class.
 
-The senior heuristic: reach for a metaclass only when you must control the class namespace or the creation protocol itself.
+The practical heuristic: reach for a metaclass only when there is a need to control the class namespace or the creation protocol itself.
 
 **`__new__` vs `__init__`.**
 
 - `__new__` constructs the object (a static method receiving the class).
 - `__init__` initializes an already-constructed instance.
 
-You override `__new__` for immutable subclasses (subclassing `int` or `tuple`), singletons and caching. Otherwise you override `__init__`.
+`__new__` is overridden for immutable subclasses (subclassing `int` or `tuple`), singletons and caching. Otherwise `__init__` is overridden.
 
 **ABC vs Protocol.**
 
-- `abc.ABC` with `@abstractmethod` gives **nominal** typing. Subclasses must inherit, and you can't instantiate until abstract methods are implemented.
+- `abc.ABC` with `@abstractmethod` gives **nominal** typing. Subclasses must inherit, and instantiation is blocked until abstract methods are implemented.
 - `typing.Protocol` gives **structural** typing. Any class with matching methods satisfies it for the type checker, with no inheritance needed.
 
-Protocols match Python's duck-typing culture and are increasingly preferred at API boundaries. ABCs still earn their place when you want runtime enforcement or shared mixin implementations, as `collections.abc.MutableMapping` provides.
+Protocols match Python's duck-typing culture and are increasingly preferred at API boundaries. ABCs still earn their place when runtime enforcement or shared mixin implementations are wanted, as `collections.abc.MutableMapping` provides.
 
 **Composition over inheritance.** Deep inheritance trees are considered a smell in modern Python. The idiomatic default:
 
@@ -155,7 +155,7 @@ Scope is decided at compile time. If a function assigns to a name anywhere in it
 - `global x` rebinds the module-level name.
 - `nonlocal x` rebinds the enclosing function's name.
 
-You need neither of these merely to mutate an object, only to rebind the name.
+Neither is needed merely to mutate an object, only to rebind the name.
 
 **Closure.** A function that references variables from an enclosing scope. Those variables live in **cells** that outlive the outer call.
 
@@ -168,7 +168,7 @@ The famous footgun is **late binding**: closures capture variables, not values. 
 
 **Parameter kinds.** In `def f(a, b, /, c, *, d, **kw)`:
 
-- `a` and `b` are **positional-only** (`/`, 3.8+). This lets you rename them later without breaking callers.
+- `a` and `b` are **positional-only** (`/`, 3.8+). They can be renamed later without breaking callers.
 - `c` is positional-or-keyword.
 - `d` is **keyword-only**, because it follows `*`.
 
@@ -176,7 +176,7 @@ The famous footgun is **late binding**: closures capture variables, not values. 
 
 **Decorator.** A callable that takes a function (or class) and returns a replacement. `@d` above `def f` means `f = d(f)`, executed at definition time. Parameterized decorators add a layer: `@retry(3)` means `retry(3)` returns the actual decorator.
 
-Always apply `functools.wraps` in your wrapper. Without it, the wrapped function's name, docstring and signature are lost. That breaks introspection, debugging, and frameworks that inspect signatures (FastAPI, pytest, Click).
+Always apply `functools.wraps` in a wrapper. Without it, the wrapped function's name, docstring and signature are lost. That breaks introspection, debugging, and frameworks that inspect signatures (FastAPI, pytest, Click).
 
 **Useful `functools` tools.**
 
@@ -185,7 +185,7 @@ Always apply `functools.wraps` in your wrapper. Without it, the wrapped function
 - `singledispatch` gives type-based function overloading.
 - `reduce` exists but is usually less readable than a loop.
 
-**Lambda.** An anonymous function restricted to a single expression. Prefer `def` for anything you'd want to name or debug. Tracebacks show `<lambda>`.
+**Lambda.** An anonymous function restricted to a single expression. Prefer `def` for anything worth naming or debugging. Tracebacks show `<lambda>`.
 
 ## 5. Iteration, generators, context managers
 
@@ -198,7 +198,7 @@ Iterators are single-pass. The exhaustion footgun: passing a generator to two co
 
 **`for` loop, a layer down.** `it = iter(x)`, then call `next(it)` repeatedly until `StopIteration` is caught.
 
-**Generator.** A function containing `yield`. Calling it returns a generator object without running the body. Each `next()` resumes execution until the next `yield`, preserving the frame (locals and instruction pointer) between steps. Generators give you:
+**Generator.** A function containing `yield`. Calling it returns a generator object without running the body. Each `next()` resumes execution until the next `yield`, preserving the frame (locals and instruction pointer) between steps. Generators provide:
 
 - lazy, constant-memory pipelines,
 - infinite sequences,
@@ -229,14 +229,14 @@ Pass a generator expression straight into aggregators, as in `sum(x*x for x in x
 
 **Hierarchy.**
 
-- `BaseException` is the root. Its direct children include `SystemExit`, `KeyboardInterrupt` and `GeneratorExit`, which you usually should not catch.
+- `BaseException` is the root. Its direct children include `SystemExit`, `KeyboardInterrupt` and `GeneratorExit`, which usually should not be caught.
 - `Exception` is the base for normal errors.
 
-That is why a bare `except:` is wrong: it swallows Ctrl-C and interpreter shutdown. Even `except Exception:` should be narrow and deliberate, typically at process boundaries, where you log and re-raise or translate.
+That is why a bare `except:` is wrong: it swallows Ctrl-C and interpreter shutdown. Even `except Exception:` should be narrow and deliberate, typically at process boundaries, where the error is logged and re-raised or translated.
 
 **try/except/else/finally.**
 
-- `else` runs only if no exception occurred. It keeps the `try` block minimal, so you don't accidentally catch errors from code you didn't mean to guard.
+- `else` runs only if no exception occurred. It keeps the `try` block minimal, so errors from code not meant to be guarded are not caught accidentally.
 - `finally` always runs.
 
 A `return` inside `finally` silently swallows exceptions. Python 3.14 warns about this (PEP 765).
@@ -247,14 +247,14 @@ A `return` inside `finally` silently swallows exceptions. Python 3.14 warns abou
 - Raising inside an `except` block without `from` sets `__context__`: "during handling, another error occurred."
 - `from None` suppresses the chain.
 
-Seniors translate low-level exceptions into domain exceptions at layer boundaries and use `from` to preserve the cause.
+Production practice translates low-level exceptions into domain exceptions at layer boundaries and uses `from` to preserve the cause.
 
 **Scope of the bound name.** The name bound by `except E as e` is deleted at the end of the block, to break a reference cycle through the traceback.
 
 **EAFP vs LBYL.**
 
 - EAFP: "Easier to ask forgiveness than permission." Try it and catch the failure.
-- LBYL: "Look before you leap." Check first.
+- LBYL: "Look before leaping." Check first.
 
 Python idiom favours EAFP. It avoids race conditions such as check-then-open on a file, and it's fast when exceptions are rare. Since 3.11, entering a `try` costs essentially nothing ("zero-cost exceptions"), though raising is still relatively expensive.
 
@@ -277,7 +277,7 @@ Since 3.11, the **specializing adaptive interpreter** (PEP 659) rewrites hot ins
 
 3.13 added an experimental **copy-and-patch JIT**, off by default. It is not yet a big win for most workloads.
 
-**Memory management.** The primary mechanism is **reference counting**. Every object has a refcount, and when it hits zero the object is freed immediately. This deterministic destruction is why CPython closes files promptly even when you forget to.
+**Memory management.** The primary mechanism is **reference counting**. Every object has a refcount, and when it hits zero the object is freed immediately. This deterministic destruction is why CPython closes files promptly even when no explicit close is written.
 
 A supplementary **cyclic garbage collector** finds unreachable reference cycles, which refcounting alone can't free. The `gc` module exposes it. `__del__` finalizers run at unpredictable times, so don't rely on them for resource management; use context managers. `weakref` gives references that don't keep objects alive, useful for caches and observer patterns. Small objects come from a specialized allocator (pymalloc), so freed memory is often retained by the process rather than returned to the OS. "My RSS didn't drop" is usually that, not a leak.
 
@@ -288,14 +288,14 @@ A supplementary **cyclic garbage collector** finds unreachable reference cycles,
 - Threads give no parallel speedup for CPU-bound pure-Python code.
 - Threads work well for I/O-bound code. The GIL is released during blocking I/O, and many C extensions release it during heavy computation. NumPy, hashlib and compression libraries do this, which is why NumPy-heavy threads can scale.
 
-The crucial misconception: **the GIL does not make your code thread-safe**. A thread switch can occur between bytecodes (CPython requests a switch every 5 ms by default, `sys.getswitchinterval`). So `counter += 1` is a read-modify-write race, and you still need `threading.Lock`. Individual operations on builtins, like `list.append` or `dict[k] = v`, happen to be atomic in CPython, but compound logic is not.
+The crucial misconception: **the GIL does not make code thread-safe**. A thread switch can occur between bytecodes (CPython requests a switch every 5 ms by default, `sys.getswitchinterval`). So `counter += 1` is a read-modify-write race, and `threading.Lock` is still needed. Individual operations on builtins, like `list.append` or `dict[k] = v`, happen to be atomic in CPython, but compound logic is not.
 
 **Free-threaded Python** (PEP 703). An optional build without the GIL:
 
 - 3.13: experimental, `python3.13t`.
 - 3.14: officially supported (PEP 779), but still not the default build.
 
-It brings single-thread overhead and requires C extensions to opt in. It is real and progressing, not yet the norm. Saying exactly that is the credible senior position.
+It brings single-thread overhead and requires C extensions to opt in. It is real and progressing, not yet the norm. Saying exactly that is the credible position.
 
 **Builtin data structure costs.** Know these cold.
 
@@ -338,7 +338,7 @@ Attribute and global lookups in tight loops cost something. Binding to locals is
 - Concurrency means structuring many tasks that make progress in overlapping time.
 - Parallelism means literally executing simultaneously on multiple cores.
 
-**threading.** OS threads with shared memory and preemptive scheduling. Use threads for I/O-bound work and for calling GIL-releasing libraries. You must synchronize with:
+**threading.** OS threads with shared memory and preemptive scheduling. Use threads for I/O-bound work and for calling GIL-releasing libraries. Shared state must be synchronized with:
 
 - `Lock`/`RLock` (reentrant, so the same thread can re-acquire),
 - `Condition`, `Event`, `Semaphore`,
@@ -353,7 +353,7 @@ Attribute and global lookups in tight loops cost something. Binding to locals is
 **Start methods** decide how child processes are created:
 
 - **fork** copies the parent's memory. It is fast but unsafe if the parent has threads, because locks get copied in a held state.
-- **spawn** starts a fresh interpreter. It is safe but slower, and it re-imports your main module. That is why the `if __name__ == "__main__":` guard is mandatory there.
+- **spawn** starts a fresh interpreter. It is safe but slower, and it re-imports the main module. That is why the `if __name__ == "__main__":` guard is mandatory there.
 - **forkserver** forks from a clean server process.
 
 The default is spawn on macOS and Windows. On Linux, 3.14 moved the default from fork to forkserver. Code that silently relied on fork-inherited globals breaks there.
@@ -372,7 +372,7 @@ Modern structure (3.11+) uses **`asyncio.TaskGroup`** for **structured concurren
 asyncio footguns:
 
 - **Blocking the loop.** A synchronous call (`time.sleep`, `requests.get`, a CPU-heavy loop, a sync DB driver) freezes every task. Offload with `await asyncio.to_thread(...)` or an executor, and use async-native libraries (`httpx`, `aiohttp`, `asyncpg`).
-- **Forgetting `await`.** The coroutine never runs, and you get a "coroutine was never awaited" warning.
+- **Forgetting `await`.** The coroutine never runs, and a "coroutine was never awaited" warning appears.
 - **Fire-and-forget tasks.** The loop holds only weak references, so un-referenced tasks can be garbage-collected mid-flight. Keep references, or use a TaskGroup.
 - **Swallowing cancellation.** Cancellation arrives as `CancelledError`, a BaseException subclass since 3.8. Swallowing it breaks shutdown and timeouts.
 - **"Function colouring."** Async is viral: async functions can only be awaited from async code.
@@ -399,9 +399,9 @@ Untyped code is implicitly `Any`, so adoption can be incremental via per-module 
 **`Any` vs `object`.**
 
 - `Any` turns checking off: anything goes in either direction.
-- `object` is the top type: you can pass anything in, but can do almost nothing with it without narrowing.
+- `object` is the top type: anything can be passed in, but almost nothing can be done with it without narrowing.
 
-Prefer `object` (or a Protocol) when you mean "accepts anything."
+Prefer `object` (or a Protocol) when the intent is "accepts anything."
 
 **Modern syntax, and what's legacy.**
 
@@ -466,7 +466,7 @@ Consequences:
 - Import-time side effects (network calls, heavy computation, reading config) are a smell.
 - Circular imports fail when a module asks for a name from a partially initialized module. Fix them by restructuring, moving the import into a function, or importing the module rather than the name.
 
-**Package.** A directory of modules, conventionally with `__init__.py`. **Namespace packages** (no `__init__.py`) can span directories. They're useful for plugin ecosystems but cause confusing behaviour when you forgot an `__init__.py` by accident.
+**Package.** A directory of modules, conventionally with `__init__.py`. **Namespace packages** (no `__init__.py`) can span directories. They're useful for plugin ecosystems but cause confusing behaviour when an `__init__.py` was forgotten by accident.
 
 **`__name__ == "__main__"`.** True when a file runs as a script rather than being imported. It guards script entry code. `python -m pkg.module` runs a module with proper package context. That is the reliable way to execute modules inside packages and avoid relative-import errors.
 
@@ -495,7 +495,7 @@ The legacy items: `setup.py` executed as a script (`python setup.py install` is 
 - A **wheel** (`.whl`) is a pre-built, install-by-unzip distribution. Platform wheels carry compiled code. **manylinux** tags denote broadly compatible Linux builds.
 - An **sdist** is source that must be built.
 
-Missing wheels for your platform are why installs sometimes try to compile C.
+Missing wheels for a platform are why installs sometimes try to compile C.
 
 **Package managers.**
 
@@ -524,7 +524,7 @@ PEP 8 is the style baseline, but in practice "whatever the formatter does" ends 
 
 Plugins: pytest-cov, pytest-xdist (parallel runs), pytest-asyncio or anyio, and hypothesis (property-based testing). **tox/nox** run test matrices across Python versions.
 
-**Mocking.** `unittest.mock`: `Mock`, `MagicMock`, `patch`. The key rule is **patch where the name is looked up, not where it is defined**. If `app.py` does `from requests import get`, patch `app.get`, not `requests.get`. Use `autospec=True` so mocks enforce real signatures. The senior opinion is that heavy mocking means tight coupling. Prefer dependency injection, fakes, and testing at seams.
+**Mocking.** `unittest.mock`: `Mock`, `MagicMock`, `patch`. The key rule is **patch where the name is looked up, not where it is defined**. If `app.py` does `from requests import get`, patch `app.get`, not `requests.get`. Use `autospec=True` so mocks enforce real signatures. The prevailing view is that heavy mocking means tight coupling. Prefer dependency injection, fakes, and testing at seams.
 
 **Logging.** Use the `logging` module, never bare `print`, in libraries and services:
 
@@ -566,9 +566,9 @@ Plugins: pytest-cov, pytest-xdist (parallel runs), pytest-asyncio or anyio, and 
 
 ## 12. The contested "it depends" ground
 
-These are areas where knowledgeable people genuinely disagree. Having a reasoned position, rather than a dogma, is the senior signal.
+These are areas where knowledgeable people genuinely disagree. Having a reasoned position, rather than a dogma, is what distinguishes sound judgment.
 
-**Async vs threads.** Async gives high-connection-count efficiency and explicit suspension points. You pay with colouring, ecosystem duplication, and subtle blocking bugs. Many teams find sync code plus threads or worker processes simpler and fast enough. Free-threading may shift this balance.
+**Async vs threads.** Async gives high-connection-count efficiency and explicit suspension points. The cost is colouring, ecosystem duplication, and subtle blocking bugs. Many teams find sync code plus threads or worker processes simpler and fast enough. Free-threading may shift this balance.
 
 **How much typing.** Strict typing everywhere costs friction, especially with dynamic libraries. A common sweet spot:
 
@@ -576,7 +576,7 @@ These are areas where knowledgeable people genuinely disagree. Having a reasoned
 - relaxed in scripts and tests,
 - never `# type: ignore` without a reason.
 
-**Classes vs functions.** Python is multi-paradigm. Many seniors favour modules of functions plus dataclasses over "Java-style" service classes, and reserve classes for real state plus behaviour.
+**Classes vs functions.** Python is multi-paradigm. Many practitioners favour modules of functions plus dataclasses over "Java-style" service classes, and reserve classes for real state plus behaviour.
 
 **Dataclass vs Pydantic vs attrs.** Validation cost and coupling to a library, versus convenience. Opinions split on letting Pydantic models leak into domain logic.
 
@@ -614,7 +614,7 @@ These are areas where knowledgeable people genuinely disagree. Having a reasoned
 
 ## 14. How to carry it
 
-When you talk about Python at this level, reason from mechanisms:
+Explaining Python at this level starts from mechanisms:
 
 - Names bind to objects.
 - Syntax dispatches to dunders on the type.
@@ -624,4 +624,4 @@ When you talk about Python at this level, reason from mechanisms:
 - Memory is refcounting plus a cycle collector.
 - Threads are serialized by the GIL, except where it's released, and soon optionally not at all.
 
-Pair each language feature with its cost and its failure mode. Pair each tool with what it replaced and why. When asked "which is better," answer with the axis that decides it: I/O vs CPU bound, trust boundary vs internal code, application vs library, team size and ecosystem constraints. That habit, more than any single fact, is what makes people who know Python well recognize you as one of them.
+Pair each language feature with its cost and its failure mode. Pair each tool with what it replaced and why. When asked "which is better," answer with the axis that decides it: I/O vs CPU bound, trust boundary vs internal code, application vs library, team size and ecosystem constraints. That habit, more than any single fact, is what marks someone as fluent in Python.

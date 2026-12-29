@@ -2,11 +2,11 @@ import type { LessonSection } from "../curriculum";
 
 export const sections: readonly LessonSection[] = [
   {
-    heading: "An introductory course on food tolerance, weight gain, and symptom management",
+    heading: "A course on food tolerance, weight gain, and symptom management",
     blocks: [
       {"kind":"callout","variant":"key","title":"Scope:","text":"This document provides general education, not a diagnosis or an individualized treatment plan. Significant weight loss, persistent difficulty eating, or new and worsening symptoms should be assessed by a healthcare professional."},
-      {"kind":"p","text":"**Learning objectives**"},
-      {"kind":"p","text":"By the end of this course, you should be able to:"},
+      {"kind":"p","text":"**Objectives**"},
+      {"kind":"p","text":"By the end of this course, readers should be able to:"},
       {"kind":"list","items":["Distinguish visceral hypersensitivity from a physically narrowed or blocked bowel.","Understand why eating—and sometimes abdominal pressure—can trigger symptoms.","Approach weight gain without relying on large, symptom-provoking meals.","Separate short-term symptom relief from long-term management."]},
     ],
   },
@@ -29,7 +29,7 @@ export const sections: readonly LessonSection[] = [
       {"kind":"p","text":"**The sensation of constriction is not proof of a fixed narrowing or obstruction.** A persistent physical blockage is a different medical problem—not a usual feature of IBS."},
       {"kind":"p","text":"**Safety checkpoint**"},
       {"kind":"p","text":"Seek urgent assessment for severe or worsening abdominal pain, repeated vomiting, a markedly swollen abdomen with inability to pass stool or gas, heavy bleeding, or black, tarry stools."},
-      {"kind":"p","text":"Arrange medical evaluation for unexplained weight loss, persistent difficulty eating, anemia, fever, blood in the stool, or diarrhea that repeatedly wakes you from sleep. These findings should not automatically be attributed to IBS."},
+      {"kind":"p","text":"Arrange medical evaluation for unexplained weight loss, persistent difficulty eating, anemia, fever, blood in the stool, or diarrhea that repeatedly wakes the patient from sleep. These findings should not automatically be attributed to IBS."},
     ],
   },
   {

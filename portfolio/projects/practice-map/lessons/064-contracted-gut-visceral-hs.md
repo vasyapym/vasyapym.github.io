@@ -1,11 +1,11 @@
-<!-- lesson-meta: {"practicePrompt":"Draw the two dials of the model (motor wall vs sensory gain) on paper, mark on each one real symptom you know, then write one sentence about where the loop between the dials could get louder and where a treatment should break it.","checkPrompt":"Be able, without notes, to explain why volume, pressure and pain are separate steps; name two places where sensory gain can rise; describe how tightening and hypersensitivity feed each other, and why treatment must match the mechanism, not the label."} -->
+<!-- lesson-meta: {"practicePrompt":"The practice task is to draw the two dials of the model (motor wall vs sensory gain) on paper, mark on each one a real symptom, then write one sentence about where the loop between the dials could get louder and where a treatment should break it.","checkPrompt":"Without notes, it should be possible to explain why volume, pressure and pain are separate steps; name two places where sensory gain can rise; describe how tightening and hypersensitivity feed each other, and why treatment must match the mechanism, not the label."} -->
 <!-- lesson-theory: {"problem":"People told that «the tests are normal» start believing their sensations are unreal, and treatment stays guesswork: nothing in the vocabulary connects the symptoms to a mechanism.","model":"The model separates the motor system (a wall that can tighten and change admitted volume and pressure) from the sensory system (an amplifier whose gain decides how much signal reaches awareness). Most cases are no broken hardware: two dials are mistuned, and each can mistune the other.","mechanics":"Volume, pressure and pain are different stages, so they rise by different routes. A tight wall alone lowers tolerance and creates intolerant feelings without any tissue damage. Gain can rise at the receptor side or at the interpretation side, which is why equal input gives unequal pain. Tightening raises input while gain multiplies it, so the loop self-sustains; IBS, hypersensitivity and anxiety are positions on this loop, not separate diseases.","pitfalls":["Treating visceral hypersensitivity as a synonym for IBS: it is one term of the loop.","Assuming pain means damage: gain rises with no tissue change.","Fixing diet while the wall tone and the gain stay untouched.","Expecting one dial to explain everything; the two can mistune independently.","Ignoring the feedback: the loop regenerates, so treatment breaks it somewhere, not everywhere.","Reading the body-mind split into the two dials: both belong to physiology."],"whenNot":"The model interprets sensations, it does not diagnose or replace tests; inflammation and obstruction pass through the same organs and stay organic disease."} -->
 
 # The “contracted gut” and visceral hypersensitivity
 
 ## 1. Separate the motor system from the sensory system
 
-Your gastrointestinal tract is an actively controlled muscular tube. Its smooth muscle contracts and relaxes to mix food, move contents forward, and temporarily store material. Circular muscle narrows a segment; longitudinal muscle changes its length. Enteric neurons—the nervous system embedded in the gut wall—coordinate these movements, with timing influenced by specialized pacemaker cells.
+The gastrointestinal tract is an actively controlled muscular tube. Its smooth muscle contracts and relaxes to mix food, move contents forward, and temporarily store material. Circular muscle narrows a segment; longitudinal muscle changes its length. Enteric neurons—the nervous system embedded in the gut wall—coordinate these movements, with timing influenced by specialized pacemaker cells.
 
 Effective movement requires more than squeezing. In a simplified peristaltic reflex, contraction behind the contents works together with relaxation ahead of them. Strong contractions without appropriate downstream relaxation may move contents poorly. Conversely, coordinated movement need not involve particularly forceful contractions.
 
@@ -13,13 +13,13 @@ Three properties therefore need separating. **Motility** is the pattern of movem
 
 Someone can have vigorous contractions with little discomfort, ordinary contractions with considerable pain, or both disturbed contractions and heightened sensitivity. A persistent “clenched” feeling could also involve retained stool, impaired relaxation, or bracing of the abdominal skeletal muscles rather than sustained contraction of the intestine itself.
 
-The scientifically important distinction is that **felt tightness is an observation; excessive intestinal contraction is one possible explanation.** You cannot reliably infer the second from the first.
+The scientifically important distinction is that **felt tightness is an observation; excessive intestinal contraction is one possible explanation.** The second cannot be reliably inferred from the first.
 
 ## 2. What visceral hypersensitivity actually means
 
 “Visceral” refers to the internal organs. Visceral hypersensitivity means that stimulation of an organ produces discomfort or pain at a lower threshold, or a stronger response, than would typically be expected.
 
-Consider two people with a similar amount of intestinal distension after a meal. One notices mild fullness. The other experiences painful pressure or squeezing. Their intestines might be mechanically similar at that moment, but their sensory systems are responding differently.
+Two people can have a similar amount of intestinal distension after a meal. One notices mild fullness. The other experiences painful pressure or squeezing. Their intestines might be mechanically similar at that moment, but their sensory systems are responding differently.
 
 Two related pain concepts help clarify this. **Allodynia** means pain from an input that would ordinarily not be painful. **Hyperalgesia** means an exaggerated response to an input that is already painful. Visceral hypersensitivity can involve either pattern, although increased fullness, urgency, and discomfort also matter clinically.
 
@@ -73,7 +73,7 @@ In an individual patient, it is often difficult to determine precisely how much 
 
 ## 5. How tightening and hypersensitivity can form a feedback loop
 
-Imagine that a meal produces ordinary intestinal expansion and contractions. A sensitized sensory system interprets those events as painful. Pain then increases arousal and draws attention toward the abdomen. The person may brace the abdominal wall, change breathing patterns, or become apprehensive about the next meal.
+A meal produces ordinary intestinal expansion and contractions, and a sensitized sensory system interprets those events as painful. Pain then increases arousal and draws attention toward the abdomen. The person may brace the abdominal wall, change breathing patterns, or become apprehensive about the next meal.
 
 Those responses can affect autonomic regulation, muscle activity, and subsequent sensory processing. The next intestinal event may therefore arrive in a system already primed to detect threat.
 
@@ -117,8 +117,8 @@ Sleep, regular activity, tolerable meal patterns, and techniques that reduce unn
 
 ## The take-home model
 
-Think of the gut as **an active muscular organ coupled to an adaptive sensory-control system**. Its mechanics determine what signals are generated; peripheral and central processing influence how those signals are experienced; feedback can alter both.
+The gut can be seen as **an active muscular organ coupled to an adaptive sensory-control system**. Its mechanics determine what signals are generated; peripheral and central processing influence how those signals are experienced; feedback can alter both.
 
 “Contracted” describes a motor interpretation or a feeling. “Hypersensitive” describes an altered response to stimulation. They can coexist, but neither proves the other.
 
-If this describes your own symptoms, new severe or worsening pain, a rigid abdomen, repeated vomiting, substantial bleeding or black stools, or marked swelling with inability to pass gas needs urgent assessment. Unexplained weight loss, anemia, or a persistent new symptom pattern also deserves medical evaluation rather than an automatic attribution to hypersensitivity.
+When symptoms match this description, new severe or worsening pain, a rigid abdomen, repeated vomiting, substantial bleeding or black stools, or marked swelling with inability to pass gas needs urgent assessment. Unexplained weight loss, anemia, or a persistent new symptom pattern also deserves medical evaluation rather than an automatic attribution to hypersensitivity.
