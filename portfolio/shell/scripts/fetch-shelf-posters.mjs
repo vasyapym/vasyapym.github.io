@@ -128,26 +128,29 @@ async function searchTmdb(film) {
 }
 
 async function downloadPoster(film, posterPath) {
-  const url = IMAGE + posterPath.replace(/^\//, "");
+  const name = posterPath.replace(/^\//, "");
+  const urls = [IMAGE + name, "https://wsrv.nl/?url=" + encodeURIComponent("https://image.tmdb.org/t/p/w342/" + name)];
   let last;
-  for (let i = 0; i < 3; i++) {
-    try {
-      const ac = new AbortController();
-      const timer = setTimeout(() => ac.abort(), 30000);
-      const r = await fetch(url, { signal: ac.signal });
-      clearTimeout(timer);
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const buf = Buffer.from(await r.arrayBuffer());
-      if (buf.length < 1000) throw new Error("too small");
-      const isJpg = buf[0] === 0xff && buf[1] === 0xd8;
-      if (!isJpg) throw new Error("not a JPEG");
-      await mkdir(POSTERS, { recursive: true });
-      const dest = path.join(POSTERS, `${film.slug}.jpg`);
-      const tmp = dest + ".tmp";
-      await writeFile(tmp, buf);
-      await rename(tmp, dest);
-      return { bytes: buf.length, format: "jpg" };
-    } catch (e) { last = e; await sleep(900 * (i + 1)); }
+  for (const url of urls) {
+    for (let i = 0; i < 3; i++) {
+      try {
+        const ac = new AbortController();
+        const timer = setTimeout(() => ac.abort(), 30000);
+        const r = await fetch(url, { signal: ac.signal });
+        clearTimeout(timer);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const buf = Buffer.from(await r.arrayBuffer());
+        if (buf.length < 1000) throw new Error("too small");
+        const isJpg = buf[0] === 0xff && buf[1] === 0xd8;
+        if (!isJpg) throw new Error("not a JPEG");
+        await mkdir(POSTERS, { recursive: true });
+        const dest = path.join(POSTERS, `${film.slug}.jpg`);
+        const tmp = dest + ".tmp";
+        await writeFile(tmp, buf);
+        await rename(tmp, dest);
+        return { bytes: buf.length, format: "jpg" };
+      } catch (e) { last = e; await sleep(900 * (i + 1)); }
+    }
   }
   throw last;
 }
