@@ -659,21 +659,16 @@ const filmmakerButtons = filmmakerEntries.map(({ name, slugs }) =>
 ).join("\n");
 
 const hasPosters = posterCount > 0;
-const posterSourceLetterboxd = existsSync(join(scriptDir, "shelf-posters-letterboxd.json"));
 let tmdbHtml = "";
 if (hasPosters) {
-  if (posterSourceLetterboxd) {
-    tmdbHtml = `\n    <p class="tmdb">Posters via <a href="https://letterboxd.com/">Letterboxd</a>.</p>`;
-  } else {
-    if (!existsSync(join(shelfDir, "tmdb.svg"))) {
-      console.warn(
-        "warning: poster files are present but public/shelf/tmdb.svg is missing; add the local TMDB logo before shipping posters",
-      );
-    }
-    tmdbHtml =
-      `\n    <p class="tmdb"><img src="tmdb.svg" alt="TMDB" height="14">` +
-      `<span>${esc(TMDB_NOTICE)}</span></p>`;
+  if (!existsSync(join(shelfDir, "tmdb.svg"))) {
+    console.warn(
+      "warning: poster files are present but public/shelf/tmdb.svg is missing; add the local TMDB logo before shipping posters",
+    );
   }
+  tmdbHtml =
+    `\n    <p class="tmdb"><img src="tmdb.svg" alt="TMDB" height="14">` +
+    `<span>${esc(TMDB_NOTICE)}</span></p>`;
 }
 
 const boxFilmItems = boxFilms.map((film) => `          ${filmSpineHtml(film, { box: true })}`).join("\n");

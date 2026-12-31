@@ -33,7 +33,7 @@ const IMAGE = "https://image.tmdb.org/t/p/w342/";
 const REFRESH_DAYS = 150;
 const MISS_RETRY_DAYS = 14;
 const FAIL_LIMIT = 6;
-const CONCURRENCY = 3;
+const CONCURRENCY = 2;
 const today = new Date().toISOString().slice(0, 10);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -75,7 +75,7 @@ const norm = (s) => String(s || "")
 
 async function apiJson(url) {
   let last;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 6; i++) {
     try {
       const ac = new AbortController();
       const timer = setTimeout(() => ac.abort(), 20000);
@@ -85,7 +85,7 @@ async function apiJson(url) {
       if (r.status === 401) throw new Error("TMDB token rejected (401)");
       if (!r.ok) throw new Error("HTTP " + r.status);
       return await r.json();
-    } catch (e) { last = e; await sleep(800 * (i + 1)); }
+    } catch (e) { last = e; await sleep(1200 * (i + 1)); }
   }
   throw last;
 }
@@ -187,7 +187,7 @@ async function main() {
     const fp = path.join(POSTERS, `${f.slug}.jpg`);
     const fileOk = existsSync(fp) && (await stat(fp)).size > 1000;
     if (!FORCE && fileOk && e && !e.miss && ageDays(e.resolved_at) <= REFRESH_DAYS) { fresh++; continue; }
-    if (!FORCE && e && e.miss && ageDays(e.checked_at) <= MISS_RETRY_DAYS) { skippedMisses++; continue; }
+    if (!FORCE && e && e.miss && ageDays(e.checked_at) <= MISS_RETRY_DAYS && overrides[f.slug] === undefined) { skippedMisses++; continue; }
     queue.push(f);
   }
   const work = queue.slice(0, LIMIT);
@@ -210,9 +210,16 @@ async function main() {
         let res;
         if (ov && ov.tmdb_id && ov.poster_path) {
           res = { tmdb_id: ov.tmdb_id, tmdb_title: ov.tmdb_title || f.title, poster_path: ov.poster_path, via: "override", score: 99 };
+        } else if (ov && ov.tmdb_id) {
+          const kind = ov.tmdb_type === "tv" ? "tv" : "movie";
+          const d = await apiJson(`${API}/${kind}/${ov.tmdb_id}?language=en-US`);
+          if (!d.poster_path) throw new Error("override has no poster_path on TMDB");
+          res = { tmdb_id: ov.tmdb_id, tmdb_title: d.title || d.name || ov.tmdb_title || f.title, poster_path: d.poster_path, via: "override-detail", score: 99 };
+          lookups++;
         } else {
           res = await searchTmdb(f);
           lookups++;
+          await sleep(120);
         }
         if (res.miss) {
           cache.films[f.slug] = { title: f.title, year: Number(f.year), miss: true, checked_at: today, reason: res.reason, candidates: res.candidates };

@@ -1,0 +1,61 @@
+{
+  "am-i-ok": {
+    "tmdb_id": 641934,
+    "tmdb_type": "movie",
+    "tmdb_title": "Am I OK?",
+    "poster_path": "/qKkaG7HVFVe7C1JuxTGwNz0eSyL.jpg"
+  },
+  "kill-bill-the-whole-bloody-affair": {
+    "tmdb_id": 414419,
+    "tmdb_type": "movie",
+    "tmdb_title": "Kill Bill: The Whole Bloody Affair",
+    "poster_path": "/nSOJfWJCdVFZQwXQA7RXn7FIIiY.jpg"
+  },
+  "nausicaa-of-the-valley-of-the-wind": {
+    "tmdb_id": 81,
+    "tmdb_type": "movie",
+    "tmdb_title": "Nausicaä of the Valley of the Wind",
+    "poster_path": "/tcrkfB8SRPQCgwI88hQScua6nxh.jpg"
+  },
+  "obsession-2025": {
+    "tmdb_id": 1339713,
+    "tmdb_type": "movie",
+    "tmdb_title": "Obsession",
+    "poster_path": "/bRwnj8WEKBCvmfeUNOukJPwB43K.jpg"
+  },
+  "ready-or-not-2-here-i-come": {
+    "tmdb_id": 1266127,
+    "tmdb_type": "movie",
+    "tmdb_title": "Ready or Not: Here I Come",
+    "poster_path": "/13ZcJzSGEqVgDSqsS9U5EkQwPkV.jpg"
+  },
+  "the-blackcoats-daughter": {
+    "tmdb_id": 334536,
+    "tmdb_type": "movie",
+    "tmdb_title": "The Blackcoat's Daughter",
+    "poster_path": "/zvcdDfwxn0F3Rky3m3Dl2eSVX5X.jpg"
+  },
+  "shadow-of-a-doubt": {
+    "tmdb_id": 21734,
+    "tmdb_type": "movie"
+  },
+  "the-devils": {
+    "tmdb_id": 31767,
+    "tmdb_type": "movie"
+  },
+  "baby-reindeer": {
+    "tmdb_id": 241259,
+    "tmdb_type": "tv",
+    "tmdb_title": "Baby Reindeer"
+  },
+  "sweetpea-2024": {
+    "tmdb_id": 218347,
+    "tmdb_type": "tv",
+    "tmdb_title": "Sweetpea"
+  },
+  "uzumaki": {
+    "tmdb_id": 93241,
+    "tmdb_type": "tv",
+    "tmdb_title": "Uzumaki"
+  }
+}
