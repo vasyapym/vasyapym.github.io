@@ -1,18 +1,7 @@
-// Pure functions: a film or album in, its look out. No DOM, no state.
-export const SPINE_CUTS = ['plain', 'cap', 'rule', 'foot'];
-export const FILM_COVERS = ['rails', 'bowl', 'cut', 'arch', 'steps', 'band'];
-export const ALBUM_COVERS = ['rails', 'cut', 'steps', 'band'];
-export const ERA_NAMES = { 1: 'before 1980', 2: '1980s–2000s', 3: '2010s', 4: '2020s' };
+// Pure helpers shared by build-shelf.mjs (Node) and shelf.js (browser).
+// No DOM, no state: the same input always produces the same output.
 
-// Keyed by title and year, so no slug has to be assumed.
-export const HAND_COVERS = {
-  'the general|1926': 'rails',
-  'bride of frankenstein|1935': 'arch',
-  'tampopo|1985': 'bowl',
-  'kill bill: the whole bloody affair|2004': 'cut',
-};
-
-// FNV-1a over UTF-16 units, 32-bit unsigned.
+// FNV-1a over UTF-16 code units, 32-bit unsigned.
 export function hash(text) {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i += 1) {
@@ -24,20 +13,9 @@ export function hash(text) {
 
 export const pick = (text, salt, count) => hash(`${salt}:${text}`) % count;
 
-// Estimated width in ems of the condensed face at weight 600-700.
-export function ems(text) {
-  let sum = 0;
-  for (const ch of text.normalize('NFD').replace(/\p{M}/gu, '')) {
-    if (/\s/.test(ch)) sum += 0.18;
-    else if (/[iljtfrI1.,:;'’!|()[\]-]/.test(ch)) sum += 0.24;
-    else if (/[mwMW@&жшщюыфмЖШЩЮЫФМ]/.test(ch)) sum += 0.58;
-    else if (/[А-ЯЁ]/.test(ch)) sum += 0.48;
-    else if (/[а-яё]/.test(ch)) sum += 0.42;
-    else if (/[A-Z0-9$?½–—]/.test(ch)) sum += 0.44;
-    else sum += 0.38;
-  }
-  return Math.round(sum * 1000) / 1000;
-}
+// Era tone behind a poster while it loads, or when it fails. Keep in sync with
+// shelf.css [data-era].
+export const ERA_NAMES = { 1: 'before 1980', 2: '1980s–2000s', 3: '2010s', 4: '2020s' };
 
 export function era(year) {
   if (year < 1980) return 1;
@@ -46,67 +24,46 @@ export function era(year) {
   return 4;
 }
 
-export function spineTier(title) {
-  const width = ems(title);
-  if (width <= 6.6) return 1;
-  if (width <= 8.7) return 2;
-  if (width <= 15.3) return 3;
-  return 4;
+// CD jewel-case sleeve tones. Keep in sync with shelf.css .cd[data-tone].
+export const CD_TONES = [
+  { bg: '#1F4A41', ink: '#F2F7F4', mute: '#C7DDD5' },
+  { bg: '#4B2A47', ink: '#F8EEF6', mute: '#DFC7DB' },
+  { bg: '#243B5A', ink: '#EEF4FC', mute: '#C5D4E8' },
+  { bg: '#5E3018', ink: '#FDF0E4', mute: '#EBD2BC' },
+  { bg: '#3B4424', ink: '#F5F6E4', mute: '#D9DEC0' },
+];
+
+export const cdTone = (artist) => pick(String(artist).toLowerCase(), 'cd-tone', CD_TONES.length);
+
+// Degrees: cases in the FREE crate tilt up to ±2° by a fixed value from the slug.
+export function tilt(id) {
+  const h = hash(`tilt:${id}`);
+  const magnitude = 4 + ((h >>> 8) % 17); // 0.4 .. 2.0
+  const sign = (h >>> 16) & 1 ? 1 : -1;
+  return (sign * magnitude) / 10;
 }
 
-// [size, widest word, whole title], both in ems.
-const COVER_SIZES = [['A', 3.1, 6], ['B', 4.1, 10], ['C', 5.1, 15], ['D', 6.5, 23]];
+export const noteLength = (text) => (String(text).length <= 120 ? 'short' : 'long');
+export const hasCyrillic = (text) => /\p{Script=Cyrillic}/u.test(String(text));
 
-export function coverSize(title) {
-  const total = ems(title);
-  const word = Math.max(...title.split(/\s+/).map(ems));
-  const hit = COVER_SIZES.find(([, w, t]) => word <= w && total <= t);
-  return hit ? hit[0] : 'E';
-}
+// Search folding: case-insensitive, diacritic-insensitive for Latin and Cyrillic.
+export const fold = (value) =>
+  String(value)
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
 
-// film: { slug, title, year, liked, favourite }
-export function filmLook(film) {
-  const key = `${film.title.toLowerCase()}|${film.year}`;
-  return {
-    front: Boolean(film.liked || film.favourite),
-    era: era(film.year),
-    tone: pick(film.slug, 'tone', 4),
-    cut: SPINE_CUTS[pick(film.slug, 'cut', SPINE_CUTS.length)],
-    t: spineTier(film.title),
-    w: pick(film.slug, 'width', 3),
-    cover: HAND_COVERS[key] ?? FILM_COVERS[pick(film.slug, 'cover', FILM_COVERS.length)],
-    size: coverSize(film.title),
-  };
-}
-
-// 1 play = 0, 9 plays or more = 1. The CSS multiplies this by --cd-out.
-export function cdOffset(times) {
-  const plays = Math.min(Math.max(Number(times) || 1, 1), 9);
-  return Math.round(((plays - 1) / 8) ** 0.7 * 1000) / 1000;
-}
-
-// album: { id, artist, album, times }
-export function albumLook(album) {
-  return {
-    tone: pick(album.artist.toLowerCase(), 'artist', 5),
-    off: cdOffset(album.times),
-    cover: ALBUM_COVERS[pick(String(album.id), 'cover', ALBUM_COVERS.length)],
-    size: coverSize(album.album),
-  };
-}
-
-// Degrees, for cases in the box only.
-export const tilt = (id) => [-2.5, -1.5, -0.5, 0.8, 1.6, 2.4][pick(String(id), 'tilt', 6)];
-
-export const noteLength = (text) => (text.length <= 120 ? 'short' : 'long');
-export const hasCyrillic = (text) => /\p{Script=Cyrillic}/u.test(text);
+export const normalise = fold;
 
 const isRated = (rating) => rating !== null && rating !== undefined && rating !== '';
 
 export function ratingText(rating) {
   if (!isRated(rating)) return 'Not rated';
-  const whole = Math.floor(Number(rating));
-  return `${whole || ''}${Number(rating) % 1 ? '½' : ''}`;
+  const value = Number(rating);
+  const whole = Math.floor(value);
+  return `${whole || ''}${value % 1 ? '½' : ''}`;
 }
 
 export function ratingWords(rating) {
@@ -119,19 +76,29 @@ export function ratingWords(rating) {
 }
 
 export const filmName = (film) =>
-  `${film.title}, ${film.year}, ${ratingWords(film.rating)}${film.liked ? ', liked' : ''}`;
+  `${film.title}, ${film.year}, ${ratingWords(film.rating)}` +
+  `${film.liked ? ', liked' : ''}${film.review != null ? ', reviewed' : ''}`;
 
 export const albumName = (album) =>
-  `${album.artist}, ${album.album}, ${ratingWords(album.rating)}${album.times > 1 ? `, played ${album.times} times` : ''}`;
+  `${album.artist}, ${album.album}, ${ratingWords(album.rating)}` +
+  `${album.times > 1 ? `, played ${album.times} times` : ''}${album.review != null ? ', reviewed' : ''}`;
 
+// Dialog entry/exit motion (disabled under prefers-reduced-motion).
 export const MOTION = {
-  turn: { duration: 440, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'both' },
-  sheet: { duration: 180, easing: 'ease-out', fill: 'both' },
-  facts: { duration: 200, delay: 160, easing: 'ease-out', fill: 'both' },
+  open: { duration: 260, easing: 'cubic-bezier(.2,.75,.25,1)' },
+  close: { duration: 170, easing: 'cubic-bezier(.4,0,1,1)' },
+  // Case-to-dialog flight: cover-out cases only turn slightly; CDs are flat.
+  turn: { duration: 360, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'both' },
+  facts: { duration: 200, delay: 120, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'both' },
   closeRate: 1.6,
 };
 
 export const FADE = [{ opacity: 0 }, { opacity: 1 }];
+
+export const DIALOG_IN = [
+  { opacity: 0, transform: 'translateY(14px) scale(.97)' },
+  { opacity: 1, transform: 'translateY(0) scale(1)' },
+];
 
 // Rects as from getBoundingClientRect: the case on the shelf, the cover in the panel.
 export function flight(from, to) {
@@ -142,15 +109,14 @@ export function flight(from, to) {
   };
 }
 
-// kind: 'spine' | 'front' | 'cd'. Keyframes for element.animate(frames, MOTION.turn).
+// kind: 'cover' | 'cd'. Keyframes for element.animate(frames, MOTION.turn).
 export function turnFrames(kind, { x, y, s }) {
-  const axis = kind === 'cd' ? 'rotateX' : 'rotateY';
-  const [start, middle] = { spine: [-84, -66], cd: [80, 62], front: [0, 0] }[kind];
+  const flat = kind === 'cd';
   const at = (px, py, scale, deg) =>
-    `perspective(1200px) translate(${px}px, ${py}px) scale(${scale}) ${axis}(${deg}deg)`;
+    `perspective(1200px) translate(${px}px, ${py}px) scale(${scale}) rotateY(${deg}deg)`;
   return [
-    { offset: 0, transform: at(x, y, s, start) },
-    { offset: 0.35, transform: at(x * 0.6, y * 0.6 - 20, s + (1 - s) * 0.4, middle) },
+    { offset: 0, transform: at(x, y, s, flat ? 62 : 0) },
+    { offset: 0.35, transform: at(x * 0.6, y * 0.6 - 20, s + (1 - s) * 0.4, flat ? 24 : 0) },
     { offset: 1, transform: at(0, 0, 1, 0) },
   ];
 }

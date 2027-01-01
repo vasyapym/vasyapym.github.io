@@ -1,6 +1,5 @@
 import {
-  filmLook,
-  albumLook,
+  fold,
   ratingText,
   ratingWords,
   noteLength,
@@ -12,14 +11,34 @@ import {
 } from "./case.js";
 
 const dialog = document.querySelector("dialog.case");
-const main = document.querySelector("main.page");
+const main = document.querySelector("main.room");
 const form = document.querySelector("form.find");
-const input = document.getElementById("q");
+const input = document.getElementById("find");
 const found = document.querySelector(".found");
-const nothing = document.querySelector(".nothing");
-const nameButtons = Array.from(document.querySelectorAll(".names button[data-name]"));
-const cases = Array.from(document.querySelectorAll("main li.film[id], main li.disc[id]"));
+const jump = document.querySelector(".jump");
+const chips = Array.from(document.querySelectorAll(".chip[data-filter], .chip[data-name]"));
+
+const cases = Array.from(document.querySelectorAll("main li.film[id], main li.cd[id]"));
 const caseById = new Map(cases.map((li) => [li.id, li]));
+const shelfSections = Array.from(document.querySelectorAll("main section.shelf"));
+const stacks = Array.from(document.querySelectorAll("main .stack"));
+const crate = document.querySelector("main .crate");
+const lean = document.querySelector("main .lean");
+const rack = document.querySelector("main .rack");
+const cds = document.querySelector("main .cds");
+const floor = document.querySelector("main .floor");
+
+const GROUP_SELECTOR = "section.shelf, section.crate, section.lean, section.cds";
+const groups = Array.from(document.querySelectorAll("main section.shelf, main section.crate, main section.lean, main section.cds"));
+const groupItems = new Map(groups.map((group) => [group, []]));
+for (const li of cases) {
+  const group = li.closest(GROUP_SELECTOR);
+  if (group && groupItems.has(group)) groupItems.get(group).push(li);
+}
+
+const jumpTargets = Array.from(document.querySelectorAll(".jump a[href^='#']"))
+  .filter((link) => !link.classList.contains("jump-find"))
+  .map((link) => ({ link, target: document.getElementById(link.getAttribute("href").slice(1)) }));
 
 const esc = (value) =>
   String(value)
@@ -33,106 +52,140 @@ const escAttr = (value) => esc(value).replace(/\r/g, "").replace(/\n/g, "&#10;")
 const langAttr = (text) => (hasCyrillic(text) ? ' lang="ru"' : "");
 const langText = (text) => (hasCyrillic(text) ? `<span lang="ru">${esc(text)}</span>` : esc(text));
 
-let activeName = null;
+let activeChip = null;
 let current = null;
 let closing = false;
 let dialogAnimations = [];
+let spyFrame = 0;
+const roving = new Map();
+const slugSets = new WeakMap();
 
 const reducedMotion = () =>
   typeof window.matchMedia === "function" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const linkOf = (li) => li.querySelector("a");
+
 // ---------------------------------------------------------------------------
-// Search and filmmaker names.
+// Search, chips and filtering.
 
-const fold = (value) =>
-  String(value)
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase();
+const searchableText = (li) =>
+  li.classList.contains("cd")
+    ? `${li.dataset.artist ?? ""} ${li.dataset.album ?? ""}`
+    : li.dataset.title ?? "";
 
-function searchableText(li) {
-  if (li.classList.contains("disc")) {
-    return `${li.dataset.artist ?? ""} ${li.dataset.album ?? ""}`;
+function chipAllows(chip, li) {
+  if (!chip) return true;
+  if (chip.dataset.filter === "liked") {
+    return li.classList.contains("film") && li.hasAttribute("data-liked");
   }
-  return li.dataset.title ?? "";
+  if (chip.dataset.filter === "notes") {
+    return li.hasAttribute("data-note");
+  }
+  if (chip.dataset.name) {
+    if (!li.classList.contains("film")) return false;
+    let slugs = slugSets.get(chip);
+    if (!slugs) {
+      slugs = new Set((chip.dataset.slugs ?? "").split(/\s+/).filter(Boolean));
+      slugSets.set(chip, slugs);
+    }
+    return slugs.has(li.id);
+  }
+  return true;
 }
 
+const hasVisibleCase = (root) =>
+  Array.from(root.querySelectorAll("li.film[id], li.cd[id]")).some((li) => !li.hidden);
+
 function collapseEmptyGroups() {
-  const modules = Array.from(document.querySelectorAll(".cabinet > section.module"));
-  for (const module of modules) {
-    const hasVisible = Array.from(module.querySelectorAll("ul.row > li")).some((li) => !li.hidden);
-    module.hidden = !hasVisible;
+  for (const section of shelfSections) section.hidden = !hasVisibleCase(section);
+  for (const stack of stacks) stack.hidden = !hasVisibleCase(stack);
+
+  const rackVisible = stacks.some((stack) => !stack.hidden);
+  if (rack) rack.hidden = !rackVisible;
+  if (cds) cds.hidden = !rackVisible;
+
+  const crateVisible = crate ? hasVisibleCase(crate) : false;
+  if (crate) crate.hidden = !crateVisible;
+  const leanVisible = lean ? hasVisibleCase(lean) : false;
+  if (lean) lean.hidden = !leanVisible;
+  if (floor) floor.hidden = !(crateVisible || leanVisible);
+}
+
+function updateJumpAvailability(filtering) {
+  for (const { link, target } of jumpTargets) {
+    const empty =
+      filtering &&
+      (!target || target.hidden || !hasVisibleCase(target));
+    if (empty) link.setAttribute("data-empty", "");
+    else link.removeAttribute("data-empty");
   }
+}
 
-  const stacks = Array.from(document.querySelectorAll(".albums .stack"));
-  for (const stack of stacks) {
-    const hasVisible = Array.from(stack.querySelectorAll("ul.cds > li")).some((li) => !li.hidden);
-    stack.hidden = !hasVisible;
+function groupOfLi(li) {
+  return li.closest(GROUP_SELECTOR);
+}
+
+function setRoving(group, link) {
+  const items = groupItems.get(group) ?? [];
+  for (const li of items) {
+    const a = linkOf(li);
+    if (a) a.tabIndex = a === link ? 0 : -1;
   }
+  if (link) roving.set(group, link);
+}
 
-  const bench = document.querySelector(".bench");
-  const benchHasVisible = stacks.some((stack) => !stack.hidden);
-  if (bench) bench.hidden = !benchHasVisible;
-  const albumsSection = document.querySelector(".albums");
-  if (albumsSection) albumsSection.hidden = !benchHasVisible;
+function visibleLinks(group) {
+  if (!group || group.hidden) return [];
+  return (groupItems.get(group) ?? [])
+    .filter((li) => !li.hidden)
+    .map((li) => linkOf(li))
+    .filter(Boolean);
+}
 
-  const top = document.querySelector(".top");
-  if (top) {
-    top.hidden = !Array.from(top.querySelectorAll("li")).some((li) => !li.hidden);
+function syncRoving() {
+  for (const group of groups) {
+    const links = visibleLinks(group);
+    if (!links.length) {
+      setRoving(group, null);
+      for (const li of groupItems.get(group) ?? []) {
+        const a = linkOf(li);
+        if (a) a.tabIndex = -1;
+      }
+      continue;
+    }
+    const stored = roving.get(group);
+    const keep = stored && links.includes(stored) ? stored : links[0];
+    setRoving(group, keep);
   }
-
-  const box = document.querySelector(".box");
-  const boxHasVisible = box
-    ? Array.from(box.querySelectorAll("li")).some((li) => !li.hidden)
-    : false;
-  if (box) box.hidden = !boxHasVisible;
-
-  const lean = document.querySelector(".lean");
-  const leanHasVisible = lean
-    ? Array.from(lean.querySelectorAll("li")).some((li) => !li.hidden)
-    : false;
-  if (lean) lean.hidden = !leanHasVisible;
-
-  const floor = document.querySelector(".floor");
-  if (floor) floor.hidden = !(boxHasVisible || leanHasVisible);
 }
 
 function applyFilter() {
-  const query = fold(input ? input.value.trim() : "");
-  const filtering = Boolean(activeName) || query.length > 0;
-  const allowedSlugs = activeName
-    ? new Set((activeName.dataset.slugs ?? "").split(/\s+/).filter(Boolean))
-    : null;
+  const query = fold(input ? input.value : "");
+  const hasQuery = query.length > 0;
+  const filtering = Boolean(activeChip) || hasQuery;
 
   let visibleCount = 0;
   for (const li of cases) {
-    let show;
-    if (activeName) {
-      show = li.classList.contains("film") && allowedSlugs.has(li.id);
-    } else if (query) {
-      show = fold(searchableText(li)).includes(query);
-    } else {
-      show = true;
-    }
+    const show =
+      (!activeChip || chipAllows(activeChip, li)) &&
+      (!hasQuery || fold(searchableText(li)).includes(query));
     li.hidden = !show;
     if (show) visibleCount += 1;
   }
 
   collapseEmptyGroups();
+  if (filtering) document.body.setAttribute("data-filtering", "");
+  else document.body.removeAttribute("data-filtering");
+  updateJumpAvailability(filtering);
+  syncRoving();
 
-  if (filtering) {
-    document.body.setAttribute("data-filtering", "");
-  } else {
-    document.body.removeAttribute("data-filtering");
-  }
-
-  if (nothing) nothing.hidden = !(filtering && visibleCount === 0);
   if (found) {
     if (!filtering) found.textContent = "";
     else if (visibleCount === 0) found.textContent = "Not on the shelf.";
     else found.textContent = `${visibleCount} on the shelf.`;
   }
+  updateSpy();
 }
 
 if (form) {
@@ -141,66 +194,71 @@ if (form) {
 
 if (input) {
   input.addEventListener("input", () => {
-    if (activeName) {
-      activeName.setAttribute("aria-pressed", "false");
-      activeName = null;
+    if (activeChip) {
+      activeChip.setAttribute("aria-pressed", "false");
+      activeChip = null;
     }
     applyFilter();
   });
 }
 
-for (const button of nameButtons) {
-  button.addEventListener("click", () => {
-    if (input) input.value = "";
-    if (activeName === button) {
-      button.setAttribute("aria-pressed", "false");
-      activeName = null;
+for (const chip of chips) {
+  chip.addEventListener("click", () => {
+    if (activeChip === chip) {
+      chip.setAttribute("aria-pressed", "false");
+      activeChip = null;
     } else {
-      if (activeName) activeName.setAttribute("aria-pressed", "false");
-      activeName = button;
-      button.setAttribute("aria-pressed", "true");
+      if (activeChip) activeChip.setAttribute("aria-pressed", "false");
+      activeChip = chip;
+      chip.setAttribute("aria-pressed", "true");
     }
     applyFilter();
   });
 }
 
 // ---------------------------------------------------------------------------
-// Opened case markup.
+// Jump bar: current shelf marker and jumper bookkeeping.
 
-function kindOf(li) {
-  if (li.classList.contains("disc")) return "cd";
-  if (li.classList.contains("front")) return "front";
-  return "spine";
+function updateSpy() {
+  const offset = (jump ? jump.offsetHeight : 44) + 10;
+  let currentLink = null;
+  let bestTop = -Infinity;
+  for (const { link, target } of jumpTargets) {
+    if (!target || target.hidden) continue;
+    const top = target.getBoundingClientRect().top;
+    if (top <= offset && top > bestTop) {
+      bestTop = top;
+      currentLink = link;
+    }
+  }
+  for (const { link } of jumpTargets) {
+    if (link === currentLink) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
 }
 
-function lookOf(li) {
-  if (li.classList.contains("disc")) {
-    return albumLook({
-      id: li.id.slice(2),
-      artist: li.dataset.artist,
-      album: li.dataset.album,
-      times: Number(li.dataset.times),
-    });
-  }
-  return filmLook({
-    slug: li.id,
-    title: li.dataset.title,
-    year: Number(li.dataset.year),
-    liked: li.hasAttribute("data-liked"),
-    favourite: Boolean(li.closest(".top")),
+function scheduleSpy() {
+  if (spyFrame) return;
+  spyFrame = requestAnimationFrame(() => {
+    spyFrame = 0;
+    updateSpy();
   });
 }
 
-function groupItems(li) {
-  const list = li.parentElement;
-  if (!list) return [li];
-  return Array.from(list.children).filter(
-    (child) => child.matches("li.film[id], li.disc[id]") && !child.hidden,
-  );
-}
+window.addEventListener("scroll", scheduleSpy, { passive: true });
+window.addEventListener("resize", scheduleSpy);
+
+// ---------------------------------------------------------------------------
+// Opened case markup.
+
+const kindOf = (li) => (li.classList.contains("cd") ? "cd" : "cover");
 
 function neighborsOf(li) {
-  const items = groupItems(li);
+  const list = li.parentElement;
+  if (!list) return { prev: null, next: null };
+  const items = Array.from(list.children).filter(
+    (child) => child.matches("li.film[id], li.cd[id]") && !child.hidden,
+  );
   const index = items.indexOf(li);
   return {
     prev: index > 0 ? items[index - 1] : null,
@@ -238,54 +296,42 @@ function albumMoreMarkup(li) {
   return `<p class="case-more">${esc(remarks.join(" "))}</p>`;
 }
 
-function coverMarkup(li, isDisc) {
-  if (isDisc) {
+function coverMarkup(li) {
+  if (li.classList.contains("cd")) {
     const artist = li.dataset.artist ?? "";
     const album = li.dataset.album ?? "";
     return (
-      `<span class="cover">` +
+      `<div class="case-cover disc" aria-hidden="true"><span class="cover">` +
       `<span class="ar"${langAttr(artist)}>${esc(artist)}</span>` +
       `<span class="ct"${langAttr(album)}>${esc(album)}</span>` +
-      `</span>`
+      `</span></div>`
     );
   }
-  const title = li.dataset.title ?? "";
-  const poster = li.querySelector("img.poster");
-  const posterMarkup = poster
-    ? poster.outerHTML
-    : li.hasAttribute("data-poster")
-      ? `<img class="poster" src="posters/${escAttr(li.id)}.jpg" width="342" height="513" alt="">`
-      : "";
+  const poster = li.querySelector("img");
+  const thumbSrc = poster
+    ? poster.getAttribute("src") ?? `posters/${escAttr(li.id)}.jpg`
+    : `posters/${escAttr(li.id)}.jpg`;
   return (
-    `<span class="cover">` +
-    `<span class="ct"${langAttr(title)}>${esc(title)}</span>` +
-    `${posterMarkup}` +
-    `</span>`
+    `<div class="case-cover film" aria-hidden="true"><span class="cover">` +
+    `<img class="poster" src="${escAttr(thumbSrc)}" width="342" height="513" alt="">` +
+    `</span></div>`
   );
 }
 
 function buildCaseHtml(li, { hasPrev, hasNext }) {
-  const isDisc = li.classList.contains("disc");
-  const look = lookOf(li);
+  const isDisc = li.classList.contains("cd");
   const title = isDisc ? li.dataset.album ?? "" : li.dataset.title ?? "";
   const sub = isDisc ? li.dataset.artist ?? "" : li.dataset.year ?? "";
   const rating = li.dataset.rating ?? "";
-  const rated = rating !== "";
-  const ratingNumber = rated ? Number(rating) : 0;
-  const coverClass = isDisc ? "disc" : "film";
-  const coverAttrs = isDisc
-    ? ` data-tone="${look.tone}" data-cover="${look.cover}" data-size="${look.size}"`
-    : ` data-era="${look.era}" data-tone="${look.tone}" data-cover="${look.cover}" data-size="${look.size}"`;
-  const liked =
-    !isDisc && li.hasAttribute("data-liked") ? `<p class="case-liked">Liked</p>` : "";
+  const ratingNumber = rating === "" ? 0 : Number(rating);
+  const liked = !isDisc && li.hasAttribute("data-liked") ? `<p class="case-liked">Liked</p>` : "";
   const source = li.querySelector("a");
   const sourceUrl = source ? source.getAttribute("href") ?? "#" : "#";
   const sourceLabel = isDisc ? "On Musicboard" : "On Letterboxd";
 
   return (
     `<div class="case-sheet" aria-hidden="true"></div>` +
-    `<div class="case-cover ${coverClass}"${coverAttrs} aria-hidden="true">` +
-    `${coverMarkup(li, isDisc)}</div>` +
+    coverMarkup(li) +
     `<div class="case-facts">` +
     `<h2 id="case-title" tabindex="-1">${langText(title)}</h2>` +
     `<p class="case-sub">${langText(sub)}</p>` +
@@ -311,11 +357,34 @@ function buildCaseHtml(li, { hasPrev, hasNext }) {
   );
 }
 
+function upgradePoster(li) {
+  if (!dialog || li.classList.contains("cd")) return;
+  const img = dialog.querySelector(".case-cover .poster");
+  const fullSrc = li.dataset.poster;
+  if (!img || !fullSrc || img.getAttribute("src") === fullSrc) return;
+  const pre = new Image();
+  const swap = () => {
+    if (current === li && dialog.open && img.isConnected) img.src = fullSrc;
+  };
+  const finish = () => {
+    if (typeof pre.decode === "function") {
+      pre.decode().then(swap).catch(swap);
+    } else {
+      swap();
+    }
+  };
+  pre.addEventListener("load", finish, { once: true });
+  pre.addEventListener("error", () => {}, { once: true });
+  pre.src = fullSrc;
+  if (pre.complete && pre.naturalWidth > 0) finish();
+}
+
 function renderCase(li) {
   const inside = dialog && dialog.querySelector(".case-in");
   if (!inside) return;
   const { prev, next } = neighborsOf(li);
   inside.innerHTML = buildCaseHtml(li, { hasPrev: Boolean(prev), hasNext: Boolean(next) });
+  upgradePoster(li);
 }
 
 // ---------------------------------------------------------------------------
@@ -351,7 +420,7 @@ function animateOpen(li) {
   dialogAnimations = [];
   dialogAnimations.push(cover.animate(frames, { ...MOTION.turn }));
   const sheet = dialog.querySelector(".case-sheet");
-  if (sheet) dialogAnimations.push(sheet.animate(FADE, { ...MOTION.sheet }));
+  if (sheet) dialogAnimations.push(sheet.animate(FADE, { ...MOTION.open }));
   for (const element of textBlocks()) {
     dialogAnimations.push(element.animate(FADE, { ...MOTION.facts }));
   }
@@ -487,8 +556,8 @@ async function closeCase({ fromHistory = false } = {}) {
       if (sheet) {
         animations.push(
           sheet.animate(FADE, {
-            ...MOTION.sheet,
-            duration: MOTION.sheet.duration / MOTION.closeRate,
+            ...MOTION.close,
+            fill: "both",
             direction: "reverse",
           }),
         );
@@ -517,7 +586,9 @@ async function closeCase({ fromHistory = false } = {}) {
 
   if (li) {
     if (offscreen(li)) li.scrollIntoView({ block: "center", inline: "nearest" });
-    const link = li.querySelector(":scope > a");
+    const link = linkOf(li);
+    const group = groupOfLi(li);
+    if (group) setRoving(group, link && !li.hidden ? link : roving.get(group) ?? null);
     if (link) link.focus({ preventScroll: true });
   }
 
@@ -567,6 +638,78 @@ function openFromInitialHash() {
 }
 
 // ---------------------------------------------------------------------------
+// Roving keyboard navigation on the wall.
+
+function verticalNeighbour(link, links, direction) {
+  const from = link.getBoundingClientRect();
+  const cx = from.left + from.width / 2;
+  const cy = from.top + from.height / 2;
+  let best = null;
+  let bestDx = Infinity;
+  let bestDy = Infinity;
+  for (const candidate of links) {
+    if (candidate === link) continue;
+    const rect = candidate.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) continue;
+    if (direction > 0) {
+      if (rect.top < from.bottom - 2) continue;
+    } else if (rect.bottom > from.top + 2) {
+      continue;
+    }
+    const dx = Math.abs(rect.left + rect.width / 2 - cx);
+    const dy = Math.abs(rect.top + rect.height / 2 - cy);
+    if (dx < bestDx - 0.5 || (Math.abs(dx - bestDx) <= 0.5 && dy < bestDy)) {
+      best = candidate;
+      bestDx = dx;
+      bestDy = dy;
+    }
+  }
+  return best;
+}
+
+function focusCaseLink(group, link) {
+  if (!link) return;
+  setRoving(group, link);
+  link.focus({ preventScroll: true });
+  link.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+if (main) {
+  main.addEventListener("focusin", (event) => {
+    const link = event.target.closest("a.dvd, a.cd-case");
+    if (!link || !main.contains(link)) return;
+    const li = link.closest("li.film[id], li.cd[id]");
+    const group = li ? groupOfLi(li) : null;
+    if (group) setRoving(group, link);
+  });
+
+  main.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const link = event.target.closest("a.dvd, a.cd-case");
+    if (!link || !main.contains(link)) return;
+    const key = event.key;
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(key)) {
+      return;
+    }
+    const li = link.closest("li.film[id], li.cd[id]");
+    const group = li ? groupOfLi(li) : null;
+    if (!group) return;
+    const links = visibleLinks(group);
+    if (!links.length) return;
+    const index = links.indexOf(link);
+    let target = null;
+    if (key === "ArrowLeft") target = index > 0 ? links[index - 1] : null;
+    else if (key === "ArrowRight") target = index >= 0 && index < links.length - 1 ? links[index + 1] : null;
+    else if (key === "ArrowUp") target = verticalNeighbour(link, links, -1);
+    else if (key === "ArrowDown") target = verticalNeighbour(link, links, 1);
+    else if (key === "Home") target = links[0];
+    else if (key === "End") target = links[links.length - 1];
+    event.preventDefault();
+    if (target && target !== link) focusCaseLink(group, target);
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Events.
 
 if (main) {
@@ -575,9 +718,9 @@ if (main) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
       return;
     }
-    const link = event.target.closest("a");
+    const link = event.target.closest("a.dvd, a.cd-case");
     if (!link) return;
-    const li = link.closest("li.film[id], li.disc[id]");
+    const li = link.closest("li.film[id], li.cd[id]");
     if (!li || link.parentElement !== li) return;
     event.preventDefault();
     openCase(li);
@@ -642,7 +785,7 @@ async function sendCurrent() {
   const url = new URL(location.href);
   url.hash = li.id;
   const href = url.href;
-  const isDisc = li.classList.contains("disc");
+  const isDisc = li.classList.contains("cd");
   const name = isDisc
     ? `${li.dataset.album} — ${li.dataset.artist}`
     : `${li.dataset.title} (${li.dataset.year})`;
@@ -674,8 +817,12 @@ async function sendCurrent() {
 // ---------------------------------------------------------------------------
 // Start.
 
+syncRoving();
+updateSpy();
+
 // Waiting one frame lets the browser finish its own initial scroll/focus pass,
 // so the heading keeps focus and the flight measures settled layout.
 requestAnimationFrame(() => {
   openFromInitialHash();
+  scheduleSpy();
 });
