@@ -1,0 +1,5 @@
+{
+  "_notice": "Superseded by shelf-logo-candidates.json. Raw logo files live in portfolio/probes/shelf-logos-cache (gitignored); this path is kept only as a pointer for older tooling.",
+  "manifest": "shelf-logo-candidates.json",
+  "cache_dir": "portfolio/probes/shelf-logos-cache"
+}

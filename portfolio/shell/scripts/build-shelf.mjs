@@ -3,29 +3,19 @@
 // Usage: node portfolio/shell/scripts/build-shelf.mjs /Users/vasyapym/Documents/personal
 // No dependencies; not part of `npm run build`.
 //
-// The page is the complete cover-out wall with JavaScript off: one tall cabinet
-// of film cases in year order, a FREE crate, a CD rack. Every film is one link
-// holding a thumbnail (posters/t/<slug>.webp, falling back to posters/<slug>.jpg).
-// The dialog and filters are layered on by shelf.js; the full w342 JPEGs in
-// posters/ stay for the dialog.
+// Round 66: "Private Cinematheque Archive". The static page is the no-JS default:
+// Shelf view, grouped By Rating. Rated films stand as physical DVD spines with
+// deterministic curated face-out keep-cases, standing era divider tabs, a top
+// favourites ledge, a dark cedar FREE crate, a leaning unrated case and a typed
+// CD rack. shelf.js adds search, filters, era timeline, Covers/Decade modes and
+// the case dialog.
 
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const shelfDir = resolve(scriptDir, "../public/shelf");
-const caseModule = await import(pathToFileURL(join(shelfDir, "case.js")).href);
-const {
-  era,
-  tilt,
-  cdTone,
-  filmName,
-  albumName,
-  ratingText,
-  ratingWords,
-  hasCyrillic,
-} = caseModule;
 
 const SNAPSHOT_DATE = "26 December 2026";
 const PROFILE_URL_LETTERBOXD = "https://letterboxd.com/vasyapym/";
@@ -35,19 +25,24 @@ const SITE_DESCRIPTION = "563 films and 103 albums, sorted by how much I liked t
 const OG_IMAGE = "https://vasyapym.github.io/shelf/preview.png";
 const TMDB_NOTICE =
   "This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.";
-const HEADER_LINE =
-  "563 films and 103 albums, as of 26 December 2026. The higher the shelf, the higher I rated it. " +
-  "A heart sticker means I liked it; a paper slip means I wrote something.";
+const LEDGER_LINE = "563 films · 103 albums · 1920s–2020s";
 
 const SHELF_RATINGS = [5, 4.5, 4, 3.5, 3, 2.5, 2];
 const EXPECTED_SHELF_FILMS = { 5: 56, 4.5: 58, 4: 117, 3.5: 91, 3: 89, 2.5: 69, 2: 49 };
 const EXPECTED_SHELF_ALBUMS = { 5: 21, 4.5: 10, 4: 19, 3.5: 21, 3: 24, 2.5: 4, 2: 2 };
 const EXPECTED_FILM_RATINGS = {
-  "5": 60, "4.5": 58, "4": 117, "3.5": 91, "3": 89, "2.5": 69, "2": 49,
-  "1.5": 23, "1": 5, "0.5": 1, unrated: 1,
+  5: 60, 4.5: 58, 4: 117, 3.5: 91, 3: 89, 2.5: 69, 2: 49,
+  1.5: 23, 1: 5, 0.5: 1, unrated: 1,
 };
 const ALLOWED_RATINGS = new Set([0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]);
-const EAGER_COUNT = 12; // 4 favourites + first 8 of the 5-star shelf
+const DECADES = [1920, 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020];
+const EXPECTED_DECADE_COUNTS = {
+  1920: 9, 1930: 12, 1940: 9, 1950: 15, 1960: 22, 1970: 19,
+  1980: 31, 1990: 34, 2000: 44, 2010: 67, 2020: 301,
+};
+const EXPECTED_FACE_OUT = 38; // round 67: 1 per decade cluster of 8+, +1 per further 14 films (529 rated shelf films)
+const EXPECTED_ERA_DIVIDERS = 70;
+const EXPECTED_EAGER = 4; // the four favourites only
 const CHIP_LABELS = {
   "Alfred Hitchcock": "Hitchcock",
   "Yorgos Lanthimos": "Lanthimos",
@@ -57,6 +52,10 @@ const CHIP_LABELS = {
   "Akira Kurosawa": "Kurosawa",
   "David Lynch": "Lynch",
   "1930s Universal horror": "1930s Universal horror",
+};
+const EXPECTED_FILMMAKER_COUNTS = {
+  Hitchcock: 26, Lanthimos: 8, Coppola: 5, "Wong Kar-wai": 5,
+  "Park Chan-wook": 6, Kurosawa: 4, Lynch: 8, "1930s Universal horror": 4,
 };
 
 function fail(message) {
@@ -155,15 +154,8 @@ function parseRating(raw, context, { allowEmpty = false } = {}) {
 
 const ratingStr = (rating) => (rating === null || rating === undefined ? "" : String(rating));
 const shelfKey = (rating) => String(Math.round(rating * 10)); // 5 -> 50, 4.5 -> 45
-
-function starString(rating) {
-  const value = Number(rating);
-  const full = Math.floor(value);
-  const half = value % 1 ? "½" : "";
-  return `${"★".repeat(full)}${half}`;
-}
-
-const ratingLabel = (rating) => `${rating} star${Number(rating) === 1 ? "" : "s"}`;
+const decadeOf = (year) => Math.floor(year / 10) * 10;
+const decadeLabel = (year) => `${decadeOf(year)}s`;
 
 function parseAlbumReviewsMarkdown(markdown) {
   const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
@@ -215,8 +207,43 @@ const esc = (value) =>
 const escAttr = (value) =>
   esc(value).replace(/\r/g, "").replace(/\n/g, "&#10;");
 
+// Pure helpers (kept local so the generator does not depend on browser modules).
+function hash(text) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+const pick = (text, salt, count) => hash(`${salt}:${text}`) % count;
+function tilt(id) {
+  const h = hash(`tilt:${id}`);
+  const magnitude = 4 + ((h >>> 8) % 17); // 0.4 .. 2.0
+  const sign = (h >>> 16) & 1 ? 1 : -1;
+  return (sign * magnitude) / 10;
+}
+const cdTone = (artist) => pick(String(artist).toLowerCase(), "cd-tone", 5);
+const hasCyrillic = (text) => /\p{Script=Cyrillic}/u.test(String(text));
 const langAttr = (text) => (hasCyrillic(text) ? ' lang="ru"' : "");
 
+function ratingText(rating) {
+  if (rating === null || rating === undefined || rating === "") return "Not rated";
+  const value = Number(rating);
+  const whole = Math.floor(value);
+  return `${whole || ""}${value % 1 ? "½" : ""}`;
+}
+function ratingWords(rating) {
+  if (rating === null || rating === undefined || rating === "") return "not rated";
+  const value = Number(rating);
+  if (value === 0.5) return "half a star";
+  if (value === 1) return "one star";
+  const word = ["", "one", "two", "three", "four", "five"][Math.floor(value)];
+  return `${word}${value % 1 ? " and a half" : ""} stars`;
+}
+const filmName = (film) =>
+  `${film.title}, ${film.year}, ${ratingWords(film.rating)}` +
+  `${film.liked ? ", liked" : ""}${film.review != null ? ", reviewed" : ""}`;
 const byYearTitle = (a, b) =>
   a.year - b.year ||
   a.title.localeCompare(b.title, "en") ||
@@ -232,6 +259,21 @@ const plural = (count, singular, pluralForm = `${singular}s`) =>
 
 function parseAlbumUrl(url) {
   return url.trim().replace(/\/+$/, "");
+}
+
+// WCAG contrast for verifying the palette file.
+function luminance(hex) {
+  const raw = hex.replace("#", "");
+  const channels = [0, 2, 4].map((i) => parseInt(raw.slice(i, i + 2), 16) / 255);
+  const lin = channels.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+}
+function contrastRatio(a, b) {
+  const la = luminance(a);
+  const lb = luminance(b);
+  const hi = Math.max(la, lb);
+  const lo = Math.min(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
 }
 
 // ---------------------------------------------------------------------------
@@ -288,6 +330,7 @@ for (const row of filmRows) {
   if (!Number.isInteger(year) || year < 1880 || year > 2100) {
     fail(`letterboxd/films.csv: "${slug}" has invalid year "${row.year}"`);
   }
+  if (year < 1920 || year > 2029) fail(`letterboxd/films.csv: "${slug}" year ${year} is outside the 1920s–2020s timeline`);
   const rating = parseRating(row.my_rating, `film "${slug}"`, { allowEmpty: true });
   const likedRaw = String(row.liked ?? "").trim().toLowerCase();
   if (likedRaw !== "true" && likedRaw !== "false") {
@@ -313,10 +356,14 @@ for (const row of filmRows) {
   if (!url || !/^https:\/\//.test(url)) {
     fail(`letterboxd/films.csv: "${slug}" has invalid letterboxd_url`);
   }
+  if (!url.startsWith("https://letterboxd.com/film/")) {
+    fail(`letterboxd/films.csv: "${slug}" has non-film Letterboxd URL "${url}"`);
+  }
   const film = {
     slug,
     title,
     year,
+    decade: decadeLabel(year),
     rating,
     liked: likedRaw === "true",
     times,
@@ -388,6 +435,17 @@ for (const url of albumReviewByUrl.keys()) {
 }
 const albumsWithReviews = albums.filter((album) => album.review !== null).length;
 assertEqual(albumsWithReviews, 3, "Albums with reviews");
+
+// Decade counts over all 563 films (the Cinema Era Timeline).
+const decadeCounts = new Map(DECADES.map((d) => [d, 0]));
+for (const film of films) {
+  const d = decadeOf(film.year);
+  if (!decadeCounts.has(d)) fail(`Film "${film.slug}" has year ${film.year} outside 1920s–2020s`);
+  decadeCounts.set(d, decadeCounts.get(d) + 1);
+}
+for (const d of DECADES) {
+  assertEqual(decadeCounts.get(d), EXPECTED_DECADE_COUNTS[d], `Films in the ${d}s`);
+}
 
 // Favourite films from the profile, ordered by year.
 if (!Array.isArray(profile.favorite_films)) {
@@ -476,6 +534,8 @@ assertEqual(
 );
 const likedFilms = films.filter((film) => film.liked);
 assertEqual(likedFilms.length, 43, "Liked film count");
+const filmReviewCount = films.filter((film) => film.review !== null).length;
+assertEqual(filmReviewCount, 25, "Film reviews emitted");
 
 // Partition albums.
 const albumStacks = new Map(SHELF_RATINGS.map((rating) => [rating, []]));
@@ -504,8 +564,9 @@ assertEqual(
   103,
   "Album total partition",
 );
+const stackAlbumsTotal = 101;
 
-// Filmmaker chips and counts from the shared mapping.
+// Filmmaker index from the shared mapping.
 const filmmakersPath = join(scriptDir, "shelf-filmmakers.json");
 let filmmakers = {};
 try {
@@ -530,7 +591,54 @@ for (const [name, slugs] of Object.entries(filmmakers)) {
   const label = CHIP_LABELS[name] ?? name.split(/\s+/).pop();
   filmmakerEntries.push({ name, label, slugs: uniqueSlugs, count: uniqueSlugs.length });
 }
-assertEqual(filmmakerEntries.length, 8, "Filmmaker chip count");
+assertEqual(filmmakerEntries.length, 8, "Filmmaker filter count");
+for (const entry of filmmakerEntries) {
+  const expected = EXPECTED_FILMMAKER_COUNTS[entry.label];
+  if (expected === undefined) fail(`Unexpected filmmaker "${entry.label}"`);
+  assertEqual(entry.count, expected, `Filmmaker count for "${entry.label}"`);
+}
+
+// Round 67: spine placeholder swatches now come from the spine-bake output
+// (mean colour of each baked strip), not the old poster-hue palette.
+const placeholderPath = join(scriptDir, "shelf-spine-placeholders.json");
+let spineColors;
+try {
+  spineColors = JSON.parse(readText(placeholderPath));
+} catch (error) {
+  fail(`portfolio/shell/scripts/shelf-spine-placeholders.json: invalid JSON (${error.message})`);
+}
+if (!Array.isArray(spineColors.swatches) || spineColors.swatches.length !== 16) {
+  fail("shelf-spine-placeholders.json: expected 16 swatches");
+}
+const SWATCH_IDS = "0123456789abcdef".split("");
+const swatchById = new Map();
+for (const swatch of spineColors.swatches) {
+  if (!SWATCH_IDS.includes(swatch.id)) fail(`shelf-spine-placeholders.json: invalid swatch id "${swatch.id}"`);
+  if (swatchById.has(swatch.id)) fail(`shelf-spine-placeholders.json: duplicate swatch id "${swatch.id}"`);
+  if (!/^#[0-9a-fA-F]{6}$/.test(swatch.bg) || !/^#[0-9a-fA-F]{6}$/.test(swatch.fg)) {
+    fail(`shelf-spine-placeholders.json: swatch "${swatch.id}" has invalid bg/fg hex`);
+  }
+  const contrast = contrastRatio(swatch.bg, swatch.fg);
+  if (contrast < 5.5) {
+    fail(`shelf-spine-placeholders.json: swatch "${swatch.id}" contrast ${contrast.toFixed(2)} is below 5.5`);
+  }
+  swatchById.set(swatch.id, { ...swatch, contrast });
+}
+for (const id of SWATCH_IDS) {
+  if (!swatchById.has(id)) fail(`shelf-spine-placeholders.json: missing swatch "${id}"`);
+}
+if (!spineColors.films || typeof spineColors.films !== "object") {
+  fail("shelf-spine-placeholders.json: missing films map");
+}
+const swatchOf = new Map();
+for (const film of films) {
+  const id = spineColors.films[film.slug];
+  if (!SWATCH_IDS.includes(id)) fail(`shelf-spine-placeholders.json: film "${film.slug}" has invalid swatch "${id}"`);
+  swatchOf.set(film.slug, id);
+}
+for (const slug of Object.keys(spineColors.films)) {
+  if (!filmBySlug.has(slug)) fail(`shelf-spine-placeholders.json: unknown film slug "${slug}"`);
+}
 
 // Local posters and thumbnails.
 const postersDir = join(shelfDir, "posters");
@@ -543,38 +651,145 @@ if (missingPosters.length > 0) {
 }
 const filmHasThumb = new Map(films.map((film) => [film.slug, isFile(join(thumbsDir, `${film.slug}.webp`))]));
 const thumbCount = [...filmHasThumb.values()].filter(Boolean).length;
+assertEqual(thumbCount, 563, "Film thumbnail count");
+// Round 67: every film has a baked 66×648 WebP spine (3× of 22×216 CSS px).
+const spinesDir = join(shelfDir, "spines");
+const missingSpines = films.filter((film) => !isFile(join(spinesDir, `${film.slug}.webp`)));
+if (missingSpines.length > 0) {
+  fail(`Missing baked spine WebP(s): ${missingSpines.slice(0, 8).map((film) => film.slug).join(", ")}`);
+}
 if (!isFile(join(shelfDir, "tmdb.svg"))) {
   fail("public/shelf/tmdb.svg is missing; posters require the local TMDB logo");
 }
 
 // ---------------------------------------------------------------------------
+// Deterministic face-out curation (round 67).
+// One face-out per decade cluster of 8 or more films, plus one for each further
+// 14 films across the rated shelves (529 films -> 38 faces, accept 36–52).
+// Faces are spread within each shelf/decade cluster so no two touch; liked
+// films are preferred nearest the even targets. Deterministic.
+
+function decadeClusters(group) {
+  const clusters = [];
+  let current = null;
+  for (const film of group) {
+    if (!current || current.decade !== film.decade) {
+      current = { decade: film.decade, films: [] };
+      clusters.push(current);
+    }
+    current.films.push(film);
+  }
+  return clusters;
+}
+const allClusters = [];
+for (const rating of SHELF_RATINGS) {
+  for (const cluster of decadeClusters(shelfFilmGroups.get(rating))) {
+    allClusters.push({ rating, decade: cluster.decade, films: cluster.films });
+  }
+}
+const decadeTotals = new Map();
+for (const cluster of allClusters) {
+  decadeTotals.set(cluster.decade, (decadeTotals.get(cluster.decade) || 0) + cluster.films.length);
+}
+const quotaByDecade = new Map();
+let faceQuota = 0;
+for (const [decade, n] of decadeTotals) {
+  const q = n >= 8 ? 1 + Math.floor((n - 8) / 14) : 0;
+  quotaByDecade.set(decade, q);
+  faceQuota += q;
+}
+function chooseFaces(films, k) {
+  const chosen = [];
+  const n = films.length;
+  for (let j = 0; j < k; j += 1) {
+    const target = ((j + 0.5) * n) / k - 0.5;
+    let bestIndex = -1;
+    let bestScore = Infinity;
+    for (let i = 0; i < n; i += 1) {
+      if (chosen.some((p) => Math.abs(p - i) < 2)) continue;
+      const f = films[i];
+      const score =
+        (f.liked ? 0 : 100) +
+        (f.review !== null ? 0 : 20) +
+        Math.abs(i - target) * 10 +
+        (hash(`face:${f.slug}`) % 1000) / 1000;
+      if (score < bestScore) {
+        bestScore = score;
+        bestIndex = i;
+      }
+    }
+    if (bestIndex < 0) fail(`Cannot place ${k} faces in a ${n}-film decade cluster`);
+    chosen.push(bestIndex);
+  }
+  return chosen;
+}
+
+const shelfFaces = new Map(); // rating -> Set(slug)
+let faceOutTotal = 0;
+let eraDividerTotal = 0;
+const decadePresence = new Set();
+for (const rating of SHELF_RATINGS) shelfFaces.set(rating, new Set());
+const decades = [...quotaByDecade.keys()];
+for (const decade of decades) {
+  const clusters = allClusters.filter((c) => c.decade === decade);
+  const total = decadeTotals.get(decade);
+  const quota = quotaByDecade.get(decade);
+  if (!quota) continue;
+  const ideals = clusters.map((c) => (quota * c.films.length) / total);
+  const alloc = ideals.map((v) => Math.floor(v));
+  let left = quota - alloc.reduce((a, b) => a + b, 0);
+  const order = ideals
+    .map((v, i) => ({ i, rem: v - Math.floor(v), len: clusters[i].films.length }))
+    .sort((a, b) => b.rem - a.rem || b.len - a.len || a.i - b.i);
+  for (let k = 0; left > 0 && k < order.length; k += 1) {
+    alloc[order[k].i] += 1;
+    left -= 1;
+  }
+  for (let ci = 0; ci < clusters.length; ci += 1) {
+    const cluster = clusters[ci];
+    const count = alloc[ci];
+    if (!count) continue;
+    for (const index of chooseFaces(cluster.films, count)) {
+      const film = cluster.films[index];
+      if (shelfFaces.get(cluster.rating).has(film.slug)) fail(`Film "${film.slug}" chosen as face twice`);
+      shelfFaces.get(cluster.rating).add(film.slug);
+      faceOutTotal += 1;
+    }
+  }
+}
+for (const rating of SHELF_RATINGS) {
+  const clusters = allClusters.filter((c) => c.rating === rating);
+  for (const cluster of clusters) {
+    eraDividerTotal += 1;
+    decadePresence.add(cluster.decade);
+  }
+}
+if (faceOutTotal < 36 || faceOutTotal > 52) {
+  fail(`Face-out count ${faceOutTotal} is outside the accepted 36–52 range`);
+}
+assertEqual(faceOutTotal, EXPECTED_FACE_OUT, "Curated face-out film count");
+assertEqual(eraDividerTotal, EXPECTED_ERA_DIVIDERS, "Era divider count");
+assertEqual(decadePresence.size, 11, "Decades present in rating shelves");
+
+// ---------------------------------------------------------------------------
 // Markup builders.
 
 let eagerUsed = 0;
-let decadeLabelCount = 0;
+let spineTotal = 0;
+let shelfFaceTotal = 0;
 
-function filmSrc(film) {
-  return filmHasThumb.get(film.slug)
-    ? `posters/t/${film.slug}.webp`
-    : `posters/${film.slug}.jpg`;
-}
-
-function filmImg(film, eager) {
-  if (eager) eagerUsed += 1;
-  const loading = eager
-    ? 'loading="eager" fetchpriority="high"'
-    : 'loading="lazy"';
-  return (
-    `<img src="${escAttr(filmSrc(film))}" width="176" height="264"` +
-    ` alt="${escAttr(`${film.title} (${film.year})`)}" ${loading} decoding="async">`
-  );
+function marks(film) {
+  let out = "";
+  if (film.liked) out += `<span class="dot" aria-hidden="true"></span>`;
+  if (film.review !== null) out += `<span class="bk" aria-hidden="true"></span>`;
+  return out;
 }
 
 function filmDataAttrs(film) {
   let attrs =
-    ` data-kind="film" data-title="${escAttr(film.title)}" data-year="${film.year}"` +
-    ` data-rating="${ratingStr(film.rating)}" data-era="${era(film.year)}"` +
-    ` data-poster="posters/${escAttr(film.slug)}.jpg"`;
+    ` data-title="${escAttr(film.title)}" data-year="${film.year}"` +
+    ` data-rating="${ratingStr(film.rating)}" data-decade="${film.decade}"` +
+    ` data-sp="${swatchOf.get(film.slug)}" data-poster="posters/${escAttr(film.slug)}.jpg"`;
   if (film.liked) attrs += " data-liked";
   if (film.review !== null) {
     attrs += " data-note";
@@ -584,27 +799,92 @@ function filmDataAttrs(film) {
   return attrs;
 }
 
-function filmLi(film, { eager = false, box = false, lean = false, decade = null } = {}) {
-  const classes = ["film"];
-  if (box) classes.push("box-case");
-  if (lean) classes.push("lean-case");
-  const style = box ? ` style="--tilt:${tilt(film.slug)}deg"` : "";
-  const sticker = film.liked ? `<span class="sticker" aria-hidden="true"></span>` : "";
-  const slip = film.review !== null ? `<span class="slip" aria-hidden="true"></span>` : "";
-  const decadeTag = decade
-    ? `<span class="decade" aria-hidden="true">${decade}</span>`
-    : "";
-  if (decade) decadeLabelCount += 1;
+function spineAnchor(film) {
+  // Real link with live title text + flat swatch for no-JS / failed image;
+  // shelf.js lazily attaches the baked decorative spine image when near view.
   return (
-    `<li id="${escAttr(film.slug)}" class="${classes.join(" ")}"${filmDataAttrs(film)}${style}>` +
     `<a class="dvd" href="${escAttr(film.url)}" aria-label="${escAttr(filmName(film))}">` +
-    `${filmImg(film, eager)}${sticker}${slip}</a>${decadeTag}</li>`
+    `<span class="st" aria-hidden="true">${esc(film.title)}</span>` +
+    `<span class="yr" aria-hidden="true">${film.year}</span>` +
+    `${marks(film)}</a>`
   );
 }
 
-function albumDataAttrs(album) {
+function posterPicture(film, { eager = false } = {}) {
+  if (eager) eagerUsed += 1;
+  const loading = eager
+    ? 'loading="eager" fetchpriority="high"'
+    : 'loading="lazy"';
+  const thumb = filmHasThumb.get(film.slug)
+    ? `posters/t/${film.slug}.webp`
+    : `posters/${film.slug}.jpg`;
+  const full = `posters/${film.slug}.jpg`;
+  return (
+    `<picture><source media="(min-width:768px) and (min-resolution:2dppx)" srcset="${escAttr(full)}">` +
+    `<img class="cov" src="${escAttr(thumb)}" width="139" height="208" alt="" ${loading} decoding="async"></picture>`
+  );
+}
+
+function faceAnchor(film, { eager = false } = {}) {
+  return (
+    `<a class="dvd" href="${escAttr(film.url)}" aria-label="${escAttr(filmName(film))}">` +
+    `${posterPicture(film, { eager })}` +
+    `${marks(film)}</a>`
+  );
+}
+
+function spineLi(film, { ml = 0 } = {}) {
+  spineTotal += 1;
+  const style = ml ? ` style="--ml:${ml}px"` : "";
+  return (
+    `<li id="${escAttr(film.slug)}" class="film film--spine"${filmDataAttrs(film)}${style}>` +
+    `${spineAnchor(film)}</li>`
+  );
+}
+
+function faceLi(film, { eager = false, extraClass = "", ml = 0 } = {}) {
+  shelfFaceTotal += 1;
+  const cls = `film film--face${extraClass ? ` ${extraClass}` : ""}`;
+  const style = ml ? ` style="--ml:${ml}px"` : "";
+  return `<li id="${escAttr(film.slug)}" class="${cls}"${filmDataAttrs(film)}${style}>${faceAnchor(film, { eager })}</li>`;
+}
+
+function heroLi(film) {
+  return (
+    `<li id="${escAttr(film.slug)}" class="film film--hero"${filmDataAttrs(film)}>` +
+    `${faceAnchor(film, { eager: true })}</li>`
+  );
+}
+
+function crateFilmLi(film) {
+  return (
+    `<li id="${escAttr(film.slug)}" class="film film--crate box-case"${filmDataAttrs(film)}` +
+    ` style="--tilt:${tilt(film.slug)}deg">${faceAnchor(film)}</li>`
+  );
+}
+
+function leanFilmLi(film) {
+  return (
+    `<li id="${escAttr(film.slug)}" class="film film--lean lean-case"${filmDataAttrs(film)}>` +
+    `${faceAnchor(film)}</li>`
+  );
+}
+
+function eraDiv(decade, count, nextW) {
+  const label = `${decade} · ${plural(count, "film")}`;
+  return (
+    `<li class="era-div" data-decade="${decade}" data-count="${count}" style="--nw:${nextW}px">` +
+    `<span class="era-plate">` +
+    `<span class="era-txt" aria-hidden="true">${label}</span>` +
+    `<span class="era-arrow" aria-hidden="true">▸</span>` +
+    `<span class="vh">${decade}, ${plural(count, "film")}</span>` +
+    `</span></li>`
+  );
+}
+
+function albumDataAttrs(album, box = false) {
   let attrs =
-    ` id="a-${escAttr(album.id)}" class="cd" data-kind="album" data-tone="${cdTone(album.artist)}"` +
+    ` id="a-${escAttr(album.id)}" class="${box ? "cd box-cd" : "cd"}" data-tone="${cdTone(album.artist)}"` +
     ` data-artist="${escAttr(album.artist)}" data-album="${escAttr(album.album)}"` +
     ` data-rating="${ratingStr(album.rating)}" data-first="${ratingStr(album.first)}" data-times="${album.times}"`;
   if (album.review !== null) {
@@ -615,7 +895,7 @@ function albumDataAttrs(album) {
 }
 
 function albumInner(album) {
-  const slip = album.review !== null ? `<span class="slip" aria-hidden="true"></span>` : "";
+  const slip = album.review !== null ? `<span class="bk" aria-hidden="true"></span>` : "";
   return (
     `${slip}<span class="cd-line">` +
     `<span class="cd-artist"${langAttr(album.artist)}>${esc(album.artist)}</span> ` +
@@ -625,55 +905,59 @@ function albumInner(album) {
 
 function albumLi(album, { box = false } = {}) {
   const style = box ? ` style="--tilt:${tilt(album.id)}deg"` : "";
-  const attrs = albumDataAttrs(album);
-  const withClass = box
-    ? attrs.replace(' class="cd"', ' class="cd box-cd"')
-    : attrs;
+  // Accessible name comes from the visible "Artist · Album" spine text;
+  // rating/play count/review live in the neighbouring stack label and dialog.
   return (
-    `<li${withClass}${style}>` +
-    `<a class="cd-case" href="${escAttr(album.url)}" aria-label="${escAttr(albumName(album))}">` +
+    `<li${albumDataAttrs(album, box)}${style}>` +
+    `<a class="cd-case" href="${escAttr(album.url)}">` +
     `${albumInner(album)}</a></li>`
   );
 }
 
-function shelfLabel(tag, cls, id, rating, count, noun) {
-  const label = `${ratingLabel(rating)}, ${count} ${noun}`;
-  return (
-    `<${tag} class="${cls}" id="${id}" aria-label="${escAttr(label)}">` +
-    `<span aria-hidden="true">${starString(rating)} · ${count}</span></${tag}>`
-  );
+function plateStar(rating) {
+  return rating === 5 ? "5★" : `${rating}★`;
 }
 
-// Year-ordered items, with a decade label on the first case of each decade.
-function decadeItems(filmsInShelf, itemFn) {
-  let lastDecade = null;
-  const out = [];
-  for (const film of filmsInShelf) {
-    const decade = Math.floor(film.year / 10) * 10;
-    const label = decade !== lastDecade ? `${decade}s` : null;
-    if (label !== null) lastDecade = decade;
-    out.push(itemFn(film, label));
-  }
-  return out;
-}
-
+const FACE_W = 147;
+const SPINE_W = 22;
 function shelfSection(rating) {
   const group = shelfFilmGroups.get(rating);
   const key = shelfKey(rating);
   const count = group.length;
-  let index = 0;
-  const items = decadeItems(group, (film, decade) => {
-    const eager = rating === 5 && index < 8;
-    index += 1;
-    return `        ${filmLi(film, { eager, decade })}`;
-  }).join("\n");
+  const faces = shelfFaces.get(rating);
+  const clusters = decadeClusters(group);
+  const items = [];
+  for (const cluster of clusters) {
+    const first = cluster.films[0];
+    const firstW = faces.has(first.slug) ? FACE_W : SPINE_W;
+    items.push(`          ${eraDiv(cluster.decade, cluster.films.length, firstW)}`);
+    for (const film of cluster.films) {
+      const ml = film === first ? firstW : 0;
+      if (faces.has(film.slug)) items.push(`          ${faceLi(film, { ml })}`);
+      else items.push(`          ${spineLi(film, { ml })}`);
+    }
+  }
+  const label = `${rating} stars, ${plural(count, "film")}`;
   return (
-    `    <section class="shelf" id="r-${key}" data-shelf="${key}" aria-labelledby="r-${key}-h">\n` +
-    `      ${shelfLabel("h2", "shelf-label", `r-${key}-h`, rating, count, "films")}\n` +
-    `      <div class="shelf-bay">\n` +
-    `        <ul class="shelf-grid">\n${items}\n        </ul>\n` +
-    `      </div>\n` +
-    `    </section>`
+    `      <section class="shelf" id="r-${key}" data-shelf="${key}" data-rating="${rating}" aria-labelledby="r-${key}-h">\n` +
+    `        <div class="shelf-head">\n` +
+    `          <h2 class="shelf-plate" id="r-${key}-h" aria-label="${escAttr(label)}"><span class="plate-star" aria-hidden="true">${esc(plateStar(rating))}</span><span class="plate-rule" aria-hidden="true"></span><span class="plate-meta" aria-hidden="true">${count} FILMS</span></h2>\n` +
+    `        </div>\n` +
+    `        <ul class="shelf-track">\n${items.join("\n")}\n        </ul>\n` +
+    `      </section>`
+  );
+}
+
+function eraPlaceholder(decade) {
+  const year = parseInt(decade, 10);
+  const key = String(year);
+  return (
+    `      <section class="shelf shelf--era" id="e-${key}" data-era="${decade}" aria-labelledby="e-${key}-h" hidden>\n` +
+    `        <div class="shelf-head">\n` +
+    `          <h2 class="shelf-plate" id="e-${key}-h"><span class="plate-star" aria-hidden="true">${decade}</span><span class="plate-rule" aria-hidden="true"></span><span class="plate-meta" aria-hidden="true"></span></h2>\n` +
+    `        </div>\n` +
+    `        <ul class="shelf-track"></ul>\n` +
+    `      </section>`
   );
 }
 
@@ -682,54 +966,114 @@ function stackHtml(rating) {
   const key = shelfKey(rating);
   const count = stack.length;
   const items = stack.map((album) => `          ${albumLi(album)}`).join("\n");
+  const label = `${rating} stars, ${plural(count, "album")}`;
   return (
-    `      <section class="stack" id="c-${key}" data-album-shelf="${key}" aria-labelledby="c-${key}-h">\n` +
-    `        ${shelfLabel("h3", "stack-label", `c-${key}-h`, rating, count, "albums")}\n` +
-    `        <ul class="cds-list">\n${items}\n        </ul>\n` +
-    `      </section>`
+    `        <section class="stack" id="c-${key}" data-album-shelf="${key}" aria-labelledby="c-${key}-h">\n` +
+    `          <h3 class="stack-label" id="c-${key}-h" aria-label="${escAttr(label)}"><span class="plate-star" aria-hidden="true">${esc(plateStar(rating))}</span><span class="plate-meta" aria-hidden="true">${count}</span></h3>\n` +
+    `          <ul class="cds-list">\n${items}\n          </ul>\n` +
+    `        </section>`
   );
 }
 
 // ---------------------------------------------------------------------------
 // Build the page.
 
-const topHtml = decadeItems(topFilms, (film, decade) =>
-  `        ${filmLi(film, { eager: true, decade })}`,
-).join("\n");
+const topHtml = topFilms.map((film) => `          ${heroLi(film)}`).join("\n");
 const shelvesHtml = SHELF_RATINGS.map((rating) => shelfSection(rating)).join("\n");
+const eraSectionsHtml = DECADES.map((d) => eraPlaceholder(`${d}s`)).join("\n");
 const stacksHtml = SHELF_RATINGS.map((rating) => stackHtml(rating)).join("\n");
 
-const jumpLinks = [
-  `<a class="jump-find" href="#find" aria-label="Find a film or album"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></a>`,
-  ...SHELF_RATINGS.map(
-    (rating) =>
-      `<a href="#r-${shelfKey(rating)}" aria-label="${ratingLabel(rating)}">${rating === 5 ? "5★" : ratingText(rating)}</a>`,
-  ),
-  `<a href="#box" aria-label="Free crate">Free</a>`,
-  `<a href="#cds" aria-label="CDs">CDs</a>`,
-].join("\n    ");
+// Cinema Era Timeline (sqrt scale keeps 1920s=9 legible beside 2020s=301).
+const maxDecade = Math.max(...DECADES.map((d) => decadeCounts.get(d)));
+function sqrtBar(count) {
+  return Math.max(6, Math.sqrt(count / maxDecade) * 100);
+}
+const timelineButtons = DECADES.map((d) => {
+  const label = `${d}s`;
+  const count = decadeCounts.get(d);
+  const h = sqrtBar(count).toFixed(1);
+  return (
+    `          <button class="era-btn" type="button" data-decade="${label}" data-count="${count}" aria-pressed="false" aria-label="${label}, ${plural(count, "film")}">` +
+    `<span class="eb-label" aria-hidden="true">${label}</span>` +
+    `<span class="eb-bar" aria-hidden="true"><i style="--h:${h}%"></i></span>` +
+    `<span class="eb-n" aria-hidden="true">${count}</span></button>`
+  );
+}).join("\n");
 
-const filmReviewCount = films.filter((film) => film.review !== null).length;
-assertEqual(filmReviewCount, 25, "Film reviews emitted");
+// Filter ledger: CURATED + AUTEURS, borderless typographic buttons.
 const reviewCount = filmReviewCount + albumsWithReviews;
+const curatedButtons = [
+  `<button class="flt" type="button" data-filter="liked" data-count="${likedFilms.length}" aria-pressed="false"><span class="mk mk-dot" aria-hidden="true"></span>Liked <span class="cnt">${likedFilms.length}</span></button>`,
+  `<button class="flt" type="button" data-filter="notes" data-count="${reviewCount}" aria-pressed="false"><span class="mk mk-slip" aria-hidden="true"></span>Notes <span class="cnt">${reviewCount}</span></button>`,
+];
+const auteurButtons = filmmakerEntries.map(
+  ({ name, label, slugs, count }) =>
+    `<button class="flt" type="button" data-name="${escAttr(name)}" data-short="${escAttr(label)}" data-slugs="${escAttr(slugs.join(" "))}" data-count="${count}" aria-pressed="false">${esc(label)} <span class="cnt">${count}</span></button>`,
+);
 
-const filterButtons = [
-  `<button class="chip" type="button" data-filter="liked" data-count="${likedFilms.length}" aria-pressed="false">Liked <span class="cnt">${likedFilms.length}</span></button>`,
-  `<button class="chip" type="button" data-filter="notes" data-count="${reviewCount}" aria-pressed="false">Notes <span class="cnt">${reviewCount}</span></button>`,
-  ...filmmakerEntries.map(
-    ({ name, label, slugs, count }) =>
-      `<button class="chip" type="button" data-name="${escAttr(name)}" data-short="${escAttr(label)}" data-slugs="${escAttr(slugs.join(" "))}" data-count="${count}" aria-pressed="false">${esc(label)} <span class="cnt">${count}</span></button>`,
-  ),
-].join("\n    ");
+// Index rail / mobile bar jumps.
+const boxCount = boxFilms.length + boxAlbums.length;
+const JUMP_ROWS = [
+  { id: "top4", full: "Top 4", short: "Top", aria: "Favourites, 4 films", count: topFilms.length },
+  ...SHELF_RATINGS.map((rating) => ({
+    id: `r-${shelfKey(rating)}`,
+    full: plateStar(rating),
+    short: shelfKey(rating) === "50" ? "5★" : `${ratingText(rating)}★`,
+    aria: `${rating} stars, ${plural(shelfFilmGroups.get(rating).length, "film")}`,
+    count: shelfFilmGroups.get(rating).length,
+  })),
+  { id: "box", full: "Free", short: "Free", aria: `Free crate, ${plural(boxCount, "item")}`, count: boxCount },
+  { id: "cds", full: "CDs", short: "CDs", aria: `CDs, ${plural(stackAlbumsTotal, "album")}`, count: stackAlbumsTotal },
+];
+const maxJump = Math.max(...JUMP_ROWS.map((j) => j.count));
+function jumpLi(row, { barFor = null, current = false } = {}) {
+  const pct = Math.max(2, Math.round((row.count / maxJump) * 1000) / 10);
+  const bar = barFor ?? pct;
+  return (
+    `<li><a href="#${row.id}"${current ? ' aria-current="true"' : ""} aria-label="${escAttr(row.aria)}">` +
+    `<span class="jl-name"><span class="jl-full">${esc(row.full)}</span><span class="jl-short">${esc(row.short)}</span></span>` +
+    `<span class="jl-n" aria-hidden="true">${row.count}</span>` +
+    `<i class="jl-bar" style="--w:${bar}%" aria-hidden="true"></i></a></li>`
+  );
+}
+const ratingJumpsHtml = JUMP_ROWS.map((row, i) => jumpLi(row, { current: i === 0 })).join("\n          ");
+const eraJumpsHtml = DECADES.map((d) => {
+  const label = `${d}s`;
+  const count = decadeCounts.get(d);
+  const pct = sqrtBar(count).toFixed(1);
+  return (
+    `<li><a href="#e-${d}" aria-label="${label}, ${plural(count, "film")}">` +
+    `<span class="jl-name"><span class="jl-full">${label}</span><span class="jl-short">${label.slice(2)}</span></span>` +
+    `<span class="jl-n" aria-hidden="true">${count}</span>` +
+    `<i class="jl-bar" style="--w:${pct}%" aria-hidden="true"></i></a></li>`
+  );
+}).join("\n          ");
+
+function switchPairHtml(kind) {
+  if (kind === "group") {
+    return (
+      `<span class="sw-key">Group:</span>` +
+      `<span class="sw-opts" role="group" aria-label="Group shelves by">` +
+      `<button class="sw" type="button" data-set-group="rating" aria-pressed="true">Rating</button>` +
+      `<span class="sw-sep" aria-hidden="true">|</span>` +
+      `<button class="sw" type="button" data-set-group="decade" aria-pressed="false">Decade</button>` +
+      `</span>`
+    );
+  }
+  return (
+    `<span class="sw-key">View:</span>` +
+    `<span class="sw-opts" role="group" aria-label="View mode">` +
+    `<button class="sw" type="button" data-set-view="shelf" aria-pressed="true">Shelf</button>` +
+    `<span class="sw-sep" aria-hidden="true">|</span>` +
+    `<button class="sw" type="button" data-set-view="covers" aria-pressed="false">Covers</button>` +
+    `</span>`
+  );
+}
 
 const boxItems = [
-  ...boxFilms.map((film) => `        ${filmLi(film, { box: true })}`),
-  ...boxAlbums.map((album) => `        ${albumLi(album, { box: true })}`),
+  ...boxFilms.map((film) => `          ${crateFilmLi(film)}`),
+  ...boxAlbums.map((album) => `          ${albumLi(album, { box: true })}`),
 ].join("\n");
-
-const topCount = topFilms.length;
-const shelfFilmsTotal = SHELF_RATINGS.reduce((n, r) => n + shelfFilmGroups.get(r).length, 0);
-const stackAlbumsTotal = SHELF_RATINGS.reduce((n, r) => n + albumStacks.get(r).length, 0);
 
 const html = `<!doctype html>
 <html lang="en">
@@ -745,40 +1089,89 @@ const html = `<!doctype html>
   <meta property="og:image" content="${escAttr(OG_IMAGE)}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="${escAttr(SITE_TITLE)}">
-  <meta name="theme-color" content="#14110E">
+  <meta name="theme-color" content="#110F0D">
   <link rel="icon" href="data:,">
   <link rel="preload" href="fonts/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="shelf.css">
 </head>
-<body>
-<header class="room-head">
-  <h1>${esc(SITE_TITLE)}</h1>
-  <p class="line">${esc(HEADER_LINE)}</p>
-  <form class="find" role="search" action="#">
-    <label for="find">Find a film or album</label>
-    <input id="find" type="search" name="q" placeholder="Find a film or album" autocomplete="off" spellcheck="false">
-  </form>
-  <p class="found" role="status"></p>
-  <div class="chips" role="group" aria-label="Filters">
-    ${filterButtons}
+<body data-view="shelf" data-group="rating">
+<header class="ledger" id="ledger">
+  <div class="masthead">
+    <div class="brand">
+      <h1>${esc(SITE_TITLE)}</h1>
+      <p class="ledger-line">${esc(LEDGER_LINE)}</p>
+    </div>
+    <form class="find" role="search" action="#">
+      <label for="find">Find a film or album</label>
+      <div class="find-box">
+        <input id="find" type="search" name="q" placeholder="Find a film or album" autocomplete="off" spellcheck="false">
+        <kbd class="find-key" aria-hidden="true">/</kbd>
+        <button class="find-clear" type="button" data-action="clear-search" aria-label="Clear search" hidden>×</button>
+      </div>
+    </form>
+    <p class="found" role="status"></p>
+  </div>
+  <div class="timeline-wrap">
+    <div class="timeline" role="group" aria-label="Cinema Era Timeline">
+${timelineButtons}
+    </div>
+    <button class="clear-era" type="button" data-action="clear-era" hidden>Clear era</button>
+  </div>
+  <div class="filters" role="group" aria-label="Filters">
+    <span class="fkey" aria-hidden="true">CURATED</span>
+    <div class="flist" role="group" aria-label="Curated">
+          ${curatedButtons.join("\n          ")}
+    </div>
+    <span class="fkey" aria-hidden="true">AUTEURS</span>
+    <div class="flist" role="group" aria-label="Auteurs">
+          ${auteurButtons.join("\n          ")}
+    </div>
+  </div>
+  <div class="switches">
+    ${switchPairHtml("group")}
+    ${switchPairHtml("view")}
+    <button class="random" type="button" data-action="random">Pull random</button>
   </div>
 </header>
-<nav class="jump" aria-label="Shelves">
-  <div class="jump-in">
-    ${jumpLinks}
+<nav class="rail" id="rail" aria-label="Shelf index">
+  <p class="rail-loc rail-only"><span class="loc-shelf">5★</span><span class="loc-sep"> · </span><span class="loc-decade">1920s</span></p>
+  <p class="rail-key rail-only" aria-hidden="true">INDEX</p>
+  <ul class="jumps" data-jump-group="rating">
+          ${ratingJumpsHtml}
+  </ul>
+  <ul class="jumps jumps--era" data-jump-group="era" hidden>
+          ${eraJumpsHtml}
+  </ul>
+  <div class="rail-block rail-only">
+    ${switchPairHtml("group")}
+    ${switchPairHtml("view")}
+  </div>
+  <div class="rail-actions rail-only">
+    <button class="rail-btn" type="button" data-action="find">Find <kbd>/</kbd></button>
+    <button class="rail-btn" type="button" data-action="random">Pull random</button>
+  </div>
+  <div class="rail-filter rail-only" hidden>
+    <p class="rail-status" role="status"></p>
+    <button class="rail-clear" type="button" data-action="clear">Clear all</button>
+  </div>
+  <div class="bar-only bar-tools">
+    <span class="bar-era loc-decade" aria-hidden="true">1920s</span>
+    <button class="bar-btn" type="button" data-action="find" aria-label="Find a film or album">Find</button>
+    <a class="bar-up" href="#ledger" aria-label="Back to ledger">↑</a>
   </div>
 </nav>
 <main class="room">
   <div class="cabinet">
-    <section class="shelf shelf--top" id="top4" data-shelf="top" aria-labelledby="top4-h">
-      <h2 class="shelf-label" id="top4-h" aria-label="Favourites, ${topCount} films"><span aria-hidden="true">Favourites · ${topCount}</span></h2>
-      <div class="shelf-bay">
-        <ul class="shelf-grid">
+      <section class="shelf shelf--top" id="top4" data-shelf="top4" aria-labelledby="top4-h">
+        <div class="shelf-head">
+          <h2 class="shelf-plate shelf-plate--top" id="top4-h" aria-label="Favourites, 4 films"><span class="plate-kicker" aria-hidden="true">FAVOURITES</span><span class="plate-dot" aria-hidden="true"> · </span><span class="plate-num" aria-hidden="true">04</span></h2>
+        </div>
+        <ul class="top-track">
 ${topHtml}
         </ul>
-      </div>
-    </section>
+      </section>
 ${shelvesHtml}
+${eraSectionsHtml}
   </div>
   <div class="floor">
     <section class="crate" id="box" aria-labelledby="box-h">
@@ -795,40 +1188,48 @@ ${boxItems}
     <section class="lean" id="lean" aria-labelledby="lean-h">
       <h2 id="lean-h">Not rated</h2>
       <ul class="lean-list">
-        ${filmLi(unratedFilm, { lean: true })}
+        ${leanFilmLi(unratedFilm)}
       </ul>
     </section>
   </div>
   <section class="cds" id="cds" aria-labelledby="cds-h">
     <header class="cds-head">
-      <h2 class="shelf-label cds-title" id="cds-h">CDs</h2>
+      <h2 class="cds-title" id="cds-h">CDs</h2>
       <p class="cds-line">${stackAlbumsTotal} albums in seven stacks by latest rating. ${boxAlbums.length} more are in the FREE crate.</p>
     </header>
     <div class="rack">
 ${stacksHtml}
     </div>
   </section>
+  <p class="nothing" role="status" hidden>Not on the shelf.</p>
 </main>
 <footer class="foot">
   <p>Everything here comes from my <a href="${escAttr(PROFILE_URL_LETTERBOXD)}">Letterboxd</a> and <a href="${escAttr(PROFILE_URL_MUSICBOARD)}">Musicboard</a>.</p>
   <p>Snapshot: ${SNAPSHOT_DATE}.</p>
   <p class="tmdb"><img src="tmdb.svg" alt="TMDB" height="14" width="108"><span>${esc(TMDB_NOTICE)}</span></p>
 </footer>
+<aside class="peek" aria-hidden="true" hidden></aside>
 <dialog class="case" id="viewer" aria-labelledby="case-title"><div class="case-in"></div></dialog>
 <script type="module" src="shelf.js"></script>
 </body>
 </html>
 `;
 
-// Validate unique ids across cases, sections, headings and fixed controls.
+// ---------------------------------------------------------------------------
+// Validate the generated document.
+
 const ids = [];
 for (const film of films) ids.push(film.slug);
 for (const album of albums) ids.push(`a-${album.id}`);
-ids.push("find", "viewer", "top4", "top4-h", "box", "box-h", "lean", "lean-h", "cds", "cds-h");
+ids.push(
+  "ledger", "find", "rail", "viewer", "top4", "top4-h", "box", "box-h",
+  "lean", "lean-h", "cds", "cds-h",
+);
 for (const rating of SHELF_RATINGS) {
   const key = shelfKey(rating);
   ids.push(`r-${key}`, `r-${key}-h`, `c-${key}`, `c-${key}-h`);
 }
+for (const d of DECADES) ids.push(`e-${d}`, `e-${d}-h`);
 const seenIds = new Set();
 for (const id of ids) {
   if (seenIds.has(id)) fail(`Duplicate element id "${id}"`);
@@ -837,26 +1238,72 @@ for (const id of ids) {
     fail(`Expected element id "${id}" missing from generated HTML`);
   }
 }
-for (const match of html.matchAll(/<a[^>]+href="#([^"]+)"/g)) {
+for (const match of html.matchAll(/ (?:href|action)="#([^"]*)"/g)) {
   const target = match[1];
-  if (!seenIds.has(target)) fail(`Jump link "#${target}" points to a missing id`);
+  if (!target) continue;
+  if (!seenIds.has(target)) fail(`Anchor "#${target}" points to a missing id`);
 }
-assertEqual(eagerUsed, EAGER_COUNT, "Eager image count");
+assertEqual(eagerUsed, EXPECTED_EAGER, "Eager image count");
+assertEqual(
+  spineTotal + shelfFaceTotal,
+  SHELF_RATINGS.reduce((n, r) => n + shelfFilmGroups.get(r).length, 0),
+  "Shelf films emitted once",
+);
+assertEqual(spineTotal, 529 - EXPECTED_FACE_OUT, "Standing spine count");
+assertEqual(shelfFaceTotal, EXPECTED_FACE_OUT, "Shelf face-out count");
+assertEqual(
+  (html.match(/<li /g) ?? []).length,
+  4 + 529 + eraDividerTotal + 29 + 2 + 1 + 101,
+  "Total list items emitted",
+);
+assertEqual((html.match(/class="film film--spine/g) ?? []).length, spineTotal, "Spine film count");
+assertEqual((html.match(/class="film film--face/g) ?? []).length, shelfFaceTotal, "Face-out film count");
+assertEqual((html.match(/class="film film--spine[^"]*"[^>]*>.*?<img/g) ?? []).length, 0, "Spines without static images");
+assertEqual(
+  (html.match(/<picture>/g) ?? []).length,
+  shelfFaceTotal + 4 + 29 + 1,
+  "Picture elements on image-bearing cases",
+);
+if (html.includes(">STARS<")) fail("Generated HTML still uses STARS as a count noun");
+if (html.includes('class="intro"')) fail("Generated HTML still contains p.intro");
+if (/data-decade="[0-9]{4}s"[^>]*>[^<]*<span class="era-plate"><span class="era-txt"[^>]*>[^<]*\b0[0-9]/.test(html)) {
+  fail("Generated HTML still zero-pads a divider count");
+}
+
+const privateLeaks = [
+  "first_watched", "last_watched", "first_listened", "last_listened",
+  "watchlist", "community_avg", "avg_rating", "min_rating", "max_rating",
+  "release_date", "genres", "lists.md", "TASTE.md", "INTERESTS",
+  "recommendations", "profile_stats", "scraped_at", "/Users/vasyapym",
+];
+for (const term of privateLeaks) {
+  if (html.includes(term)) fail(`Generated HTML leaks private field/string "${term}"`);
+}
+// "Diary" is a legitimate film title word (Bridget Jones's Diary); only field leaks matter.
+if (/data-diary|"diary"|\bdiary\.csv/i.test(html)) fail("Generated HTML leaks the private diary field");
+for (const badge of ["#F4C430", "#C79A63", "chip", "sticker", "shelf-grid"]) {
+  if (html.includes(badge)) fail(`Generated HTML still contains retired marker "${badge}"`);
+}
+for (const required of [
+  "Find a film or album", "Not on the shelf.", "TMDB", "noindex",
+  "FAVOURITES", "CURATED", "AUTEURS", "Group:", "View:", "Pull random",
+  LEDGER_LINE, "1½ stars and below: 29 films, 2 albums",
+]) {
+  if (!html.includes(required)) fail(`Generated HTML missing required copy "${required}"`);
+}
 
 const outPath = join(shelfDir, "index.html");
-writeFileSync(outPath, html, "utf8");
-
-if (thumbCount < films.length) {
-  console.warn(
-    `warning: ${films.length - thumbCount} film thumbnail(s) missing; those cases fall back to posters/*.jpg. Run: python3 portfolio/shell/scripts/shelf-thumbs.py`,
-  );
-}
+const out = html.replace(/\n\s*/g, "");
+writeFileSync(outPath, out, "utf8");
 
 console.log(
   `Built ${outPath}\n` +
-  `  ${films.length} films: ${topCount} favourites, ${shelfFilmsTotal} on 7 shelves (${SHELF_RATINGS.map((r) => shelfFilmGroups.get(r).length).join("/")}), ${boxFilms.length} in FREE crate, ${unratedFilms.length} unrated lean\n` +
+  `  ${films.length} films: ${topFilms.length} favourites, ${SHELF_RATINGS.reduce((n, r) => n + shelfFilmGroups.get(r).length, 0)} on 7 shelves (${SHELF_RATINGS.map((r) => shelfFilmGroups.get(r).length).join("/")}), ${boxFilms.length} in FREE crate, ${unratedFilms.length} unrated lean\n` +
   `  ${albums.length} albums: ${stackAlbumsTotal} in 7 stacks (${SHELF_RATINGS.map((r) => albumStacks.get(r).length).join("/")}), ${boxAlbums.length} in FREE crate\n` +
-  `  ${reviewCount} notes (${filmReviewCount} films + ${albumsWithReviews} albums), ${likedFilms.length} liked, ${filmmakerEntries.length} filmmaker chips\n` +
-  `  ${thumbCount}/${films.length} thumbnails used, ${EAGER_COUNT} eager images, ${decadeLabelCount} decade labels\n` +
-  `  ${ids.length} unique element ids checked`,
+  `  Shelf display: ${spineTotal} standing spines + ${shelfFaceTotal} curated face-out cases (${((shelfFaceTotal / 529) * 100).toFixed(1)}%), ${eraDividerTotal} era dividers across 11 decades\n` +
+  `  Decade timeline: ${DECADES.map((d) => `${d}s=${decadeCounts.get(d)}`).join(" ")}\n` +
+  `  ${reviewCount} notes (${filmReviewCount} films + ${albumsWithReviews} albums), ${likedFilms.length} liked, ${filmmakerEntries.length} filmmaker filters\n` +
+  `  ${thumbCount}/${films.length} thumbnails used, ${films.length} baked spine WebP verified, ${EXPECTED_EAGER} eager hero images, 0 static images in spines\n` +
+  `  ${(html.match(/<picture>/g) ?? []).length} picture elements (${shelfFaceTotal} shelf faces + 4 hero + 29 crate + 1 lean), faces in 36–52 range: ${faceOutTotal}\n` +
+  `  ${ids.length} unique element ids checked, 666 films+albums emitted, 16 spine swatches validated (min contrast ${Math.min(...[...swatchById.values()].map((s) => s.contrast)).toFixed(2)}:1)`,
 );

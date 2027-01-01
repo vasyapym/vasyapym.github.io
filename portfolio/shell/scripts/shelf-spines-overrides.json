@@ -1,0 +1,17 @@
+{
+  "_notice": "Per-film overrides for shelf-spines.py. Keys per slug: candidate (manifest index), strip (0..1 across poster), ink (#rrggbb), forceType (bool), title (baked-type text). Keep only overrides that are genuinely needed; format documented in shelf-spines.py.",
+  "overrides": {
+    "alien": {"candidate": 1},
+    "interstellar": {"candidate": 1},
+    "la-la-land": {"candidate": 1},
+    "pulp-fiction": {"candidate": 1},
+    "demon-slayer-kimetsu-no-yaiba-the-movie-mugen": {"title": "Demon Slayer"},
+    "amelie": {"forceType": true},
+    "12-08-east-of-bucharest": {"candidate": 0},
+    "the-hourglass-sanatorium": {"candidate": 1},
+    "caught-by-the-tides": {"forceType": true},
+    "kill-bill-the-whole-bloody-affair": {"forceType": true},
+    "2001-a-space-odyssey": {"candidate": 1},
+    "i-do-not-care-if-we-go-down-in-history-as-barbarians": {"title": "HISTORY AS BARBARIANS"}
+  }
+}
