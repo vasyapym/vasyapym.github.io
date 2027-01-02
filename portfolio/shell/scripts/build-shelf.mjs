@@ -1002,7 +1002,6 @@ const auteurButtons = filmmakerEntries.map(
 // Index rail / mobile bar jumps.
 const boxCount = boxFilms.length + boxAlbums.length;
 const JUMP_ROWS = [
-  { id: "top4", full: "Top 4", short: "Top", aria: "Favourites, 4 films", count: topFilms.length },
   ...SHELF_RATINGS.map((rating) => ({
     id: `r-${shelfKey(rating)}`,
     full: plateStar(rating),
@@ -1129,9 +1128,6 @@ const html = `<!doctype html>
   <div class="rail-block rail-only">
     ${switchPairHtml("group")}
     ${switchPairHtml("view")}
-  </div>
-  <div class="rail-actions rail-only">
-    <button class="rail-btn" type="button" data-action="find">Find <kbd>/</kbd></button>
   </div>
   <div class="rail-filter rail-only" hidden>
     <p class="rail-status" role="status"></p>
