@@ -833,20 +833,23 @@ function faceAnchor(film, { eager = false } = {}) {
   );
 }
 
-function spineLi(film, { ml = 0 } = {}) {
+function spineLi(film, { cls = "", keep = "" } = {}) {
   spineTotal += 1;
-  const style = ml ? ` style="--ml:${ml}px"` : "";
+  const extra = cls.trim();
+  const classes = `film film--spine${extra ? ` ${extra}` : ""}`;
+  const style = keep ? ` style="${keep}"` : "";
   return (
-    `<li id="${escAttr(film.slug)}" class="film film--spine"${filmDataAttrs(film)}${style}>` +
+    `<li id="${escAttr(film.slug)}" class="${classes}"${filmDataAttrs(film)}${style}>` +
     `${spineAnchor(film)}</li>`
   );
 }
 
-function faceLi(film, { eager = false, extraClass = "", ml = 0 } = {}) {
+function faceLi(film, { eager = false, extraClass = "", cls = "", keep = "" } = {}) {
   shelfFaceTotal += 1;
-  const cls = `film film--face${extraClass ? ` ${extraClass}` : ""}`;
-  const style = ml ? ` style="--ml:${ml}px"` : "";
-  return `<li id="${escAttr(film.slug)}" class="${cls}"${filmDataAttrs(film)}${style}>${faceAnchor(film, { eager })}</li>`;
+  const extra = [cls.trim(), extraClass].filter(Boolean).join(" ");
+  const classes = `film film--face${extra ? ` ${extra}` : ""}`;
+  const style = keep ? ` style="${keep}"` : "";
+  return `<li id="${escAttr(film.slug)}" class="${classes}"${filmDataAttrs(film)}${style}>${faceAnchor(film, { eager })}</li>`;
 }
 
 function heroLi(film) {
@@ -870,10 +873,10 @@ function leanFilmLi(film) {
   );
 }
 
-function eraDiv(decade, count, nextW) {
+function eraDiv(decade, count, keep) {
   const unit = count === 1 ? "film" : "films";
   return (
-    `<li class="era-div" data-decade="${decade}" style="--nw:${nextW}px">` +
+    `<li class="era-div" data-decade="${decade}" style="${keep}">` +
     `<span class="era-tab">${decade}</span>` +
     `<span class="era-rule" aria-hidden="true"></span>` +
     `<span class="era-cnt">${count}<span class="era-u"> ${unit}</span></span>` +
@@ -922,8 +925,14 @@ function starCluster(value) {
   return "★".repeat(whole) + (v - whole >= 0.5 ? "½" : "");
 }
 
-const FACE_W = 147;
-const SPINE_W = 22;
+function keepOf(faces) { // booleans for the decade's visible films, in order
+  const n = faces.length;
+  if (faces[0]) return { ks: 0, kf: 1, ke: n === 1 ? 1 : 0 };
+  const cap = n <= 4 ? n : 3;
+  let ks = 1;
+  while (ks < cap && !faces[ks]) ks++;
+  return { ks, kf: 0, ke: ks === n ? 1 : 0 };
+}
 function shelfSection(rating) {
   const group = shelfFilmGroups.get(rating);
   const key = shelfKey(rating);
@@ -932,15 +941,17 @@ function shelfSection(rating) {
   const clusters = decadeClusters(group);
   const items = [];
   for (const cluster of clusters) {
-    const first = cluster.films[0];
-    const firstW = faces.has(first.slug) ? FACE_W : SPINE_W;
-    const firstMl = firstW + (cluster.films.length === 1 ? 12 : 0);
-    items.push(`          ${eraDiv(cluster.decade, cluster.films.length, firstMl)}`);
-    for (const film of cluster.films) {
-      const ml = film === first ? firstMl : 0;
-      if (faces.has(film.slug)) items.push(`          ${faceLi(film, { ml })}`);
-      else items.push(`          ${spineLi(film, { ml })}`);
-    }
+    const n = cluster.films.length;
+    const k = keepOf(cluster.films.map((f) => faces.has(f.slug)));
+    const keep = `--ks:${k.ks};--kf:${k.kf};--ke:${k.ke}`;
+    items.push(`          ${eraDiv(cluster.decade, n, keep)}`);
+    cluster.films.forEach((film, i) => {
+      const opts = {
+        cls: `${i === 0 ? "era-first" : ""}${i === n - 1 ? " era-last" : ""}`.trim(),
+        keep: i === 0 ? keep : "",
+      };
+      items.push(`          ${faces.has(film.slug) ? faceLi(film, opts) : spineLi(film, opts)}`);
+    });
   }
   const label = `${rating} stars, ${plural(count, "film")}`;
   return (
@@ -1235,6 +1246,9 @@ assertEqual(
   4 + 529 + eraDividerTotal + 29 + 2 + 1 + 101,
   "Total list items emitted",
 );
+assertEqual((html.match(/class="era-div"/g) ?? []).length, eraDividerTotal, "Era divider elements");
+assertEqual((html.match(/\bera-first\b/g) ?? []).length, eraDividerTotal, "Era-first films");
+assertEqual((html.match(/\bera-last\b/g) ?? []).length, eraDividerTotal, "Era-last films");
 assertEqual((html.match(/class="film film--spine/g) ?? []).length, spineTotal, "Spine film count");
 assertEqual((html.match(/class="film film--face/g) ?? []).length, shelfFaceTotal, "Face-out film count");
 assertEqual((html.match(/class="film film--spine[^"]*"[^>]*>.*?<img/g) ?? []).length, 0, "Spines without static images");
