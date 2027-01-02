@@ -7,7 +7,7 @@
 // Shelf view, grouped By Rating. Rated films stand as physical DVD spines with
 // deterministic curated face-out keep-cases, standing era divider tabs, a top
 // favourites ledge, a dark cedar FREE crate, a leaning unrated case and a typed
-// CD rack. shelf.js adds search, filters, era timeline, Covers/Decade modes and
+// CD rack. shelf.js adds search, filters, Covers/Decade modes and
 // the case dialog.
 
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -934,9 +934,10 @@ function shelfSection(rating) {
   for (const cluster of clusters) {
     const first = cluster.films[0];
     const firstW = faces.has(first.slug) ? FACE_W : SPINE_W;
-    items.push(`          ${eraDiv(cluster.decade, cluster.films.length, firstW)}`);
+    const firstMl = firstW + (cluster.films.length === 1 ? 12 : 0);
+    items.push(`          ${eraDiv(cluster.decade, cluster.films.length, firstMl)}`);
     for (const film of cluster.films) {
-      const ml = film === first ? firstW : 0;
+      const ml = film === first ? firstMl : 0;
       if (faces.has(film.slug)) items.push(`          ${faceLi(film, { ml })}`);
       else items.push(`          ${spineLi(film, { ml })}`);
     }
@@ -987,23 +988,6 @@ const shelvesHtml = SHELF_RATINGS.map((rating) => shelfSection(rating)).join("\n
 const eraSectionsHtml = DECADES.map((d) => eraPlaceholder(`${d}s`)).join("\n");
 const stacksHtml = SHELF_RATINGS.map((rating) => stackHtml(rating)).join("\n");
 
-// Cinema Era Timeline (sqrt scale keeps 1920s=9 legible beside 2020s=301).
-const maxDecade = Math.max(...DECADES.map((d) => decadeCounts.get(d)));
-function sqrtBar(count) {
-  return Math.max(6, Math.sqrt(count / maxDecade) * 100);
-}
-const timelineButtons = DECADES.map((d) => {
-  const label = `${d}s`;
-  const count = decadeCounts.get(d);
-  const h = sqrtBar(count).toFixed(1);
-  return (
-    `          <button class="era-btn" type="button" data-decade="${label}" data-count="${count}" aria-pressed="false" aria-label="${label}, ${plural(count, "film")}">` +
-    `<span class="eb-label" aria-hidden="true">${label}</span>` +
-    `<span class="eb-bar" aria-hidden="true"><i style="--h:${h}%"></i></span>` +
-    `<span class="eb-n" aria-hidden="true">${count}</span></button>`
-  );
-}).join("\n");
-
 // Filter ledger: CURATED + AUTEURS, borderless typographic buttons.
 const reviewCount = filmReviewCount + albumsWithReviews;
 const curatedButtons = [
@@ -1030,6 +1014,8 @@ const JUMP_ROWS = [
   { id: "cds", full: "CDs", short: "CDs", aria: `CDs, ${plural(stackAlbumsTotal, "album")}`, count: stackAlbumsTotal },
 ];
 const maxJump = Math.max(...JUMP_ROWS.map((j) => j.count));
+const maxDecade = Math.max(...DECADES.map((d) => decadeCounts.get(d)));
+const sqrtBar = (count) => Math.max(6, Math.sqrt(count / maxDecade) * 100);
 const starMark = (s) => esc(s).replace(/★/g, '<span class="st">★</span>');
 function jumpLi(row, { barFor = null, current = false } = {}) {
   const pct = Math.max(2, Math.round((row.count / maxJump) * 1000) / 10);
@@ -1116,12 +1102,6 @@ const html = `<!doctype html>
     </form>
     <p class="found" role="status"></p>
   </div>
-  <div class="timeline-wrap">
-    <div class="timeline" role="group" aria-label="Cinema Era Timeline">
-${timelineButtons}
-    </div>
-    <button class="clear-era" type="button" data-action="clear-era" hidden>Clear era</button>
-  </div>
   <div class="filters" role="group" aria-label="Filters">
     <span class="fkey" aria-hidden="true">CURATED</span>
     <div class="flist" role="group" aria-label="Curated">
@@ -1135,12 +1115,11 @@ ${timelineButtons}
   <div class="switches">
     ${switchPairHtml("group")}
     ${switchPairHtml("view")}
-    <button class="random" type="button" data-action="random">Pull random</button>
   </div>
 </header>
 <nav class="rail" id="rail" aria-label="Shelf index">
   <p class="rail-loc rail-only"><span class="loc-shelf">5★</span><span class="loc-sep"> · </span><span class="loc-decade">1920s</span></p>
-  <p class="rail-key rail-only" aria-hidden="true">JUMP · RATING</p>
+  <p class="rail-key rail-only" aria-hidden="true">RATING</p>
   <ul class="jumps" data-jump-group="rating">
           ${ratingJumpsHtml}
   </ul>
@@ -1153,7 +1132,6 @@ ${timelineButtons}
   </div>
   <div class="rail-actions rail-only">
     <button class="rail-btn" type="button" data-action="find">Find <kbd>/</kbd></button>
-    <button class="rail-btn" type="button" data-action="random">Pull random</button>
   </div>
   <div class="rail-filter rail-only" hidden>
     <p class="rail-status" role="status"></p>
@@ -1291,7 +1269,7 @@ for (const badge of ["#F4C430", "#C79A63", "chip", "sticker", "shelf-grid"]) {
 }
 for (const required of [
   "Find a film or album", "Not on the shelf.", "TMDB", "noindex",
-  "FAVOURITES", "CURATED", "AUTEURS", "Group:", "View:", "Pull random",
+  "FAVOURITES", "CURATED", "AUTEURS", "Group:", "View:",
   LEDGER_LINE, "1½ stars and below: 29 films, 2 albums",
 ]) {
   if (!html.includes(required)) fail(`Generated HTML missing required copy "${required}"`);
@@ -1306,7 +1284,6 @@ console.log(
   `  ${films.length} films: ${topFilms.length} favourites, ${SHELF_RATINGS.reduce((n, r) => n + shelfFilmGroups.get(r).length, 0)} on 7 shelves (${SHELF_RATINGS.map((r) => shelfFilmGroups.get(r).length).join("/")}), ${boxFilms.length} in FREE crate, ${unratedFilms.length} unrated lean\n` +
   `  ${albums.length} albums: ${stackAlbumsTotal} in 7 stacks (${SHELF_RATINGS.map((r) => albumStacks.get(r).length).join("/")}), ${boxAlbums.length} in FREE crate\n` +
   `  Shelf display: ${spineTotal} standing spines + ${shelfFaceTotal} curated face-out cases (${((shelfFaceTotal / 529) * 100).toFixed(1)}%), ${eraDividerTotal} era dividers across 11 decades\n` +
-  `  Decade timeline: ${DECADES.map((d) => `${d}s=${decadeCounts.get(d)}`).join(" ")}\n` +
   `  ${reviewCount} notes (${filmReviewCount} films + ${albumsWithReviews} albums), ${likedFilms.length} liked, ${filmmakerEntries.length} filmmaker filters\n` +
   `  ${thumbCount}/${films.length} thumbnails used, ${films.length} baked spine WebP verified, ${EXPECTED_EAGER} eager hero images, 0 static images in spines\n` +
   `  ${(html.match(/<picture>/g) ?? []).length} picture elements (${shelfFaceTotal} shelf faces + 4 hero + 29 crate + 1 lean), faces in 36–52 range: ${faceOutTotal}\n` +
