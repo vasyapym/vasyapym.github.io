@@ -871,14 +871,13 @@ function leanFilmLi(film) {
 }
 
 function eraDiv(decade, count, nextW) {
-  const label = `${decade} · ${plural(count, "film")}`;
+  const unit = count === 1 ? "film" : "films";
   return (
-    `<li class="era-div" data-decade="${decade}" data-count="${count}" style="--nw:${nextW}px">` +
-    `<span class="era-plate">` +
-    `<span class="era-txt" aria-hidden="true">${label}</span>` +
-    `<span class="era-arrow" aria-hidden="true">▸</span>` +
-    `<span class="vh">${decade}, ${plural(count, "film")}</span>` +
-    `</span></li>`
+    `<li class="era-div" data-decade="${decade}" style="--nw:${nextW}px">` +
+    `<span class="era-tab">${decade}</span>` +
+    `<span class="era-rule" aria-hidden="true"></span>` +
+    `<span class="era-cnt">${count}<span class="era-u"> ${unit}</span></span>` +
+    `</li>`
   );
 }
 
@@ -915,7 +914,12 @@ function albumLi(album, { box = false } = {}) {
 }
 
 function plateStar(rating) {
-  return rating === 5 ? "5★" : `${rating}★`;
+  return `${ratingText(rating)}★`;
+}
+function starCluster(value) {
+  const v = Number(value) || 0;
+  const whole = Math.floor(v);
+  return "★".repeat(whole) + (v - whole >= 0.5 ? "½" : "");
 }
 
 const FACE_W = 147;
@@ -941,7 +945,7 @@ function shelfSection(rating) {
   return (
     `      <section class="shelf" id="r-${key}" data-shelf="${key}" data-rating="${rating}" aria-labelledby="r-${key}-h">\n` +
     `        <div class="shelf-head">\n` +
-    `          <h2 class="shelf-plate" id="r-${key}-h" aria-label="${escAttr(label)}"><span class="plate-star" aria-hidden="true">${esc(plateStar(rating))}</span><span class="plate-rule" aria-hidden="true"></span><span class="plate-meta" aria-hidden="true">${count} FILMS</span></h2>\n` +
+    `          <h2 class="shelf-plate" id="r-${key}-h" aria-label="${escAttr(label)}"><span class="plate-star" aria-hidden="true">${esc(plateStar(rating))}</span><span class="sh-stars" aria-hidden="true">${esc(starCluster(rating))}</span><span class="plate-rule" aria-hidden="true"></span><span class="plate-meta" aria-hidden="true">${count} FILMS</span></h2>\n` +
     `        </div>\n` +
     `        <ul class="shelf-track">\n${items.join("\n")}\n        </ul>\n` +
     `      </section>`
@@ -954,7 +958,7 @@ function eraPlaceholder(decade) {
   return (
     `      <section class="shelf shelf--era" id="e-${key}" data-era="${decade}" aria-labelledby="e-${key}-h" hidden>\n` +
     `        <div class="shelf-head">\n` +
-    `          <h2 class="shelf-plate" id="e-${key}-h"><span class="plate-star" aria-hidden="true">${decade}</span><span class="plate-rule" aria-hidden="true"></span><span class="plate-meta" aria-hidden="true"></span></h2>\n` +
+    `          <h2 class="shelf-plate" id="e-${key}-h"><span class="plate-star" aria-hidden="true">${decade}</span><span class="sh-stars" aria-hidden="true"></span><span class="plate-rule" aria-hidden="true"></span><span class="plate-meta" aria-hidden="true"></span></h2>\n` +
     `        </div>\n` +
     `        <ul class="shelf-track"></ul>\n` +
     `      </section>`
@@ -1026,12 +1030,13 @@ const JUMP_ROWS = [
   { id: "cds", full: "CDs", short: "CDs", aria: `CDs, ${plural(stackAlbumsTotal, "album")}`, count: stackAlbumsTotal },
 ];
 const maxJump = Math.max(...JUMP_ROWS.map((j) => j.count));
+const starMark = (s) => esc(s).replace(/★/g, '<span class="st">★</span>');
 function jumpLi(row, { barFor = null, current = false } = {}) {
   const pct = Math.max(2, Math.round((row.count / maxJump) * 1000) / 10);
   const bar = barFor ?? pct;
   return (
     `<li><a href="#${row.id}"${current ? ' aria-current="true"' : ""} aria-label="${escAttr(row.aria)}">` +
-    `<span class="jl-name"><span class="jl-full">${esc(row.full)}</span><span class="jl-short">${esc(row.short)}</span></span>` +
+    `<span class="jl-name"><span class="jl-full">${starMark(row.full)}</span><span class="jl-short">${starMark(row.short)}</span></span>` +
     `<span class="jl-n" aria-hidden="true">${row.count}</span>` +
     `<i class="jl-bar" style="--w:${bar}%" aria-hidden="true"></i></a></li>`
   );
@@ -1052,21 +1057,21 @@ const eraJumpsHtml = DECADES.map((d) => {
 function switchPairHtml(kind) {
   if (kind === "group") {
     return (
-      `<span class="sw-key">Group:</span>` +
+      `<span class="sw-row"><span class="sw-key">Group:</span>` +
       `<span class="sw-opts" role="group" aria-label="Group shelves by">` +
       `<button class="sw" type="button" data-set-group="rating" aria-pressed="true">Rating</button>` +
       `<span class="sw-sep" aria-hidden="true">|</span>` +
       `<button class="sw" type="button" data-set-group="decade" aria-pressed="false">Decade</button>` +
-      `</span>`
+      `</span></span>`
     );
   }
   return (
-    `<span class="sw-key">View:</span>` +
+    `<span class="sw-row"><span class="sw-key">View:</span>` +
     `<span class="sw-opts" role="group" aria-label="View mode">` +
     `<button class="sw" type="button" data-set-view="shelf" aria-pressed="true">Shelf</button>` +
     `<span class="sw-sep" aria-hidden="true">|</span>` +
     `<button class="sw" type="button" data-set-view="covers" aria-pressed="false">Covers</button>` +
-    `</span>`
+    `</span></span>`
   );
 }
 
@@ -1135,7 +1140,7 @@ ${timelineButtons}
 </header>
 <nav class="rail" id="rail" aria-label="Shelf index">
   <p class="rail-loc rail-only"><span class="loc-shelf">5★</span><span class="loc-sep"> · </span><span class="loc-decade">1920s</span></p>
-  <p class="rail-key rail-only" aria-hidden="true">INDEX</p>
+  <p class="rail-key rail-only" aria-hidden="true">JUMP · RATING</p>
   <ul class="jumps" data-jump-group="rating">
           ${ratingJumpsHtml}
   </ul>
@@ -1266,7 +1271,7 @@ assertEqual(
 );
 if (html.includes(">STARS<")) fail("Generated HTML still uses STARS as a count noun");
 if (html.includes('class="intro"')) fail("Generated HTML still contains p.intro");
-if (/data-decade="[0-9]{4}s"[^>]*>[^<]*<span class="era-plate"><span class="era-txt"[^>]*>[^<]*\b0[0-9]/.test(html)) {
+if (/<span class="era-cnt">0[0-9]/.test(html)) {
   fail("Generated HTML still zero-pads a divider count");
 }
 
